@@ -324,7 +324,7 @@ class RainSoundNode extends LoopedSoundNode {
 // Waves: one wave at a time, wide stereo that stays even. Left and right use
 // independent (uncorrelated) noise for width, but share ONE envelope, so both
 // sides swell and drain together at the same level. Per wave: a single slow
-// build, a short crest, and one long retreat — then a pause before the next.
+// build, a short crest, and one retreat — the next wave follows right away.
 //   sea   — brown-noise low end that swells with the wave
 //   body  — pink-noise mids, level + brightness follow the wave
 //   foam  — white-noise high end: fizzes at the crest, fades as water drains
@@ -357,47 +357,22 @@ class OceanWavesNode extends LoopedSoundNode {
     this.eventId = transport.scheduleOnce((time) => this.runWave(time), "+0.2");
   }
 
-  // ---- Controlled randomness -------------------------------------------
-  // Real swell comes in sets: a few waves close together, then a lull.
-  //  - sets of 2-4 waves, short rests inside a set, a long lull between sets
-  //  - size is a bounded random walk that drifts back toward "medium", so
-  //    a big wave tends to be followed by a smaller one (never extremes twice)
-  //  - bigger waves take a little longer to build and to drain
-  //  - two consecutive waves never last nearly the same time
+  // ---- Steady rhythm ----------------------------------------------------
+  // A calm, repetitive cycle (like breathing): every wave has nearly the same
+  // size and length, with only a touch of variation so it never sounds
+  // mechanical. No sets, no big waves, no long lulls.
   private eventId: number | null = null;
-  private waveInSet = 0;
-  private setSize = 3;
-  private lastPeak = 0.75;
-  private lastTotal = 0;
 
   private runWave(time: number): void {
     if (this.disposed) return;
 
-    const drift = (Math.random() - 0.5) * 0.5 + (0.75 - this.lastPeak) * 0.35;
-    const peak = Math.min(1, Math.max(0.5, this.lastPeak + drift));
-    const roll = () => ({
-      rise: 3.2 + peak * 1.2 + Math.random() * 0.5,
-      fall: 5.5 + peak * 1.5 + Math.random() * 1,
-    });
-    let { rise, fall } = roll();
-    if (Math.abs(rise + fall - this.lastTotal) < 0.8) ({ rise, fall } = roll());
-    this.lastPeak = peak;
-    this.lastTotal = rise + fall;
-
+    const peak = 0.85 + Math.random() * 0.05;
+    const rise = 2.8 + Math.random() * 0.2;
+    const fall = 4.2 + Math.random() * 0.3;
     this.playWave(time, rise, fall, peak);
 
-    this.waveInSet += 1;
-    let rest: number;
-    if (this.waveInSet >= this.setSize) {
-      this.waveInSet = 0;
-      this.setSize = 2 + Math.floor(Math.random() * 3); // 2-4
-      rest = 8 + Math.random() * 5; // long lull between sets
-    } else {
-      rest = 1.5 + Math.random() * 3; // short rest inside a set
-    }
-
-    // +1.2 s lets the foam tail finish so the next wave never overlaps it
-    const delay = rise + fall + 1.2 + rest;
+    // Almost no gap: the next wave starts building as this one drains
+    const delay = rise + fall + 0.2 + Math.random() * 0.2;
     this.eventId = Tone.getTransport().scheduleOnce(
       (t) => this.runWave(t),
       `+${delay}`
@@ -413,32 +388,35 @@ class OceanWavesNode extends LoopedSoundNode {
   private disposed = false;
 
   private playWave(time: number, rise: number, fall: number, peak: number): void {
-    const bright = 2800 + Math.random() * 1500;
+    // Keep the body warm: a low brightness ceiling avoids a hissy crest
+    const bright = 1500 + Math.random() * 200;
     const crest = time + rise;
     const end = crest + fall;
 
     for (const ch of this.channels) {
       ch.bodyGain.gain.cancelAndHoldAtTime(time);
-      ch.bodyGain.gain.linearRampToValueAtTime(0.5 * peak, crest);
-      ch.bodyGain.gain.exponentialRampToValueAtTime(0.06, end);
+      // Small swing between trough and crest (~2x instead of ~8x) so there
+      // is no loud spike — the sound stays even and lulling.
+      ch.bodyGain.gain.exponentialRampToValueAtTime(0.22 * peak, crest);
+      ch.bodyGain.gain.exponentialRampToValueAtTime(0.1, end);
 
       ch.bodyFilter.frequency.cancelAndHoldAtTime(time);
       ch.bodyFilter.frequency.exponentialRampToValueAtTime(bright, crest);
-      ch.bodyFilter.frequency.exponentialRampToValueAtTime(500, end);
+      ch.bodyFilter.frequency.exponentialRampToValueAtTime(700, end);
 
       ch.seaGain.gain.cancelAndHoldAtTime(time);
-      ch.seaGain.gain.linearRampToValueAtTime(0.1 + 0.12 * peak, crest);
-      ch.seaGain.gain.exponentialRampToValueAtTime(0.1, end);
+      ch.seaGain.gain.exponentialRampToValueAtTime(0.12 + 0.05 * peak, crest);
+      ch.seaGain.gain.exponentialRampToValueAtTime(0.12, end);
 
       // Foam rides the same single pass: appears near the crest, gone by the end
       ch.foamGain.gain.cancelAndHoldAtTime(time);
       // One exponential build across the whole rise (linear in dB, so it
       // sounds like a smooth swell), then a long fade on the retreat
-      ch.foamGain.gain.exponentialRampToValueAtTime(0.2 * peak, crest + 0.5);
-      ch.foamGain.gain.exponentialRampToValueAtTime(0.0005, end + 1);
+      ch.foamGain.gain.exponentialRampToValueAtTime(0.035 * peak, crest + 0.5);
+      ch.foamGain.gain.exponentialRampToValueAtTime(0.002, end);
       ch.foamLow.frequency.cancelAndHoldAtTime(time);
-      ch.foamLow.frequency.exponentialRampToValueAtTime(6500, crest + 0.5);
-      ch.foamLow.frequency.exponentialRampToValueAtTime(2500, end + 1);
+      ch.foamLow.frequency.exponentialRampToValueAtTime(3200, crest + 0.5);
+      ch.foamLow.frequency.exponentialRampToValueAtTime(1800, end);
     }
   }
 
@@ -447,23 +425,25 @@ class OceanWavesNode extends LoopedSoundNode {
 
     const sea = new Tone.Noise("brown").start();
     const seaLow = new Tone.Filter(200, "lowpass", -24);
-    const seaGain = new Tone.Gain(0.1);
+    const seaGain = new Tone.Gain(0.12);
     sea.chain(seaLow, seaGain, panner);
 
     const body = new Tone.Noise("pink").start();
     const bodyHigh = new Tone.Filter(220, "highpass", -12);
     const bodyFilter = new Tone.Filter(500, "lowpass", -12);
-    const bodyGain = new Tone.Gain(0.06);
+    const bodyGain = new Tone.Gain(0.1);
     body.chain(bodyHigh, bodyFilter, bodyGain, panner);
 
-    const foam = new Tone.Noise("white").start();
-    const foamHigh = new Tone.Filter(1800, "highpass", -12);
-    const foamLow = new Tone.Filter(6500, "lowpass", -12);
-    const foamGain = new Tone.Gain(0.0005);
+    // Pink (not white) noise and a steep, low lowpass: a soft wash instead of
+    // a sharp hiss at the crest.
+    const foam = new Tone.Noise("pink").start();
+    const foamHigh = new Tone.Filter(1000, "highpass", -12);
+    const foamLow = new Tone.Filter(3200, "lowpass", -24);
+    const foamGain = new Tone.Gain(0.002);
     foam.chain(foamHigh, foamLow, foamGain, panner);
-    // Soft diffuse tail on the highs only: blends the fizz into the wave
+    // Soft diffuse tail on the highs only: blends the wash into the wave
     // instead of it popping in. The low end stays dry.
-    const foamSend = new Tone.Gain(0.6).connect(AudioEngine.getInstance().getReverbSend());
+    const foamSend = new Tone.Gain(0.35).connect(AudioEngine.getInstance().getReverbSend());
     foamGain.connect(foamSend);
 
     [
