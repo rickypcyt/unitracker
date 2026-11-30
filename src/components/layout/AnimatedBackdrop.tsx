@@ -41,7 +41,26 @@ const CSS = `
         .lg-par-b { transform: translate3d(calc(var(--lg-scroll, 0) * -14vw), calc(var(--lg-scroll, 0) * -60vh), 0); }
         .lg-par-c { transform: translate3d(calc(var(--lg-scroll, 0) * -30vw), calc(var(--lg-scroll, 0) * 35vh), 0)
           scale(calc(1 + var(--lg-scroll, 0) * 0.4)); }
+        /* Cursor light: --lg-mx/--lg-my are eased toward the pointer in JS */
+        .lg-cursor { opacity: 0; transition: opacity 0.6s ease; }
+        .lg-cursor.is-on { opacity: 1; }
+        .lg-cursor-glow { position: absolute; left: 0; top: 0; width: 640px; height: 640px; border-radius: 50%;
+          transform: translate3d(calc(var(--lg-mx, -9999px) - 320px), calc(var(--lg-my, -9999px) - 320px), 0);
+          background: radial-gradient(circle, color-mix(in srgb, var(--accent-primary) 30%, transparent) 0%,
+            color-mix(in srgb, var(--accent-primary) 10%, transparent) 35%, transparent 70%);
+          will-change: transform; }
+        /* Grid lines light up around the pointer */
+        .lg-cursor-grid {
+          background-image:
+            linear-gradient(to right, color-mix(in srgb, var(--accent-primary) 45%, transparent) 1px, transparent 1px),
+            linear-gradient(to bottom, color-mix(in srgb, var(--accent-primary) 45%, transparent) 1px, transparent 1px);
+          background-size: 64px 64px;
+          animation: lg-grid 8s linear infinite;
+          -webkit-mask-image: radial-gradient(220px circle at var(--lg-mx, -9999px) var(--lg-my, -9999px), #000 0%, transparent 100%);
+          mask-image: radial-gradient(220px circle at var(--lg-mx, -9999px) var(--lg-my, -9999px), #000 0%, transparent 100%);
+        }
         @media (prefers-reduced-motion: reduce) {
+          .lg-cursor { display: none; }
           .lg-par { transform: none !important; }
           .lg-orb-a, .lg-orb-b, .lg-orb-c, .lg-colors, .lg-grid, .lg-streak-v, .lg-streak-h { animation: none !important; }
         }
@@ -79,6 +98,54 @@ const AnimatedBackdrop: FC<Props> = ({ fixed = false, scrollRef }) => {
     };
   }, [scrollRef]);
 
+  // Cursor light: eases toward the pointer so it trails smoothly instead of snapping.
+  // Mouse/trackpad only; touch screens have no hover position to follow.
+  const cursorRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const root = rootRef.current;
+    const layer = cursorRef.current;
+    if (!root || !layer) return;
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    let targetX = 0, targetY = 0, x = 0, y = 0;
+    let frame = 0;
+    let started = false;
+
+    const tick = () => {
+      x += (targetX - x) * 0.14;
+      y += (targetY - y) * 0.14;
+      root.style.setProperty('--lg-mx', `${x.toFixed(1)}px`);
+      root.style.setProperty('--lg-my', `${y.toFixed(1)}px`);
+      // Keep animating only while still catching up with the pointer
+      frame = Math.abs(targetX - x) + Math.abs(targetY - y) > 0.5 ? requestAnimationFrame(tick) : 0;
+    };
+
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
+      // Relative to the backdrop, so it also works when it isn't fixed to the viewport
+      const rect = root.getBoundingClientRect();
+      targetX = e.clientX - rect.left;
+      targetY = e.clientY - rect.top;
+      if (!started) {
+        started = true;
+        x = targetX;
+        y = targetY;
+      }
+      layer.classList.add('is-on');
+      if (!frame) frame = requestAnimationFrame(tick);
+    };
+    const onLeave = () => layer.classList.remove('is-on');
+
+    window.addEventListener('pointermove', onMove, { passive: true });
+    document.documentElement.addEventListener('pointerleave', onLeave);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('pointermove', onMove);
+      document.documentElement.removeEventListener('pointerleave', onLeave);
+    };
+  }, []);
+
   return (
   <>
     <style>{CSS}</style>
@@ -115,6 +182,11 @@ const AnimatedBackdrop: FC<Props> = ({ fixed = false, scrollRef }) => {
           <span className="lg-streak-h" style={{ top: '84%', animationDelay: '5s' }} />
         </div>
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_30%,rgba(0,0,0,0.85)_100%)]" />
+        {/* Above the vignette so the light stays visible near the edges too */}
+        <div ref={cursorRef} className="lg-cursor absolute inset-0">
+          <div className="lg-cursor-grid absolute inset-0" />
+          <div className="lg-cursor-glow" />
+        </div>
       </div>
   </>
   );

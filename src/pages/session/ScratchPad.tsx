@@ -200,12 +200,27 @@ const ScratchPad = memo(() => {
     lastSyncedRef.current = remote;
     // A local copy left by another account must never be pushed into this one
     const owner = getOwner();
-    const local = !owner || owner === userId ? loadNote() : "";
-    const localPending = isPending() && (!owner || owner === userId);
+    const isGuestCopy = !owner;
+    const isMine = owner === userId;
+    const local = isGuestCopy || isMine ? loadNote() : "";
     setOwner(userId);
-    if (localPending || (!remote && local)) {
-      // Local edits never reached the cloud (refresh/crash/offline) or first-time migration
-      latestRef.current = local;
+
+    let next: string | null = null;
+    if (isMine && isPending()) {
+      // This account's edits never reached the cloud (refresh/crash/offline)
+      next = local;
+    } else if (local && !remote) {
+      // First-time migration of a guest note into an empty account
+      next = local;
+    } else if (isGuestCopy && local && local !== remote && !remote.includes(local)) {
+      // Guest note + account that already has one: keep both instead of overwriting the cloud copy
+      next = `${remote}\n${local}`;
+    }
+
+    if (next !== null) {
+      latestRef.current = next;
+      setText(next);
+      saveLocal(next);
       loadedRef.current = true;
       void pushRemote();
     } else {
