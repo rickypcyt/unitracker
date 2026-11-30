@@ -194,10 +194,9 @@ export const StatisticsGrid = ({ statsData }: { statsData: StatData }) => {
 
 const Statistics = (): ReactElement => {
   const { laps } = useLaps();
-  const { isDemo, demoStats } = useDemoMode();
-  const lapStats = useLapStats(laps);
-
-  const statsData = isDemo ? demoStats : lapStats;
+  const { isDemo, demoLaps } = useDemoMode();
+  // Demo history goes through the same maths as real sessions, so every number matches the charts
+  const statsData = useLapStats(isDemo ? demoLaps : laps);
 
   return (
     <StatisticsGrid statsData={statsData} />

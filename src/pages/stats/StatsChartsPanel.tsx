@@ -123,8 +123,10 @@ const SummaryStat = ({ label, value, sub, tone }: { label: string; value: string
 );
 
 const StatsChartsPanel = memo(() => {
-  const { laps } = useLaps();
-  const { isDemo } = useDemoMode();
+  const { laps: userLaps } = useLaps();
+  const { isDemo, demoLaps } = useDemoMode();
+  // Demo history runs through the real chart code: navigation, totals and deltas all work
+  const laps = isDemo ? demoLaps : userLaps;
   const accentColor = useAccentColor();
   const [period, setPeriod] = useState<'week' | 'month' | 'year'>('week');
 
@@ -223,52 +225,9 @@ const StatsChartsPanel = memo(() => {
     }));
   }, [laps, shownYear]);
 
-  // Demo data
-  const demoData = useMemo(() => {
-    if (!isDemo) return null;
-    const demoWeek = [60, 90, 120, 80, 100, 110, 70];
-    const demoMonth = [60, 80, 120, 90, 60, 150, 100, 70, 60, 130, 140, 60, 80, 120, 60, 60, 110, 90, 60, 150, 100, 70, 60, 130, 140, 60, 80, 120, 60, 60, 90];
-    const demoYear = [120, 90, 100, 80, 110, 130, 120, 100, 90, 110, 120, 100];
-    const today = new Date();
-    const monday = new Date(today);
-    monday.setDate(today.getDate() - today.getDay() + 1);
-    const weekDays = Array.from({ length: 7 }, (_, i) => {
-      const d = new Date(monday);
-      d.setDate(monday.getDate() + i);
-      return getLocalDateString(d);
-    });
-    const thisWeekData = weekDayLabels.map((label, idx) => ({
-      date: weekDays[idx] || '',
-      minutes: demoWeek[idx] || 0,
-      hoursLabel: formatMinutesToHHMM(demoWeek[idx] || 0),
-      dayName: label,
-    }));
-    const shownMonthDate = new Date(today.getFullYear(), today.getMonth(), 1);
-    const daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
-    const shownMonthData = Array.from({ length: daysInMonth }, (_, i) => {
-      const date = new Date(shownMonthDate);
-      date.setDate(i + 1);
-      return {
-        date: getLocalDateString(date) || '',
-        minutes: demoMonth[i % demoMonth.length] || 0,
-        hoursLabel: formatMinutesToHHMM(demoMonth[i % demoMonth.length] || 0),
-        dayName: i.toString(),
-        realDay: (i + 1).toString(),
-      };
-    });
-    const thisYearData = monthLabels.map((label, idx) => ({
-      month: label,
-      minutes: demoYear[idx] || 0,
-      hoursLabel: formatMinutesToHHMM(demoYear[idx] || 0),
-      dayName: label,
-      date: `${shownYear}-${String(idx+1).padStart(2,'0')}-01`,
-    }));
-    return { thisWeekData, shownMonthData, thisYearData };
-  }, [isDemo, shownYear]);
-
-  const weekData = isDemo ? demoData!.thisWeekData : shownWeekData;
-  const monthData = isDemo ? demoData!.shownMonthData : shownMonthData;
-  const yearData = isDemo ? demoData!.thisYearData : shownYearData;
+  const weekData = shownWeekData;
+  const monthData = shownMonthData;
+  const yearData = shownYearData;
 
   const weekLabel = `Week ${shownWeekNumber}`;
   const monthLabel = shownMonthDate.toLocaleString('default', { month: 'long', year: 'numeric' });
@@ -304,30 +263,27 @@ const StatsChartsPanel = memo(() => {
     const best = chartData.reduce((top, d) => (d.minutes > (top?.minutes ?? 0) ? d : top), null as null | (typeof chartData)[number]);
     const activeUnits = chartData.filter(d => d.minutes > 0).length;
 
-    let prevTotal: number | null = null;
-    if (!isDemo) {
-      let from: Date;
-      let to: Date;
-      if (period === 'week') {
-        to = new Date(shownWeekMonday);
-        to.setHours(0, 0, 0, 0);
-        from = new Date(to);
-        from.setDate(from.getDate() - 7);
-      } else if (period === 'month') {
-        from = new Date(shownMonthDate.getFullYear(), shownMonthDate.getMonth() - 1, 1);
-        to = new Date(shownMonthDate.getFullYear(), shownMonthDate.getMonth(), 1);
-      } else {
-        from = new Date(shownYear - 1, 0, 1);
-        to = new Date(shownYear, 0, 1);
-      }
-      prevTotal = laps.reduce((sum, lap) => {
-        const d = new Date(lap.created_at);
-        return d >= from && d < to ? sum + Math.round(durationToSeconds(lap.duration) / 60) : sum;
-      }, 0);
+    let from: Date;
+    let to: Date;
+    if (period === 'week') {
+      to = new Date(shownWeekMonday);
+      to.setHours(0, 0, 0, 0);
+      from = new Date(to);
+      from.setDate(from.getDate() - 7);
+    } else if (period === 'month') {
+      from = new Date(shownMonthDate.getFullYear(), shownMonthDate.getMonth() - 1, 1);
+      to = new Date(shownMonthDate.getFullYear(), shownMonthDate.getMonth(), 1);
+    } else {
+      from = new Date(shownYear - 1, 0, 1);
+      to = new Date(shownYear, 0, 1);
     }
+    const prevTotal = laps.reduce((sum, lap) => {
+      const d = new Date(lap.created_at);
+      return d >= from && d < to ? sum + Math.round(durationToSeconds(lap.duration) / 60) : sum;
+    }, 0);
     const delta = prevTotal && prevTotal > 0 ? Math.round(((total - prevTotal) / prevTotal) * 100) : null;
     return { total, avg, best, activeUnits, delta };
-  }, [chartData, period, laps, isDemo, shownWeekMonday, shownMonthDate, shownYear]);
+  }, [chartData, period, laps, shownWeekMonday, shownMonthDate, shownYear]);
 
   const unitLabel = period === 'year' ? 'month' : 'day';
   const bestLabel = summary.best && summary.best.minutes > 0

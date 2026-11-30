@@ -1,6 +1,6 @@
 import {
-  demoStats,
   getDemoAssignments,
+  getDemoLaps,
   getDemoHabits,
   getDemoNotes,
   getDemoSessions,
@@ -28,6 +28,8 @@ export default function useDemoMode() {
   const demoHabits = useMemo(() => getDemoHabits(), [i18n.language]);
   const demoNotes = useMemo(() => getDemoNotes(), [i18n.language]);
   const demoSessions = useMemo(() => getDemoSessions(), [i18n.language]);
+  // Cached inside getDemoLaps (per language and hour), so calling it every render is cheap
+  const demoLaps = isDemo ? getDemoLaps() : [];
 
   // Setup demo workspaces when in demo mode (and re-localize on language change)
   useEffect(() => {
@@ -70,7 +72,7 @@ export default function useDemoMode() {
     demoHabits,
     demoNotes,
     demoSessions,
-    demoStats,
+    demoLaps,
     loginPromptOpen,
     showLoginPrompt,
     closeLoginPrompt,

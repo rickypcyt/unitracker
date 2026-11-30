@@ -34,7 +34,7 @@ interface ContextMenu {
 const StudySessions: React.FC = () => {
     const { laps } = useLaps();
     const { isLoggedIn } = useAuth();
-    const { isDemo } = useDemoMode();
+    const { isDemo, demoLaps } = useDemoMode();
 
     const [selectedMonth, setSelectedMonth] = useState<string | null>(null);
     const [selectedSession, setSelectedSession] = useState<Lap | null>(null);
@@ -77,67 +77,8 @@ const StudySessions: React.FC = () => {
         setSessionToDelete(null);
     }, []);
 
-    // Demo data: build months up to current month with sample sessions
-    const buildDemoGroupedLaps = (): GroupedLabs => {
-        const months = [
-            "January",
-            "February",
-            "March",
-            "April",
-            "May",
-            "June",
-            "July",
-            "August",
-            "September",
-            "October",
-            "November",
-            "December",
-        ];
-        const now = new Date();
-        const year = now.getFullYear();
-        const currentMonthIdx = now.getMonth();
-        const out: Record<string, Lap[]> = {};
-        let sessionCounter = 1;
-        for (let m = 0; m <= currentMonthIdx; m++) {
-            const monthName = months[m];
-            const key = `${monthName} ${year}`;
-            const sessionsThisMonth = 6 + ((m * 3) % 5); // 6..10 aprox
-            out[key] = [];
-            for (let i = 0; i < sessionsThisMonth; i++) {
-                const day = 1 + ((i * 3) % 26);
-                const date = new Date(year, m, day, 12, 0, 0);
-                const durMin = 30 + ((i * 15 + m * 10) % 90); // 30..120
-                const h = Math.floor(durMin / 60)
-                    .toString()
-                    .padStart(2, "0");
-                const mm = (durMin % 60).toString().padStart(2, "0");
-                out[key].push({
-                    id: `demo-${year}-${m + 1}-${i + 1}`,
-                    created_at: date.toISOString(),
-                    duration: `${h}:${mm}`,
-                    session_number: sessionCounter++,
-                    name: `Demo Study Session ${i + 1}`,
-                    tasks_completed: (i % 3) + 1,
-                    type: "study",
-                    subject_id: "",
-                    subject_name: "",
-                    subject_color: "",
-                    user_id: "",
-                    start_at: date.toISOString(),
-                    end_at: new Date(date.getTime() + durMin * 60000).toISOString(),
-                    notes: "",
-                    created_at_ts: date.getTime(),
-                    updated_at: date.toISOString(),
-                } as Lap);
-            }
-        }
-        return out;
-    };
-
     // Group laps by month with proper type
-    const groupedLaps: GroupedLabs = isDemo
-        ? buildDemoGroupedLaps()
-        : groupSessionsByMonth(laps);
+    const groupedLaps: GroupedLabs = groupSessionsByMonth(isDemo ? demoLaps : laps);
 
     // Calculate statistics for a month
     interface MonthStats {

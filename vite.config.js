@@ -254,8 +254,10 @@ export default defineConfig(({ command, mode }) => {
               },
             ],
           },
+          // Off in dev: a dev service worker serves a cached "/" after the dev server restarts or
+          // changes port, and every module then fails (e.g. 426 Upgrade Required). Opt in with PWA_DEV=true.
           devOptions: {
-            enabled: true,
+            enabled: process.env.PWA_DEV === 'true',
             suppressWarnings: true,
           },
         }),

@@ -2,6 +2,7 @@
 
 import i18n from '@/i18n';
 import { getLocalDateString } from '@/utils/dateUtils';
+import type { Lap } from '@/schemas/lap';
 
 // Utilidades para fechas relativas
 const today = new Date();
@@ -354,22 +355,109 @@ export const getDemoHabits = () => [
   }
 ];
 
-// Demo StatData completo para evitar NaN
-export const demoStats = {
-  todayMinutes: 90,
-  yesterdayMinutes: 120,
-  weekMinutes: 420,
-  monthMinutes: 1800,
-  yearMinutes: 12000,
-  lastYearMinutes: 9000,
-  sessionsToday: 2,
-  sessionsYesterday: 3,
-  sessionsWeek: 8,
-  sessionsMonth: 30,
-  sessionsYear: 180,
-  sessionsLastYear: 140,
-  longestStreak: 4,
-  currentStreak: 2,
-  pomodoros: 15,
-  tasksDone: 42,
+// ---------------------------------------------------------------------------
+// Demo study history for Analytics.
+// One realistic, deterministic set of sessions (the last ~14 months, never in the future)
+// that every stats view derives its numbers from, so totals, charts and lists agree.
+// ---------------------------------------------------------------------------
+
+// Small seeded PRNG: same history on every visit, no flicker between renders
+const mulberry32 = (seed: number) => () => {
+  let s = (seed = (seed + 0x6d2b79f5) | 0);
+  s = Math.imul(s ^ (s >>> 15), s | 1);
+  s ^= s + Math.imul(s ^ (s >>> 7), s | 61);
+  return ((s ^ (s >>> 14)) >>> 0) / 4294967296;
+};
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const toDuration = (min: number) => `${pad(Math.floor(min / 60))}:${pad(min % 60)}:00`;
+
+// Probability of studying on a given weekday (Sun..Sat)
+const WEEKDAY_ODDS = [0.5, 0.88, 0.85, 0.82, 0.8, 0.55, 0.4];
+
+// Semester rhythm by month (Jan..Dec): exam peaks in Jan and May/Jun, quiet summer and holidays
+const MONTH_LOAD = [1.35, 0.9, 1.0, 1.05, 1.25, 1.4, 0.45, 0.35, 0.85, 1.0, 1.1, 1.15];
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const HISTORY_DAYS = 430;
+const STREAK_DAYS = 11; // the most recent days are all active, so the current streak looks alive
+
+let demoLapsCache: { key: string; laps: Lap[] } | null = null;
+
+export const getDemoLaps = (): Lap[] => {
+  const now = new Date();
+  // Rebuild when the language or the hour changes (today's sessions only appear once they've ended)
+  const key = `${i18n.language}|${getLocalDateString(now)}|${now.getHours()}`;
+  if (demoLapsCache?.key === key) return demoLapsCache.laps;
+
+  const subjects = [
+    { id: 'demo-assignment-a', name: t('assignments.advMath'), color: '#3b82f6', weight: 0.32, names: [t('sessions.mathStudy'), t('tasks.calculus'), t('tasks.theorems')] },
+    { id: 'demo-assignment-c', name: t('assignments.physics'), color: '#a855f7', weight: 0.24, names: [t('assignments.physics'), t('sessions.examPrep')] },
+    { id: 'demo-assignment-b', name: t('assignments.webProject'), color: '#22c55e', weight: 0.24, names: [t('sessions.webProgramming'), t('sessions.debugging'), t('sessions.frameworkResearch')] },
+    { id: 'demo-assignment-e', name: t('assignments.history'), color: '#f59e0b', weight: 0.2, names: [t('assignments.history'), t('sessions.examPrep')] },
+  ];
+
+  const rand = mulberry32(20260901);
+  const pickSubject = () => {
+    let r = rand();
+    for (const s of subjects) {
+      if ((r -= s.weight) <= 0) return s;
+    }
+    return subjects[0]!;
+  };
+
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const raw: Omit<Lap, 'session_number'>[] = [];
+
+  for (let back = HISTORY_DAYS; back >= 0; back--) {
+    const day = new Date(todayStart.getTime() - back * DAY_MS);
+    const load = MONTH_LOAD[day.getMonth()] ?? 1;
+    // Habits build up over time: the oldest months are a little lighter than recent ones
+    const growth = 0.75 + 0.35 * (1 - back / HISTORY_DAYS);
+    const odds = Math.min(0.97, (WEEKDAY_ODDS[day.getDay()] ?? 0.7) * Math.min(1.15, load + 0.1));
+    const forced = back < STREAK_DAYS;
+    // Draw even when forced so the sequence doesn't depend on today's date
+    const studies = rand() < odds;
+    if (!studies && !forced) continue;
+
+    const count = Math.max(1, Math.round((1 + rand() * 2.2) * Math.min(load, 1.3) * growth));
+    // Spread the day's sessions out from a morning or afternoon start
+    let hour = 8 + Math.floor(rand() * 6);
+    for (let i = 0; i < count && hour < 22; i++) {
+      const minute = [0, 10, 15, 30, 40, 45][Math.floor(rand() * 6)] ?? 0;
+      const base = 25 + rand() * 95 * Math.min(load, 1.3) * growth;
+      const durMin = Math.max(20, Math.round(base / 5) * 5);
+      const start = new Date(day.getFullYear(), day.getMonth(), day.getDate(), hour, minute);
+      const end = new Date(start.getTime() + durMin * 60000);
+      hour += Math.ceil(durMin / 60) + 1 + Math.floor(rand() * 3);
+      if (end > now || end.getDate() !== start.getDate()) continue;
+
+      const subject = pickSubject();
+      const name = subject.names[Math.floor(rand() * subject.names.length)] ?? subject.name;
+      raw.push({
+        id: `demo-lap-${getLocalDateString(start)}-${i}`,
+        user_id: 'demo-user',
+        created_at: start.toISOString(),
+        started_at: start.toISOString(),
+        ended_at: end.toISOString(),
+        duration: toDuration(durMin),
+        name,
+        tasks_completed: Math.floor(rand() * (durMin > 60 ? 4 : 2)),
+        pomodoros_completed: Math.floor(durMin / 30),
+        session_assignment: subject.name,
+        subject_id: subject.id,
+        subject_name: subject.name,
+        subject_color: subject.color,
+        type: 'study',
+        workspace_id: 'demo-ws-1',
+      });
+    }
+  }
+
+  // Newest first, like the real list; numbered in chronological order
+  const laps: Lap[] = raw
+    .map((lap, i) => ({ ...lap, session_number: i + 1 }))
+    .reverse();
+  demoLapsCache = { key, laps };
+  return laps;
 };

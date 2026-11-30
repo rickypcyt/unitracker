@@ -285,33 +285,43 @@ class RainSoundNode extends LoopedSoundNode {
     const wetSend = new Tone.Gain(0.33).connect(engine.getReverbSend());
     this.outputGain.connect(wetSend);
 
+    // Deep, steady wash: pink noise with the hiss rolled off (was 500 Hz–8 kHz, which sounded sharp)
     const bed = new Tone.Noise("pink").start();
-    const highpass = new Tone.Filter(500, "highpass");
-    const lowpass = new Tone.Filter(8000, "lowpass");
-    const bedGain = new Tone.Gain(0.3);
+    const highpass = new Tone.Filter(90, "highpass");
+    const lowpass = new Tone.Filter({ type: "lowpass", frequency: 2200, rolloff: -24, Q: 0.5 });
+    const bedGain = new Tone.Gain(0.34);
     bed.chain(highpass, lowpass, bedGain, this.outputGain);
 
-    const dropFilter = new Tone.Filter({ type: "bandpass", frequency: 3000, Q: 3 });
+    // Low rumble underneath: heavy rain on a roof / distant downpour
+    const rumble = new Tone.Noise("brown").start();
+    const rumbleLowpass = new Tone.Filter({ type: "lowpass", frequency: 320, rolloff: -24, Q: 0.5 });
+    const rumbleGain = new Tone.Gain(0.22);
+    rumble.chain(rumbleLowpass, rumbleGain, this.outputGain);
+
+    // Drops: lower, softer and a touch longer, so they patter instead of ticking
+    const dropFilter = new Tone.Filter({ type: "bandpass", frequency: 1200, Q: 1.8 });
     const dropPan = new Tone.Panner(0);
     const drop = new Tone.NoiseSynth({
-      noise: { type: "white" },
-      envelope: { attack: 0.001, decay: 0.025, sustain: 0, release: 0.01 },
-      volume: -10,
+      noise: { type: "pink" },
+      envelope: { attack: 0.002, decay: 0.04, sustain: 0, release: 0.02 },
+      volume: -14,
     });
     drop.chain(dropFilter, dropPan, this.outputGain);
 
     const dropLoop = new Tone.Loop((time) => {
-      dropFilter.frequency.setValueAtTime(1500 + Math.random() * 6000, time);
-      dropPan.pan.setValueAtTime(Math.random() * 2 - 1, time);
-      drop.triggerAttackRelease(0.02, time, 0.2 + Math.random() * 0.8);
+      dropFilter.frequency.setValueAtTime(500 + Math.random() * 1900, time);
+      dropPan.pan.setValueAtTime((Math.random() * 2 - 1) * 0.8, time);
+      drop.triggerAttackRelease(0.03, time, 0.2 + Math.random() * 0.7);
     }, 0.025);
     dropLoop.probability = 0.5; // higher = heavier rain
     dropLoop.humanize = 0.02; // avoids a metronome feel
     this.startLoop(dropLoop);
 
-    [bed, highpass, lowpass, bedGain, dropFilter, dropPan, drop, wetSend, this.outputGain].forEach(
-      (n) => this.registerNode(n)
-    );
+    [
+      bed, highpass, lowpass, bedGain,
+      rumble, rumbleLowpass, rumbleGain,
+      dropFilter, dropPan, drop, wetSend, this.outputGain,
+    ].forEach((n) => this.registerNode(n));
     this.outputGain.gain.rampTo(volume * 0.7, 0.5);
   }
 
