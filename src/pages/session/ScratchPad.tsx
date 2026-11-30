@@ -34,6 +34,35 @@ const setPending = (on: boolean) => {
   }
 };
 
+// Which account the local copy belongs to. Empty = a guest note (never signed in).
+const OWNER_KEY = "unitracker.scratchpad.owner";
+
+const getOwner = () => {
+  try {
+    return localStorage.getItem(OWNER_KEY);
+  } catch {
+    return null;
+  }
+};
+
+const setOwner = (userId: string) => {
+  try {
+    localStorage.setItem(OWNER_KEY, userId);
+  } catch {
+    // ignore
+  }
+};
+
+const clearLocal = () => {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(PENDING_KEY);
+    localStorage.removeItem(OWNER_KEY);
+  } catch {
+    // ignore
+  }
+};
+
 const saveLocal = (value: string) => {
   try {
     setPending(true);
@@ -67,7 +96,7 @@ const RETRY_BASE_MS = 3000;
 const RETRY_MAX_MS = 60000;
 
 const ScratchPad = memo(() => {
-  const { user } = useAuth();
+  const { user, isAuthLoading } = useAuth();
   const { t } = useTranslation();
   const [text, setText] = useState(loadNote);
   const [status, setStatus] = useState<SyncStatus>("saved");
@@ -169,8 +198,12 @@ const ScratchPad = memo(() => {
     }
     const remote = (data?.scratchpad as string | null) ?? "";
     lastSyncedRef.current = remote;
-    const local = loadNote();
-    if (isPending() || (!remote && local)) {
+    // A local copy left by another account must never be pushed into this one
+    const owner = getOwner();
+    const local = !owner || owner === userId ? loadNote() : "";
+    const localPending = isPending() && (!owner || owner === userId);
+    setOwner(userId);
+    if (localPending || (!remote && local)) {
       // Local edits never reached the cloud (refresh/crash/offline) or first-time migration
       latestRef.current = local;
       loadedRef.current = true;
@@ -186,6 +219,18 @@ const ScratchPad = memo(() => {
       setStatus("saved");
     }
   };
+
+  // Signed out (logout, expired session, other tab): drop the account's note from this
+  // device. Waits for auth to settle so a refresh doesn't wipe unsynced edits.
+  useEffect(() => {
+    if (isAuthLoading || user?.id) return;
+    if (!getOwner()) return; // guest note: keep it
+    clearLocal();
+    latestRef.current = "";
+    lastSyncedRef.current = null;
+    setText("");
+    setStatus("saved");
+  }, [isAuthLoading, user?.id]);
 
   useEffect(() => {
     if (!user?.id) return;

@@ -1,4 +1,4 @@
-import { FC } from 'react';
+import { FC, RefObject, useEffect, useRef } from 'react';
 
 // Animated dark/blue backdrop shared by the login page and the landing page:
 // drifting colour orbs, a grid that only shows near the edges and light streaks.
@@ -6,7 +6,8 @@ const CSS = `
         @keyframes lg-drift-a { 0%,100% { transform: translate3d(-10%, -6%, 0) scale(1); } 33% { transform: translate3d(45%, 18%, 0) scale(1.25); } 66% { transform: translate3d(20%, 55%, 0) scale(0.9); } }
         @keyframes lg-drift-b { 0%,100% { transform: translate3d(10%, 8%, 0) scale(1.1); } 33% { transform: translate3d(-50%, -25%, 0) scale(0.9); } 66% { transform: translate3d(-20%, -60%, 0) scale(1.2); } }
         @keyframes lg-drift-c { 0%,100% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(-35%, 30%, 0) scale(1.3); } }
-        @keyframes lg-hue { 0%,100% { filter: hue-rotate(0deg); } 50% { filter: hue-rotate(40deg); } }
+        /* Small shift toward cyan only: a larger or positive rotation turns the blue purple */
+        @keyframes lg-hue { 0%,100% { filter: hue-rotate(0deg); } 50% { filter: hue-rotate(-12deg); } }
         @keyframes lg-grid { from { background-position: 0 0, 0 0; } to { background-position: 64px 64px, 64px 64px; } }
         @keyframes lg-streak-v { 0% { transform: translateY(-120%); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(1200%); opacity: 0; } }
         @keyframes lg-streak-h { 0% { transform: translateX(-120%); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateX(1200%); opacity: 0; } }
@@ -34,28 +35,73 @@ const CSS = `
         .lg-streak-h { position: absolute; left: 0; height: 1px; width: 80px;
           background: linear-gradient(to right, transparent, var(--accent-primary), transparent);
           animation: lg-streak-h 8s linear infinite; }
+        /* Scroll parallax: --lg-scroll (0 → 1) is set from the scroll container */
+        .lg-par { transition: transform 0.25s ease-out; will-change: transform; }
+        .lg-par-a { transform: translate3d(calc(var(--lg-scroll, 0) * 18vw), calc(var(--lg-scroll, 0) * 55vh), 0); }
+        .lg-par-b { transform: translate3d(calc(var(--lg-scroll, 0) * -14vw), calc(var(--lg-scroll, 0) * -60vh), 0); }
+        .lg-par-c { transform: translate3d(calc(var(--lg-scroll, 0) * -30vw), calc(var(--lg-scroll, 0) * 35vh), 0)
+          scale(calc(1 + var(--lg-scroll, 0) * 0.4)); }
         @media (prefers-reduced-motion: reduce) {
+          .lg-par { transform: none !important; }
           .lg-orb-a, .lg-orb-b, .lg-orb-c, .lg-colors, .lg-grid, .lg-streak-v, .lg-streak-h { animation: none !important; }
         }
 `;
 
-const AnimatedBackdrop: FC<{ fixed?: boolean }> = ({ fixed = false }) => (
+type Props = {
+  fixed?: boolean;
+  /** Element that scrolls the page; when given, the orbs drift with scroll progress. */
+  scrollRef?: RefObject<HTMLElement | null>;
+};
+
+const AnimatedBackdrop: FC<Props> = ({ fixed = false, scrollRef }) => {
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = scrollRef?.current;
+    const root = rootRef.current;
+    if (!el || !root) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const max = el.scrollHeight - el.clientHeight;
+      root.style.setProperty('--lg-scroll', max > 0 ? (el.scrollTop / max).toFixed(4) : '0');
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    el.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      el.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [scrollRef]);
+
+  return (
   <>
     <style>{CSS}</style>
-<div aria-hidden="true" className={`pointer-events-none ${fixed ? 'fixed' : 'absolute'} inset-0 -z-10 overflow-hidden`}>
+<div ref={rootRef} aria-hidden="true" className={`pointer-events-none ${fixed ? 'fixed' : 'absolute'} inset-0 -z-10 overflow-hidden`}>
         <div className="lg-colors absolute inset-0">
-          <div
-            className="lg-orb-a absolute left-[-10%] top-[-15%] h-[620px] w-[620px] rounded-full opacity-40 blur-3xl"
-            style={{ background: 'radial-gradient(circle, var(--accent-primary) 0%, transparent 65%)' }}
-          />
-          <div
-            className="lg-orb-b absolute bottom-[-20%] right-[-10%] h-[700px] w-[700px] rounded-full opacity-35 blur-3xl"
-            style={{ background: 'radial-gradient(circle, var(--accent-deep, #187bcd) 0%, transparent 65%)' }}
-          />
-          <div
-            className="lg-orb-c absolute right-[15%] top-[5%] h-[460px] w-[460px] rounded-full opacity-30 blur-3xl"
-            style={{ background: 'radial-gradient(circle, #5E5CE6 0%, transparent 65%)' }}
-          />
+          <div className="lg-par lg-par-a absolute inset-0">
+            <div
+              className="lg-orb-a absolute left-[-10%] top-[-15%] h-[620px] w-[620px] rounded-full opacity-40 blur-3xl"
+              style={{ background: 'radial-gradient(circle, var(--accent-primary) 0%, transparent 65%)' }}
+            />
+          </div>
+          <div className="lg-par lg-par-b absolute inset-0">
+            <div
+              className="lg-orb-b absolute bottom-[-20%] right-[-10%] h-[700px] w-[700px] rounded-full opacity-35 blur-3xl"
+              style={{ background: 'radial-gradient(circle, var(--accent-deep, #187bcd) 0%, transparent 65%)' }}
+            />
+          </div>
+          <div className="lg-par lg-par-c absolute inset-0">
+            <div
+              className="lg-orb-c absolute right-[15%] top-[5%] h-[460px] w-[460px] rounded-full opacity-30 blur-3xl"
+              style={{ background: 'radial-gradient(circle, #38bdf8 0%, transparent 65%)' }}
+            />
+          </div>
         </div>
         <div className="lg-grid absolute inset-0" />
         {/* Falling light streaks along the grid lines */}
@@ -71,6 +117,7 @@ const AnimatedBackdrop: FC<{ fixed?: boolean }> = ({ fixed = false }) => (
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_30%,rgba(0,0,0,0.85)_100%)]" />
       </div>
   </>
-);
+  );
+};
 
 export default AnimatedBackdrop;

@@ -1,0 +1,67 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<!-- Source for public/assets/og-image.png. Regenerate with: node scripts/gen-og-image.mjs -->
+<style>
+  @font-face { font-family: Inter; font-weight: 500; src: url(../../node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2); }
+  @font-face { font-family: Inter; font-weight: 600; src: url(../../node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2); }
+  @font-face { font-family: Inter; font-weight: 700; src: url(../../node_modules/@fontsource/inter/files/inter-latin-700-normal.woff2); }
+
+  :root { --blue: #1e90ff; --deep: #187bcd; --sky: #38bdf8; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1200px; height: 630px; }
+  body {
+    position: relative; overflow: hidden; background: #000; color: #fff;
+    font-family: Inter, sans-serif; -webkit-font-smoothing: antialiased;
+  }
+
+  /* Backdrop: same blue glow + edge grid as the landing page, centred */
+  .glow { position: absolute; left: 50%; top: 50%; width: 900px; height: 520px; transform: translate(-50%, -50%);
+    border-radius: 50%; filter: blur(80px); opacity: .32;
+    background: radial-gradient(ellipse, var(--blue) 0%, var(--deep) 35%, transparent 70%); }
+  .orb { position: absolute; border-radius: 50%; filter: blur(70px); }
+  .orb.a { left: -220px; top: -260px; width: 600px; height: 600px; opacity: .3;
+    background: radial-gradient(circle, var(--sky) 0%, transparent 65%); }
+  .orb.b { right: -220px; bottom: -280px; width: 640px; height: 640px; opacity: .35;
+    background: radial-gradient(circle, var(--deep) 0%, transparent 65%); }
+  .grid { position: absolute; inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(255,255,255,.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,255,255,.06) 1px, transparent 1px);
+    background-size: 60px 60px; background-position: center;
+    -webkit-mask-image: radial-gradient(ellipse 55% 60% at 50% 50%, transparent 40%, #000 100%); }
+  .vignette { position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 50%, transparent 40%, rgba(0,0,0,.7) 100%); }
+
+  .content { position: relative; height: 100%; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center; }
+
+  .name { font-size: 76px; line-height: 1; font-weight: 700; letter-spacing: .14em;
+    margin-right: -.14em; /* letter-spacing adds trailing space: keep it optically centred */ }
+  .name span { color: var(--blue); }
+
+  .rule { width: 72px; height: 2px; margin: 34px 0 30px; border-radius: 2px;
+    background: linear-gradient(90deg, transparent, var(--blue), transparent); }
+
+  .tagline { font-size: 22px; font-weight: 600; letter-spacing: .24em; color: rgba(255,255,255,.88);
+    margin-right: -.24em; }
+  .features { margin-top: 18px; font-size: 16px; font-weight: 500; letter-spacing: .3em;
+    color: rgba(255,255,255,.5); margin-right: -.3em; }
+  .features b { color: var(--blue); font-weight: 600; margin: 0 .5em; }
+</style>
+</head>
+<body>
+  <div class="orb a"></div><div class="orb b"></div>
+  <div class="glow"></div>
+  <div class="grid"></div>
+  <div class="vignette"></div>
+
+  <div class="content">
+    <div class="name">UNI<span>TRACKER</span></div>
+    <div class="rule"></div>
+    <div class="tagline">TRACK EVERY HOUR. FINISH EVERY TASK.</div>
+    <div class="features">POMODORO<b>·</b>TASKS<b>·</b>HABITS<b>·</b>STATS</div>
+  </div>
+</body>
+</html>

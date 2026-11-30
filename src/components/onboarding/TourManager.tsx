@@ -2,7 +2,7 @@ import React, { ReactNode, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import AccentColorModal from '@/modals/settings/AccentColorModal';
-import FirstTaskPrompt from '@/components/onboarding/FirstTaskPrompt';
+import FirstActionPrompt from '@/components/onboarding/FirstActionPrompt';
 import ThemeManager from '@/components/settings/ThemeManager';
 import useTheme from '@/hooks/settings/useTheme';
 
@@ -36,10 +36,13 @@ const TourManager: React.FC<TourManagerProps> = ({ children }) => {
     navigate('/login');
   }, [showLoginModal]);
 
-  // The product tour was removed. Mark it as done right away: FirstTaskPrompt waits for
-  // the "hasSeenTour" flag before it can nudge new users to create their first task.
+  // The product tour was removed. Mark it as done right away: FirstActionPrompt waits for
+  // the "hasSeenTour" flag, and re-checks on "tourFinished" in case its first check ran
+  // while the accent-colour step was still open.
   useEffect(() => {
-    if (showTour) handleTourComplete();
+    if (!showTour) return;
+    handleTourComplete();
+    window.dispatchEvent(new CustomEvent('tourFinished', { detail: { createdTask: false } }));
   }, [showTour]);
 
   return (
@@ -52,7 +55,7 @@ const TourManager: React.FC<TourManagerProps> = ({ children }) => {
           onAccentColorSelect={handleAccentColorSelection}
         />
       )}
-      <FirstTaskPrompt />
+      <FirstActionPrompt />
     </>
   );
 };

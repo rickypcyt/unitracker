@@ -15,12 +15,12 @@ export const SITE = 'https://unitracker.me';
 export const SEO_PAGES: SeoPage[] = [
   {
     slug: 'pomodoro-timer',
-    title: 'Free Online Pomodoro Timer for Studying | UniTracker',
+    title: 'Online Pomodoro Timer for Studying | UniTracker',
     description:
-      'A free online Pomodoro timer with task tracking and study statistics. Works offline, no ads, no signup needed to start. Customize focus and break lengths.',
-    h1: 'Free Online Pomodoro Timer',
+      'An online Pomodoro timer with task tracking and study statistics. Works offline, no ads, no signup needed to start. Customize focus and break lengths.',
+    h1: 'Online Pomodoro Timer',
     intro:
-      'Focus in 25-minute sprints, rest in short breaks, and see exactly how much you studied. UniTracker is a free Pomodoro timer that also tracks your tasks and builds study statistics automatically.',
+      'Focus in 25-minute sprints, rest in short breaks, and see exactly how much you studied. UniTracker is a Pomodoro timer that also tracks your tasks and builds study statistics automatically.',
     sections: [
       {
         heading: 'What is the Pomodoro Technique?',
@@ -36,16 +36,15 @@ export const SEO_PAGES: SeoPage[] = [
       },
     ],
     faq: [
-      { q: 'Is the Pomodoro timer free?', a: 'Yes. The timer, tasks and analytics are free to use.' },
       { q: 'Can I change the 25-minute length?', a: 'Yes, focus and break durations are fully customizable.' },
       { q: 'Does it work offline?', a: 'Yes, UniTracker can be installed as an app and works without internet.' },
     ],
   },
   {
     slug: 'study-tracker',
-    title: 'Free Study Tracker App: Log Hours, Tasks & Progress | UniTracker',
+    title: 'Study Tracker App: Log Hours, Tasks & Progress | UniTracker',
     description:
-      'Track study hours, subjects and assignments in one free app. Pomodoro sessions, calendar, notes and analytics for students. Open source and works offline.',
+      'Track study hours, subjects and assignments in one app. Pomodoro sessions, calendar, notes and analytics for students. Open source and works offline.',
     h1: 'Study Tracker for Students',
     intro:
       'See where your study time really goes. UniTracker logs every session by subject, connects it to your assignments and turns it into clear charts, so you can study smarter instead of longer.',
@@ -70,9 +69,9 @@ export const SEO_PAGES: SeoPage[] = [
   },
   {
     slug: 'habit-tracker',
-    title: 'Free Habit Tracker for Students | UniTracker',
+    title: 'Habit Tracker for Students | UniTracker',
     description:
-      'Build study habits with a simple, free habit tracker. Daily check-ins, streaks and statistics, combined with a Pomodoro timer and task manager.',
+      'Build study habits with a simple habit tracker. Daily check-ins, streaks and statistics, combined with a Pomodoro timer and task manager.',
     h1: 'Habit Tracker for Students',
     intro:
       'Good grades come from consistent habits. Track daily routines such as reading, revision or exercise, keep your streak alive and see your consistency over time.',
@@ -87,15 +86,14 @@ export const SEO_PAGES: SeoPage[] = [
       },
     ],
     faq: [
-      { q: 'Is the habit tracker free?', a: 'Yes, habits are free to use.' },
       { q: 'Can I use it on my phone?', a: 'Yes, install it as an app on Android and iOS from your browser.' },
     ],
   },
   {
     slug: 'notion-alternative-for-students',
-    title: 'Notion Alternative for Students: Free Study Planner | UniTracker',
+    title: 'Notion Alternative for Students: Simple Study Planner | UniTracker',
     description:
-      'Looking for a simpler Notion alternative for studying? UniTracker is a free, open source study planner with tasks, calendar, notes, Pomodoro timer and analytics.',
+      'Looking for a simpler Notion alternative for studying? UniTracker is an open source study planner with tasks, calendar, notes, Pomodoro timer and analytics.',
     h1: 'A Simpler Notion Alternative for Students',
     intro:
       'Notion is powerful but needs setup. UniTracker gives students a ready-made workflow: tasks, calendar, notes, habits and a focus timer that already work together.',
@@ -115,15 +113,14 @@ export const SEO_PAGES: SeoPage[] = [
     ],
     faq: [
       { q: 'Can UniTracker replace Notion for studying?', a: 'For planning, notes, habits and time tracking, yes. For wikis and complex databases, Notion is still more flexible.' },
-      { q: 'Is it free?', a: 'Yes, the core app is free.' },
     ],
   },
   {
     slug: 'jee-study-planner',
-    title: 'Free JEE Study Planner & Timer: Track Hours and Chapters | UniTracker',
+    title: 'JEE Study Planner & Timer: Track Hours and Chapters | UniTracker',
     description:
-      'Free study planner for JEE Main and Advanced aspirants. Pomodoro timer, daily targets by subject (Physics, Chemistry, Maths), calendar and study-hour analytics. Works offline.',
-    h1: 'Free JEE Study Planner & Study Timer',
+      'Study planner for JEE Main and Advanced aspirants. Pomodoro timer, daily targets by subject (Physics, Chemistry, Maths), calendar and study-hour analytics. Works offline.',
+    h1: 'JEE Study Planner & Study Timer',
     intro:
       'JEE preparation is a marathon of Physics, Chemistry and Maths. UniTracker helps you plan daily targets, log every study hour by subject and see whether you are on track for your exam date.',
     sections: [
@@ -141,18 +138,17 @@ export const SEO_PAGES: SeoPage[] = [
       },
     ],
     faq: [
-      { q: 'Is this study planner free for JEE students?', a: 'Yes, the core planner, timer and analytics are free.' },
       { q: 'How many hours should a JEE aspirant study?', a: 'It varies, but consistent daily hours matter more than occasional marathons. Tracking your real hours is the first step to improving them.' },
     ],
   },
   {
     slug: 'neet-study-planner',
-    title: 'Free NEET Study Planner & Timer for Biology, Physics, Chemistry | UniTracker',
+    title: 'NEET Study Planner & Timer for Biology, Physics, Chemistry | UniTracker',
     description:
-      'Free NEET study planner with a Pomodoro timer, subject-wise hour tracking, revision tasks and exam calendar. Works offline, no ads.',
-    h1: 'Free NEET Study Planner & Timer',
+      'NEET study planner with a Pomodoro timer, subject-wise hour tracking, revision tasks and exam calendar. Works offline, no ads.',
+    h1: 'NEET Study Planner & Timer',
     intro:
-      'NEET has a huge syllabus. Break it into chapters, schedule revision cycles and measure the hours you put into Biology, Physics and Chemistry with one simple, free app.',
+      'NEET has a huge syllabus. Break it into chapters, schedule revision cycles and measure the hours you put into Biology, Physics and Chemistry with one simple app.',
     sections: [
       {
         heading: 'Biology-heavy? Track it separately',
@@ -168,16 +164,15 @@ export const SEO_PAGES: SeoPage[] = [
       },
     ],
     faq: [
-      { q: 'Is the NEET study planner free?', a: 'Yes, it is free to use.' },
       { q: 'Does it work without internet?', a: 'Yes, install it as an app and it works offline.' },
     ],
   },
   {
     slug: 'upsc-study-tracker',
-    title: 'Free UPSC Study Tracker: Log Hours, Syllabus & Revision | UniTracker',
+    title: 'UPSC Study Tracker: Log Hours, Syllabus & Revision | UniTracker',
     description:
-      'Free UPSC preparation tracker. Log study hours by paper, plan syllabus coverage and revisions, and see weekly analytics with a built-in Pomodoro timer.',
-    h1: 'Free UPSC Study Tracker',
+      'UPSC preparation tracker. Log study hours by paper, plan syllabus coverage and revisions, and see weekly analytics with a built-in Pomodoro timer.',
+    h1: 'UPSC Study Tracker',
     intro:
       'UPSC preparation takes a year or more of steady work. Track hours by paper, plan syllabus coverage and keep revision on schedule, with analytics that show your real consistency.',
     sections: [
@@ -195,18 +190,17 @@ export const SEO_PAGES: SeoPage[] = [
       },
     ],
     faq: [
-      { q: 'Is it free for UPSC aspirants?', a: 'Yes, the core features are free.' },
       { q: 'Can I use it on mobile?', a: 'Yes, install it as an app from your browser.' },
     ],
   },
   {
     slug: 'uk-university-study-planner',
-    title: 'Free Revision & Assignment Planner for UK University Students | UniTracker',
+    title: 'Revision & Assignment Planner for UK University Students | UniTracker',
     description:
-      'A free revision planner and assignment tracker for UK university students. Track modules, coursework deadlines and dissertation work, with a Pomodoro timer and revision stats.',
-    h1: 'Free Study Planner for UK University Students',
+      'A revision planner and assignment tracker for UK university students. Track modules, coursework deadlines and dissertation work, with a Pomodoro timer and revision stats.',
+    h1: 'Study Planner for UK University Students',
     intro:
-      'Juggling modules, coursework deadlines and exam season? UniTracker is a free revision planner that tracks your assignments, logs your study hours by module and shows how your revision is really going.',
+      'Juggling modules, coursework deadlines and exam season? UniTracker is a revision planner that tracks your assignments, logs your study hours by module and shows how your revision is really going.',
     sections: [
       {
         heading: 'Track every module and deadline',
@@ -217,12 +211,11 @@ export const SEO_PAGES: SeoPage[] = [
         body: 'Schedule revision sessions ahead of your January and summer exams. A built-in Pomodoro timer logs each session to the right module, so you can see which subjects need more time.',
       },
       {
-        heading: 'Free, with no ads',
-        body: 'No subscription and no ads. Start straight away without an account, or sign in with Google to sync between your laptop and phone.',
+        heading: 'Start in seconds',
+        body: 'Start straight away without an account, or sign in with Google to sync between your laptop and phone.',
       },
     ],
     faq: [
-      { q: 'Is UniTracker free for UK students?', a: 'Yes. All core features are free, with no ads or subscription.' },
       { q: 'Can I track coursework and dissertation deadlines?', a: 'Yes. Add each piece of coursework as a task with a deadline and break a dissertation into smaller milestones.' },
       { q: 'Does it work on my phone?', a: 'Yes. Install it as an app from your browser and it works offline.' },
     ],

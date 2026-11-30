@@ -24,7 +24,7 @@ export const LEGAL_CONTENT: Record<LegalDoc, Record<LegalLang, LegalContent>> = 
       title: 'Terms of Service',
       updatedLabel: 'Last updated',
       intro:
-        'These Terms govern your use of UniTracker (the "Service"), a free, open source study app with a Pomodoro timer, tasks, habits, notes and analytics, operated by Ricky, the individual developer of UniTracker ("we", "us"). By creating an account or using the Service you agree to these Terms.',
+        'These Terms govern your use of UniTracker (the "Service"), an open source study app with a Pomodoro timer, tasks, habits, notes and analytics, operated by Ricky, the individual developer of UniTracker ("we", "us"). By creating an account or using the Service you agree to these Terms.',
       sections: [
         {
           heading: '1. Who can use UniTracker',
@@ -68,7 +68,7 @@ export const LEGAL_CONTENT: Record<LegalDoc, Record<LegalLang, LegalContent>> = 
         {
           heading: '7. Availability and changes',
           paragraphs: [
-            'The Service is provided free of charge and may change, be interrupted or be discontinued. We try to give notice of significant changes but do not guarantee uninterrupted availability. You can export your data from the app settings at any time.',
+            'The Service may change, be interrupted or be discontinued. We try to give notice of significant changes but do not guarantee uninterrupted availability. You can export your data from the app settings at any time.',
           ],
         },
         {
@@ -99,7 +99,7 @@ export const LEGAL_CONTENT: Record<LegalDoc, Record<LegalLang, LegalContent>> = 
       title: 'Términos de Servicio',
       updatedLabel: 'Última actualización',
       intro:
-        'Estos Términos regulan tu uso de UniTracker (el "Servicio"), una app de estudio gratuita y de código abierto con temporizador Pomodoro, tareas, hábitos, notas y analíticas, operada por Ricky, desarrollador individual de UniTracker ("nosotros"). Al crear una cuenta o usar el Servicio aceptas estos Términos.',
+        'Estos Términos regulan tu uso de UniTracker (el "Servicio"), una app de estudio de código abierto con temporizador Pomodoro, tareas, hábitos, notas y analíticas, operada por Ricky, desarrollador individual de UniTracker ("nosotros"). Al crear una cuenta o usar el Servicio aceptas estos Términos.',
       sections: [
         {
           heading: '1. Quién puede usar UniTracker',
@@ -143,7 +143,7 @@ export const LEGAL_CONTENT: Record<LegalDoc, Record<LegalLang, LegalContent>> = 
         {
           heading: '7. Disponibilidad y cambios',
           paragraphs: [
-            'El Servicio es gratuito y puede cambiar, interrumpirse o dejar de ofrecerse. Intentamos avisar de los cambios importantes, pero no garantizamos disponibilidad ininterrumpida. Puedes exportar tus datos desde los ajustes de la app cuando quieras.',
+            'El Servicio puede cambiar, interrumpirse o dejar de ofrecerse. Intentamos avisar de los cambios importantes, pero no garantizamos disponibilidad ininterrumpida. Puedes exportar tus datos desde los ajustes de la app cuando quieras.',
           ],
         },
         {

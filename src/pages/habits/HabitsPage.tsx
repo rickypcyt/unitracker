@@ -240,6 +240,22 @@ const HabitsPage = memo(() => {
     void toggleHabitCompletion(habitId, new Date(year, month, day));
   };
 
+  // Onboarding "track a habit" choice: open the create form on arrival
+  useEffect(() => {
+    const open = () => {
+      try { sessionStorage.removeItem('openAddHabitOnMount'); } catch { /* storage unavailable */ }
+      setIsCreateModalOpen(true);
+    };
+    let pending = false;
+    try { pending = sessionStorage.getItem('openAddHabitOnMount') === '1'; } catch { /* storage unavailable */ }
+    const timer = pending ? setTimeout(open, 400) : undefined;
+    window.addEventListener('quickAddHabit', open);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('quickAddHabit', open);
+    };
+  }, []);
+
   // Save pending notes when component unmounts
   useEffect(() => {
     return () => {

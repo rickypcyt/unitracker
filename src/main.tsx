@@ -55,6 +55,9 @@ const posthogHost = import.meta.env.VITE_PUBLIC_POSTHOG_HOST;
 if (posthogToken && posthogHost) {
   posthog.init(posthogToken, {
     api_host: posthogHost,
+    // Local dev traffic (vite on localhost:5173) was polluting real-user funnels.
+    // The SDK still loads, so capture calls run but nothing is sent.
+    opt_out_capturing_by_default: import.meta.env.DEV,
     logs: {
       serviceName: "unitracker-web",
       environment: import.meta.env.MODE,

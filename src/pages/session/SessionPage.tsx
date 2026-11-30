@@ -176,7 +176,7 @@ const SessionPage = memo(() => {
         <title>Focus Timer & Session Tracking | UniTracker 2026</title>
         <meta
           name="description"
-          content="Free Pomodoro timer and focus session tracker. Track your time across any area, manage breaks, and boost productivity. No ads, no subscriptions."
+          content="Pomodoro timer and focus session tracker. Track your time across any area, manage breaks, and boost productivity."
         />
         <meta
           name="keywords"
@@ -185,7 +185,7 @@ const SessionPage = memo(() => {
         <meta property="og:title" content="Focus Timer & Session Tracking | UniTracker 2026" />
         <meta
           property="og:description"
-          content="Free Pomodoro timer and focus session tracker. Track your time across any area, manage breaks, and boost productivity."
+          content="Pomodoro timer and focus session tracker. Track your time across any area, manage breaks, and boost productivity."
         />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://unitracker.me/session" />

@@ -78,16 +78,16 @@ const IndiaLandingPage = () => {
 
   const metaTitle =
     lang === 'hi'
-      ? 'UniTracker - JEE, NEET और Board Exams के लिए Free Study App | Pomodoro Timer'
+      ? 'UniTracker - JEE, NEET और Board Exams के लिए Study App | Pomodoro Timer'
       : lang === 'es'
-        ? 'UniTracker - App de estudio gratis para JEE, NEET y CBSE | Temporizador Pomodoro'
-        : 'UniTracker India - Free Study App for JEE, NEET & CBSE | Pomodoro Timer';
+        ? 'UniTracker - App de estudio para JEE, NEET y CBSE | Temporizador Pomodoro'
+        : 'UniTracker India - Study App for JEE, NEET & CBSE | Pomodoro Timer';
   const metaDescription =
     lang === 'hi'
-      ? 'JEE, NEET, CBSE और college की तैयारी के लिए free study app। Pomodoro timer, tasks, calendar और analytics। No ads, offline चलता है।'
+      ? 'JEE, NEET, CBSE और college की तैयारी के लिए study app। Pomodoro timer, tasks, calendar और analytics। No ads, offline चलता है।'
       : lang === 'es'
-        ? 'App de estudio gratuita para estudiantes que preparan JEE, NEET, CBSE y exámenes universitarios. Pomodoro, tareas, calendario y analíticas. Sin anuncios, funciona offline.'
-        : 'Free study app for students in India preparing for JEE, NEET, CBSE boards and university exams. Pomodoro timer, tasks, calendar & analytics. No ads, works offline.';
+        ? 'App de estudio para estudiantes que preparan JEE, NEET, CBSE y exámenes universitarios. Pomodoro, tareas, calendario y analíticas. Sin anuncios, funciona offline.'
+        : 'Study app for students in India preparing for JEE, NEET, CBSE boards and university exams. Pomodoro timer, tasks, calendar & analytics. No ads, works offline.';
 
   return (
     <>
@@ -97,7 +97,7 @@ const IndiaLandingPage = () => {
         <meta name="description" content={metaDescription} />
         <meta
           name="keywords"
-          content="study app India, free study app for students, JEE study app, NEET preparation app, CBSE study planner, pomodoro timer India, exam preparation app, study timer for students, board exam study app, UPSC study tracker, app de estudio gratis, temporizador pomodoro"
+          content="study app India, study app for students, JEE study app, NEET preparation app, CBSE study planner, pomodoro timer India, exam preparation app, study timer for students, board exam study app, UPSC study tracker, app de estudio, temporizador pomodoro"
         />
         <meta name="robots" content="index, follow" />
         <link rel="canonical" href="https://unitracker.me/india" />
@@ -111,7 +111,7 @@ const IndiaLandingPage = () => {
         <meta property="og:url" content="https://unitracker.me/india" />
         <meta property="og:title" content={metaTitle} />
         <meta property="og:description" content={metaDescription} />
-        <meta property="og:image" content="https://unitracker.me/assets/og-image.png" />
+        <meta property="og:image" content="https://unitracker.me/assets/og-image.png?v=4" />
         <meta property="og:site_name" content="UniTracker" />
         <meta property="og:locale" content={lang === 'hi' ? 'hi_IN' : lang === 'es' ? 'es_ES' : 'en_IN'} />
 
@@ -120,7 +120,7 @@ const IndiaLandingPage = () => {
         <meta name="twitter:url" content="https://unitracker.me/india" />
         <meta name="twitter:title" content={metaTitle} />
         <meta name="twitter:description" content={metaDescription} />
-        <meta name="twitter:image" content="https://unitracker.me/assets/og-image.png" />
+        <meta name="twitter:image" content="https://unitracker.me/assets/og-image.png?v=4" />
         <meta name="twitter:site" content="@UniTrackerApp" />
 
         {/* Structured data — rich result eligibility */}
@@ -138,11 +138,6 @@ const IndiaLandingPage = () => {
             audienceType: 'Students preparing for JEE, NEET, CBSE boards and university exams in India',
           },
           description: metaDescription,
-          offers: {
-            '@type': 'Offer',
-            price: '0',
-            priceCurrency: 'INR',
-          },
           featureList:
             'Pomodoro timer, study timer, task management, calendar, time analytics, notes, habits, offline-first, cloud sync',
         })}</script>

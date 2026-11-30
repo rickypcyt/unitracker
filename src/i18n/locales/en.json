@@ -5,12 +5,12 @@
       "github": "GitHub"
     },
     "hero": {
-      "eyebrow": "// Free study app for Indian students",
+      "eyebrow": "// Study app for Indian students",
       "title": "Study smarter for JEE, NEET & boards.",
-      "subtitle": "Pomodoro timer, task manager, calendar and study analytics — built for long preparation hours. Free, works offline on any phone.",
-      "cta": "Start for free",
+      "subtitle": "Pomodoro timer, task manager, calendar and study analytics — built for long preparation hours. Works offline on any phone.",
+      "cta": "Get started",
       "share": "Share on WhatsApp",
-      "shareMessage": "Found this free study app — Pomodoro timer, tasks & analytics for JEE/NEET/boards prep. No ads, works offline: https://unitracker.me/india"
+      "shareMessage": "Found this study app — Pomodoro timer, tasks & analytics for JEE/NEET/boards prep. No ads, works offline: https://unitracker.me/india"
     },
     "timers": {
       "eyebrow": "// Live, not screenshots",
@@ -48,8 +48,8 @@
         "desc": "Patchy hostel Wi-Fi or travelling? Everything keeps working and syncs later."
       },
       "free": {
-        "title": "Completely free",
-        "desc": "No ads, no subscriptions, no paywall. Open source under the MIT license."
+        "title": "Open source",
+        "desc": "No ads. Open source under the MIT license, so anyone can check the code."
       },
       "light": {
         "title": "Light on your phone",
@@ -65,8 +65,8 @@
       "title": "Frequently asked.",
       "items": [
         {
-          "q": "Is UniTracker free for students in India?",
-          "a": "Yes — completely free, forever. No ads, no subscriptions, and no features locked behind a paywall. It's open source (MIT license)."
+          "q": "Is UniTracker open source?",
+          "a": "Yes. The code is public on GitHub under the MIT license, and the app shows no ads."
         },
         {
           "q": "Can I use it for JEE or NEET preparation?",
@@ -82,14 +82,14 @@
         },
         {
           "q": "How is it different from other study apps?",
-          "a": "Everything is in one place: Pomodoro, study timer, tasks, calendar, notes, habits and analytics. Nothing distracts you — no feed, no ads, no premium nagging."
+          "a": "Everything is in one place: Pomodoro, study timer, tasks, calendar, notes, habits and analytics. Nothing distracts you — no feed, no ads."
         }
       ]
     },
     "cta": {
       "eyebrow": "// Start now",
       "title": "Tracking in 30 seconds.",
-      "subtitle": "Free · No ads · Open source",
+      "subtitle": "No ads · Works offline · Open source",
       "button": "Get started"
     },
     "footer": {
@@ -108,15 +108,15 @@
       "faq": "FAQ"
     },
     "hero": {
-      "eyebrow": "// Free & open source",
+      "eyebrow": "// Open source study app",
       "title1": "Track every hour.",
       "title2": "Finish every task.",
       "subtitle": "Track your study hours, add tasks in seconds and see your progress. Pomodoro timers, calendar and analytics in one fast app that works offline.",
-      "cta": "Start for free",
-      "badge": "Free & open source · No ads",
+      "cta": "Get started",
+      "badge": "Open source · No ads",
       "ctaSecondary": "Try the timers",
       "trust": [
-        "Free",
+        "Syncs across devices",
         "No ads",
         "Works offline",
         "Open source"
@@ -161,8 +161,8 @@
     "cta": {
       "eyebrow": "// Start now",
       "title": "Your best semester starts today.",
-      "subtitle": "Free · No ads · Open source",
-      "button": "Start for free"
+      "subtitle": "No ads · Works offline · Open source",
+      "button": "Get started"
     },
     "footer": {
       "copyright": "unitracker © 2026 · MIT",
@@ -184,7 +184,7 @@
         },
         {
           "title": "Start a focus session",
-          "desc": "Pomodoro or free study timer, tied to the task you're working on. Sessions log themselves."
+          "desc": "Pomodoro or open-ended study timer, tied to the task you're working on. Sessions log themselves."
         },
         {
           "title": "Watch the progress",
@@ -197,12 +197,12 @@
       "title": "Quick answers.",
       "items": [
         {
-          "q": "Is UniTracker really free?",
-          "a": "Yes. No ads, no paywalls, no subscriptions. It's open source under the MIT license."
+          "q": "Is UniTracker open source?",
+          "a": "Yes. The code is public on GitHub under the MIT license."
         },
         {
           "q": "Do I need an account?",
-          "a": "You can try the timers right away. Create a free account to save your tasks and sync across devices."
+          "a": "You can try the timers right away. Create an account to save your tasks and sync across devices."
         },
         {
           "q": "Does it work offline?",
@@ -224,14 +224,10 @@
       "sub": "Students using UniTracker, all-time.",
       "users": "Users",
       "sessions": "Sessions created",
-      "hours": "Hours tracked",
-      "avgDay": "Avg. per user, per day studied",
-      "avgWeek": "Avg. per user, per week studied",
-      "avgMonth": "Avg. per user, per month studied",
-      "unit": "h"
+      "hours": "Hours tracked"
     },
     "free": {
-      "line": "Free without limits."
+      "line": "Everything you study, in one place."
     },
     "cards": {
       "github": {
@@ -286,7 +282,12 @@
   },
   "leaderboard": {
     "title": "Leaderboard",
-    "periods": { "week": "Week", "month": "Month", "year": "Year", "all": "All time" },
+    "periods": {
+      "week": "Week",
+      "month": "Month",
+      "year": "Year",
+      "all": "All time"
+    },
     "you": "you",
     "sessions_one": "{{count}} session",
     "sessions_other": "{{count}} sessions",
@@ -838,15 +839,15 @@
     "doneBody": "To enjoy the full experience we recommend signing in with Google. Your tasks are saved, synced everywhere, and unlock the full app.",
     "keepExploring": "Keep exploring"
   },
-  "firstTask": {
-    "title": "Set up your first task",
-    "body": "Tasks are the heart of UniTracker. Study sessions, stats and planning all revolve around them. It takes under a minute:",
-    "step1": "Create a workspace",
-    "step1Desc": "A space for a course, project or area of your life.",
-    "step2": "Add your first task",
-    "step2Desc": "With a deadline, difficulty, or generated by AI.",
-    "startWorkspace": "Create workspace",
-    "startTask": "Create task",
+  "firstAction": {
+    "title": "What do you want to start with?",
+    "body": "Pick one, you can use everything later. It takes under a minute.",
+    "task": "Plan a task",
+    "taskDesc": "An assignment, exam or deadline to keep on top of.",
+    "habit": "Track a habit",
+    "habitDesc": "Something you want to do every day, like reading or exercise.",
+    "study": "Start a study session",
+    "studyDesc": "Run the timer now and log your focus time.",
     "later": "Maybe later"
   }
 }

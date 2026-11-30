@@ -5,12 +5,12 @@
       "github": "GitHub"
     },
     "hero": {
-      "eyebrow": "// App de estudio gratuita para estudiantes de India",
+      "eyebrow": "// App de estudio para estudiantes de India",
       "title": "Estudia mejor para JEE, NEET y exámenes finales.",
-      "subtitle": "Temporizador Pomodoro, gestor de tareas, calendario y analíticas de estudio — pensado para largas horas de preparación. Gratis, funciona offline en cualquier teléfono.",
-      "cta": "Empezar gratis",
+      "subtitle": "Temporizador Pomodoro, gestor de tareas, calendario y analíticas de estudio — pensado para largas horas de preparación. Funciona offline en cualquier teléfono.",
+      "cta": "Empezar",
       "share": "Compartir en WhatsApp",
-      "shareMessage": "Encontré esta app de estudio gratuita — temporizador Pomodoro, tareas y analíticas para preparar JEE/NEET/exámenes. Sin anuncios, funciona offline: https://unitracker.me/india"
+      "shareMessage": "Encontré esta app de estudio — temporizador Pomodoro, tareas y analíticas para preparar JEE/NEET/exámenes. Sin anuncios, funciona offline: https://unitracker.me/india"
     },
     "timers": {
       "eyebrow": "// En vivo, no capturas",
@@ -48,8 +48,8 @@
         "desc": "¿Wi-Fi de residencia irregular o de viaje? Todo sigue funcionando y sincroniza después."
       },
       "free": {
-        "title": "Completamente gratis",
-        "desc": "Sin anuncios, sin suscripciones, sin paywall. Open source con licencia MIT."
+        "title": "Open source",
+        "desc": "Sin anuncios. Open source con licencia MIT, cualquiera puede revisar el código."
       },
       "light": {
         "title": "Ligera en tu teléfono",
@@ -65,8 +65,8 @@
       "title": "Preguntas frecuentes.",
       "items": [
         {
-          "q": "¿UniTracker es gratis para estudiantes de India?",
-          "a": "Sí — completamente gratis, para siempre. Sin anuncios, sin suscripciones y sin funciones tras un paywall. Es open source (licencia MIT)."
+          "q": "¿UniTracker es open source?",
+          "a": "Sí. El código es público en GitHub con licencia MIT, y la app no muestra anuncios."
         },
         {
           "q": "¿Puedo usarla para preparar JEE o NEET?",
@@ -82,14 +82,14 @@
         },
         {
           "q": "¿En qué se diferencia de otras apps de estudio?",
-          "a": "Todo está en un solo lugar: Pomodoro, temporizador de estudio, tareas, calendario, notas, hábitos y analíticas. Nada te distrae — sin feed, sin anuncios, sin insistencia de premium."
+          "a": "Todo está en un solo lugar: Pomodoro, temporizador de estudio, tareas, calendario, notas, hábitos y analíticas. Nada te distrae — sin feed, sin anuncios."
         }
       ]
     },
     "cta": {
       "eyebrow": "// Empieza ahora",
       "title": "Registrando en 30 segundos.",
-      "subtitle": "Gratis · Sin anuncios · Open source",
+      "subtitle": "Sin anuncios · Funciona offline · Open source",
       "button": "Empezar"
     },
     "footer": {
@@ -108,15 +108,15 @@
       "faq": "FAQ"
     },
     "hero": {
-      "eyebrow": "// Gratis y open source",
+      "eyebrow": "// App de estudio open source",
       "title1": "Registra cada hora.",
       "title2": "Termina cada tarea.",
       "subtitle": "Registra tus horas de estudio, añade tareas en segundos y mira tu progreso. Temporizadores Pomodoro, calendario y analíticas en una app rápida que funciona offline.",
-      "cta": "Empezar gratis",
-      "badge": "Gratis y open source · Sin anuncios",
+      "cta": "Empezar",
+      "badge": "Open source · Sin anuncios",
       "ctaSecondary": "Probar los temporizadores",
       "trust": [
-        "Gratis",
+        "Sincroniza entre dispositivos",
         "Sin anuncios",
         "Funciona offline",
         "Open source"
@@ -161,8 +161,8 @@
     "cta": {
       "eyebrow": "// Empieza ahora",
       "title": "Tu mejor semestre empieza hoy.",
-      "subtitle": "Gratis · Sin anuncios · Open source",
-      "button": "Empezar gratis"
+      "subtitle": "Sin anuncios · Funciona offline · Open source",
+      "button": "Empezar"
     },
     "footer": {
       "copyright": "unitracker © 2026 · MIT",
@@ -197,12 +197,12 @@
       "title": "Respuestas rápidas.",
       "items": [
         {
-          "q": "¿UniTracker es realmente gratis?",
-          "a": "Sí. Sin anuncios, sin muros de pago, sin suscripciones. Es open source bajo licencia MIT."
+          "q": "¿UniTracker es open source?",
+          "a": "Sí. El código es público en GitHub bajo licencia MIT."
         },
         {
           "q": "¿Necesito una cuenta?",
-          "a": "Puedes probar los temporizadores de inmediato. Crea una cuenta gratis para guardar tus tareas y sincronizar entre dispositivos."
+          "a": "Puedes probar los temporizadores de inmediato. Crea una cuenta para guardar tus tareas y sincronizar entre dispositivos."
         },
         {
           "q": "¿Funciona offline?",
@@ -224,14 +224,10 @@
       "sub": "Estudiantes usando UniTracker, histórico total.",
       "users": "Usuarios",
       "sessions": "Sesiones creadas",
-      "hours": "Horas registradas",
-      "avgDay": "Promedio por usuario, por día de estudio",
-      "avgWeek": "Promedio por usuario, por semana de estudio",
-      "avgMonth": "Promedio por usuario, por mes de estudio",
-      "unit": "h"
+      "hours": "Horas registradas"
     },
     "free": {
-      "line": "Gratis y sin límites."
+      "line": "Todo lo que estudias, en un solo lugar."
     },
     "cards": {
       "github": {
@@ -286,7 +282,12 @@
   },
   "leaderboard": {
     "title": "Ranking",
-    "periods": { "week": "Semana", "month": "Mes", "year": "Año", "all": "Total" },
+    "periods": {
+      "week": "Semana",
+      "month": "Mes",
+      "year": "Año",
+      "all": "Total"
+    },
     "you": "tú",
     "sessions_one": "{{count}} sesión",
     "sessions_other": "{{count}} sesiones",
@@ -838,15 +839,15 @@
     "doneBody": "Para disfrutar de la experiencia completa te recomendamos iniciar sesión con Google. Tus tareas se guardan, se sincronizan en todos tus dispositivos y desbloqueas toda la app.",
     "keepExploring": "Seguir explorando"
   },
-  "firstTask": {
-    "title": "Configura tu primera tarea",
-    "body": "Las tareas son el corazón de UniTracker. Las sesiones de estudio, estadísticas y planificación giran en torno a ellas. Toma menos de un minuto:",
-    "step1": "Crea un espacio de trabajo",
-    "step1Desc": "Un espacio para una materia, proyecto o área de tu vida.",
-    "step2": "Agrega tu primera tarea",
-    "step2Desc": "Con fecha límite, dificultad, o generada por IA.",
-    "startWorkspace": "Crear espacio",
-    "startTask": "Crear tarea",
+  "firstAction": {
+    "title": "¿Con qué quieres empezar?",
+    "body": "Elige una, después puedes usarlo todo. Toma menos de un minuto.",
+    "task": "Planificar una tarea",
+    "taskDesc": "Un trabajo, examen o fecha límite que no quieres olvidar.",
+    "habit": "Seguir un hábito",
+    "habitDesc": "Algo que quieres hacer cada día, como leer o hacer ejercicio.",
+    "study": "Empezar una sesión de estudio",
+    "studyDesc": "Inicia el temporizador y registra tu tiempo de enfoque.",
     "later": "Quizás después"
   }
 }

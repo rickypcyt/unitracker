@@ -101,7 +101,7 @@ const ShareStreakModal = ({ isOpen, onClose }: ShareStreakModalProps) => {
       await navigator.share({
         files: [png.file],
         title: 'My UniTracker study streak',
-        text: `${stats.streak}-day study streak on UniTracker — track yours free at unitracker.me`,
+        text: `${stats.streak}-day study streak on UniTracker — track yours at unitracker.me`,
       });
     } catch {
       // user dismissed the share sheet
@@ -177,7 +177,7 @@ const ShareStreakModal = ({ isOpen, onClose }: ShareStreakModalProps) => {
 
       <a
         href={`https://wa.me/?text=${encodeURIComponent(
-          `${stats.streak}-day study streak on UniTracker! Track your study time free at https://unitracker.me`,
+          `${stats.streak}-day study streak on UniTracker! Track your study time at https://unitracker.me`,
         )}`}
         target="_blank"
         rel="noopener"

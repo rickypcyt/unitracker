@@ -149,7 +149,7 @@ const StreakCard = ({ streakDays, bestStreak, totalFocusLabel }: StreakCardProps
           }}
         >
           <span style={{ fontSize: 26, fontWeight: 600, color: '#e2e8f0' }}>
-            Track your study streak free
+            Track your study streak
           </span>
           <span style={{ fontSize: 26, fontWeight: 800, color: tier.from }}>
             unitracker.me

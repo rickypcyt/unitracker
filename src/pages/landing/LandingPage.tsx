@@ -1,6 +1,6 @@
 import AnimatedBackdrop from '@/components/layout/AnimatedBackdrop';
-import { useEffect } from 'react';
-import type { ReactNode } from 'react';
+import { useEffect, useRef } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { SEO_PAGES } from './seoPages';
 import { Helmet } from 'react-helmet-async';
@@ -12,7 +12,7 @@ import {
   BookOpen,
   Bug,
   Github,
-  Gift,
+  Cloud,
   EyeOff,
   Code2,
   BarChart3,
@@ -37,7 +37,7 @@ const features = [
 ] as const;
 
 const stepIcons = [ListTodo, Timer, TrendingUp] as const;
-const trustIcons = [Gift, EyeOff, WifiOff, Code2] as const;
+const trustIcons = [Cloud, EyeOff, WifiOff, Code2] as const;
 
 // Neon-style section heading: mono eyebrow + big left-aligned title
 const SectionHeading = ({ children, sub, eyebrow, center = false }: { children: ReactNode; sub?: ReactNode; eyebrow?: ReactNode; center?: boolean }) => (
@@ -90,6 +90,7 @@ const LandingPage = () => {
   const lang = i18n.resolvedLanguage ?? i18n.language;
   const stats = useLandingStats();
   const nf = new Intl.NumberFormat(lang);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -102,16 +103,16 @@ const LandingPage = () => {
 
   const metaTitle =
     lang === 'es'
-      ? 'UniTracker - Temporizador Pomodoro y Gestor de Tareas Gratis | Open Source'
+      ? 'UniTracker - Temporizador Pomodoro y Gestor de Tareas | Open Source'
       : lang === 'hi'
-        ? 'UniTracker - Free Pomodoro Timer और Task Manager | Open Source'
-        : 'UniTracker - Free Pomodoro Timer & Task Manager | Open Source';
+        ? 'UniTracker - Pomodoro Timer और Task Manager | Open Source'
+        : 'UniTracker - Pomodoro Timer & Task Manager | Open Source';
   const metaDescription =
     lang === 'es'
-      ? 'Temporizador Pomodoro, gestor de tareas, calendario y analíticas de estudio gratis en una app open source. Funciona offline, sincroniza al volver. Sin anuncios ni suscripciones.'
+      ? 'Temporizador Pomodoro, gestor de tareas, calendario y analíticas de estudio en una app open source. Funciona offline, sincroniza al volver. Sin anuncios.'
       : lang === 'hi'
-        ? 'एक open source app में free Pomodoro timer, task manager, calendar और study analytics। Offline चलता है, reconnect पर sync होता है। No ads, no subscriptions।'
-        : 'Free Pomodoro timer, task manager, calendar, and study analytics in one open source app. Works offline, syncs when you\'re back. No ads, no subscriptions.';
+        ? 'एक open source app में Pomodoro timer, task manager, calendar और study analytics। Offline चलता है, reconnect पर sync होता है। No ads।'
+        : 'Pomodoro timer, task manager, calendar, and study analytics in one open source app. Works offline, syncs when you\'re back. No ads.';
 
   // Dedicated URL per language so each version can be indexed separately
   const canonicalPath = lang === 'es' ? '/es' : lang === 'hi' ? '/hi' : '/';
@@ -129,7 +130,7 @@ const LandingPage = () => {
         />
         <meta
           name="keywords"
-          content="pomodoro timer, free task manager, study timer, time tracker, productivity app, open source pomodoro, offline task app"
+          content="pomodoro timer, task manager, study timer, time tracker, productivity app, open source pomodoro, offline task app"
         />
         <meta name="robots" content="index, follow" />
         <link rel="canonical" href={canonicalUrl} />
@@ -143,7 +144,7 @@ const LandingPage = () => {
         <meta property="og:url" content={canonicalUrl} />
         <meta property="og:title" content={metaTitle} />
         <meta property="og:description" content={metaDescription} />
-        <meta property="og:image" content="https://unitracker.me/assets/og-image.png" />
+        <meta property="og:image" content="https://unitracker.me/assets/og-image.png?v=4" />
         <meta property="og:site_name" content="UniTracker" />
         <meta property="og:locale" content={ogLocale} />
 
@@ -152,7 +153,7 @@ const LandingPage = () => {
         <meta name="twitter:url" content={canonicalUrl} />
         <meta name="twitter:title" content={metaTitle} />
         <meta name="twitter:description" content={metaDescription} />
-        <meta name="twitter:image" content="https://unitracker.me/assets/og-image.png" />
+        <meta name="twitter:image" content="https://unitracker.me/assets/og-image.png?v=4" />
         <meta name="twitter:site" content="@UniTrackerApp" />
 
         {/* Structured data — rich result eligibility */}
@@ -164,12 +165,7 @@ const LandingPage = () => {
           applicationCategory: 'ProductivityApplication',
           operatingSystem: 'Web',
           description:
-            'Free Pomodoro timer, task manager, calendar, and study analytics in one open source app. Works offline, syncs when you reconnect.',
-          offers: {
-            '@type': 'Offer',
-            price: '0',
-            priceCurrency: 'USD',
-          },
+            'Pomodoro timer, task manager, calendar, and study analytics in one open source app. Works offline, syncs when you reconnect.',
           featureList:
             'Pomodoro timer, study timer, task management, calendar, time analytics, notes, habits, offline-first, cloud sync',
         })}</script>
@@ -203,9 +199,14 @@ const LandingPage = () => {
         }
       `}</style>
 
-      <div className="dark h-screen overflow-y-auto overflow-x-hidden scroll-smooth bg-black text-[#e4e4e7] antialiased" style={{ colorScheme: 'dark' }}>
+      <div
+        ref={scrollRef}
+        className="dark h-screen overflow-y-auto overflow-x-hidden scroll-smooth bg-black text-[#e4e4e7] antialiased"
+        // Landing always uses the brand blue, not the visitor's saved accent colour
+        style={{ colorScheme: 'dark', '--accent-primary': '#1e90ff', '--accent-deep': '#187bcd' } as CSSProperties}
+      >
       <div className="relative isolate pb-16 sm:pb-0">
-        <AnimatedBackdrop fixed />
+        <AnimatedBackdrop fixed scrollRef={scrollRef} />
 
         {/* Nav */}
         <nav className="sticky top-0 z-50 backdrop-blur-xl bg-black/60 border-b border-white/6">
@@ -260,38 +261,22 @@ const LandingPage = () => {
               </div>
 
               {stats ? (
-                <div className="flex flex-col gap-3">
-                  <div className="grid grid-cols-3 gap-px rounded-xl overflow-hidden border border-white/10 bg-white/10">
-                    {[
-                      { label: t('landing.stats.users'), value: nf.format(stats.users) },
-                      { label: t('landing.stats.sessions'), value: nf.format(stats.sessions) },
-                      { label: t('landing.stats.hours'), value: nf.format(Math.round(stats.hours)) },
-                    ].map((m) => (
-                      <div key={m.label} className="bg-black p-4 sm:p-5">
-                        <div className="text-2xl sm:text-4xl font-heading font-semibold tracking-[-0.04em] text-white">{m.value}</div>
-                        <div className="mt-2 font-mono text-[10px] uppercase tracking-[0.14em] text-(--accent-primary)">{m.label}</div>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="grid grid-cols-3 gap-px rounded-xl overflow-hidden border border-white/10 bg-white/10">
-                    {[
-                      { label: t('landing.stats.avgDay'), value: stats.avg_hours_per_day },
-                      { label: t('landing.stats.avgWeek'), value: stats.avg_hours_per_week },
-                      { label: t('landing.stats.avgMonth'), value: stats.avg_hours_per_month },
-                    ].map((m) => (
-                      <div key={m.label} className="bg-black p-4">
-                        <div className="text-xl sm:text-2xl font-heading font-semibold tracking-tight text-white">
-                          {nf.format(Number(m.value ?? 0))}{t('landing.stats.unit')}
-                        </div>
-                        <div className="mt-1 text-[11px] leading-snug text-white/45">{m.label}</div>
-                      </div>
-                    ))}
-                  </div>
+                <div className="grid grid-cols-3 gap-px rounded-xl overflow-hidden border border-white/10 bg-white/10">
+                  {[
+                    { label: t('landing.stats.users'), value: nf.format(stats.users) },
+                    { label: t('landing.stats.sessions'), value: nf.format(stats.sessions) },
+                    { label: t('landing.stats.hours'), value: nf.format(Math.round(stats.hours)) },
+                  ].map((m) => (
+                    <div key={m.label} className="bg-black p-4 sm:p-5">
+                      <div className="text-2xl sm:text-4xl font-heading font-semibold tracking-[-0.04em] text-white">{m.value}</div>
+                      <div className="mt-1.5 text-sm font-medium leading-snug text-white/70">{m.label}</div>
+                    </div>
+                  ))}
                 </div>
               ) : (
               <ul className="grid grid-cols-2 gap-3">
                 {(t('landing.hero.trust', { returnObjects: true }) as unknown as string[]).map((item, i) => {
-                  const Icon = trustIcons[i] ?? Gift;
+                  const Icon = trustIcons[i] ?? Cloud;
                   return (
                     <li
                       key={item}

@@ -5,6 +5,7 @@ import { supabase } from '@/utils/supabaseClient';
 import { getStoredReferral } from '@/utils/referral';
 import { toast } from 'sonner';
 import { track } from '@vercel/analytics';
+import posthog from 'posthog-js';
 
 interface AuthContextType {
   user: User | null;
@@ -112,18 +113,21 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   const logout = async () => {
     try {
       const { error } = await supabase.auth.signOut();
-      if (error) throw error;
-      
-      // Clear all caches and local storage
-      clearAllCaches();
-
-      // Redirect to demo/landing with full reload
-      window.location.href = '/';
-      
+      if (error) {
+        // Expired session or offline: the server call fails, but this device must still
+        // be signed out and wiped. scope 'local' only drops the stored session.
+        console.error('Error logging out:', error.message);
+        await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+      }
     } catch (error) {
       console.error('Error logging out:', error instanceof Error ? error.message : 'Unknown error');
-      toast.error('Error logging out');
     }
+
+    // Always clear local data, even if the server sign-out failed
+    clearAllCaches();
+
+    // Redirect to demo/landing with full reload
+    window.location.href = '/';
   };
 
   // Function to clear all caches and local storage
@@ -240,10 +244,17 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     sessionStorage.setItem(trackedKey, '1');
 
     const referral = getStoredReferral();
-    track('signup', {
+    const signupProps = {
       ref: referral?.ref ?? 'direct',
       utm_source: referral?.utm_source ?? '',
-    });
+    };
+    track('signup', signupProps);
+    if (posthog.__loaded) {
+      posthog.capture('signed_up', {
+        ...signupProps,
+        $set_once: { signed_up_at: new Date().toISOString() },
+      });
+    }
 
     // Persists only if the `referrer` column exists:
     //   alter table public.profiles add column if not exists referrer text;

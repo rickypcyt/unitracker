@@ -239,7 +239,7 @@ const TasksPage = memo(() => {
         <title>Task Management & Kanban Board | UniTracker 2026</title>
         <meta
           name="description"
-          content="Free task management app for students. Organize assignments, track progress with Kanban boards, and manage study tasks efficiently."
+          content="Task management app for students. Organize assignments, track progress with Kanban boards, and manage study tasks efficiently."
         />
         <meta
           name="keywords"
@@ -248,7 +248,7 @@ const TasksPage = memo(() => {
         <meta property="og:title" content="Task Management & Kanban Board | UniTracker 2026" />
         <meta
           property="og:description"
-          content="Free task management app for students. Organize assignments, track progress with Kanban boards, and manage study tasks efficiently."
+          content="Task management app for students. Organize assignments, track progress with Kanban boards, and manage study tasks efficiently."
         />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://unitracker.me/tasks" />

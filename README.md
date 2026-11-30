@@ -1,12 +1,10 @@
 # UniTracker
 
-![UniTracker landing page](docs/landing.png)
-
-![UniTracker session page](docs/session.png)
+![UniTracker home page](docs/home.png)
 
 **6 apps in 1 — replace your entire productivity stack.**
 
-UniTracker is a free, open-source, all-in-one app that combines a Pomodoro timer, task manager, calendar, analytics, notes, and habit tracker into a single, cohesive experience. Track your time across every area — work, study, personal projects — all in one place, accessible from any device. No more jumping between tabs or paying for multiple subscriptions.
+UniTracker is an open-source, all-in-one app that combines a Pomodoro timer, task manager, calendar, analytics, notes, and habit tracker into a single, cohesive experience. Track your time across every area — work, study, personal projects — all in one place, accessible from any device. No more jumping between tabs and apps.
 
 > In active development since **December 2024**.
 
@@ -215,4 +213,4 @@ This project is open source. See the repository for details.
 
 ---
 
-Made with ❤️ for anyone who wants to track their time. Free, open source, and always will be.
+Made with ❤️ for anyone who wants to track their time. Open source, and always will be.

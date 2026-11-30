@@ -274,7 +274,7 @@ const DemoStudyTimer: FC = () => {
               to="/login"
               className="rounded-lg border-2 border-(--accent-primary) px-4 py-1.5 text-xs font-semibold text-(--accent-primary) transition-colors hover:bg-(--accent-primary)/10"
             >
-              {t('landing.demoSession.cta', { defaultValue: 'Sign up free' })}
+              {t('landing.demoSession.cta', { defaultValue: 'Sign up' })}
             </Link>
             <button
               type="button"

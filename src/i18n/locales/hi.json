@@ -5,12 +5,12 @@
       "github": "GitHub"
     },
     "hero": {
-      "eyebrow": "// भारतीय students के लिए free study app",
+      "eyebrow": "// भारतीय students के लिए study app",
       "title": "JEE, NEET और boards की तैयारी स्मार्ट तरीके से।",
-      "subtitle": "Pomodoro timer, task manager, calendar और study analytics — लंबी तैयारी के घंटों के लिए बनाया गया। हमेशा free, किसी भी phone पर offline चलता है।",
-      "cta": "Free में शुरू करें",
+      "subtitle": "Pomodoro timer, task manager, calendar और study analytics — लंबी तैयारी के घंटों के लिए बनाया गया। किसी भी phone पर offline चलता है।",
+      "cta": "शुरू करें",
       "share": "WhatsApp पर share करें",
-      "shareMessage": "एक free study app मिली — JEE/NEET/boards की तैयारी के लिए Pomodoro timer, tasks और analytics. No ads, offline चलता है: https://unitracker.me/india"
+      "shareMessage": "एक study app मिली — JEE/NEET/boards की तैयारी के लिए Pomodoro timer, tasks और analytics. No ads, offline चलता है: https://unitracker.me/india"
     },
     "timers": {
       "eyebrow": "// Live, screenshots नहीं",
@@ -48,8 +48,8 @@
         "desc": "Hostel की खराब Wi-Fi या सफर में? सब कुछ चलता रहता है और बाद में sync होता है।"
       },
       "free": {
-        "title": "बिल्कुल free",
-        "desc": "No ads, no subscriptions, no paywall. MIT license के तहत open source।"
+        "title": "Open source",
+        "desc": "No ads. MIT license के तहत open source, कोई भी code देख सकता है।"
       },
       "light": {
         "title": "Phone पर हल्का",
@@ -65,8 +65,8 @@
       "title": "अक्सर पूछे जाने वाले सवाल।",
       "items": [
         {
-          "q": "क्या भारत के students के लिए UniTracker free है?",
-          "a": "हाँ — हमेशा के लिए बिल्कुल free। No ads, no subscriptions, और paywall के पीछे कोई feature नहीं। यह open source है (MIT license)।"
+          "q": "क्या UniTracker open source है?",
+          "a": "हाँ। Code GitHub पर MIT license के तहत public है, और app में कोई ads नहीं हैं।"
         },
         {
           "q": "क्या मैं इसे JEE या NEET की तैयारी के लिए use कर सकता हूँ?",
@@ -82,14 +82,14 @@
         },
         {
           "q": "ये बाकी study apps से अलग कैसे है?",
-          "a": "सब कुछ एक जगह: Pomodoro, study timer, tasks, calendar, notes, habits और analytics। कुछ भी distract नहीं करता — no feed, no ads, no premium की जद्दोजहद।"
+          "a": "सब कुछ एक जगह: Pomodoro, study timer, tasks, calendar, notes, habits और analytics। कुछ भी distract नहीं करता — no feed, no ads।"
         }
       ]
     },
     "cta": {
       "eyebrow": "// अभी शुरू करें",
       "title": "30 seconds में tracking शुरू।",
-      "subtitle": "हमेशा free · No ads · Open source",
+      "subtitle": "No ads · Offline चलता है · Open source",
       "button": "शुरू करें"
     },
     "footer": {
@@ -108,15 +108,15 @@
       "faq": "FAQ"
     },
     "hero": {
-      "eyebrow": "// Free और open source",
+      "eyebrow": "// Open source study app",
       "title1": "हर घंटे को ट्रैक करें।",
       "title2": "हर टास्क पूरा करें।",
       "subtitle": "अपने study hours ट्रैक करें, सेकंडों में tasks जोड़ें और अपनी progress देखें। Pomodoro timers, calendar और analytics एक तेज़ app में, जो offline भी चलता है।",
-      "cta": "Free में शुरू करें",
-      "badge": "Free और open source · No ads",
+      "cta": "शुरू करें",
+      "badge": "Open source · No ads",
       "ctaSecondary": "Timers आज़माएं",
       "trust": [
-        "हमेशा free",
+        "सभी devices में sync",
         "No ads",
         "Offline चलता है",
         "Open source"
@@ -161,8 +161,8 @@
     "cta": {
       "eyebrow": "// अभी शुरू करें",
       "title": "आपका सबसे अच्छा semester आज शुरू होता है।",
-      "subtitle": "हमेशा free · No ads · Open source",
-      "button": "Free में शुरू करें"
+      "subtitle": "No ads · Offline चलता है · Open source",
+      "button": "शुरू करें"
     },
     "footer": {
       "copyright": "unitracker © 2026 · MIT",
@@ -184,7 +184,7 @@
         },
         {
           "title": "Focus session शुरू करें",
-          "desc": "Pomodoro या free study timer, उस task से जुड़ा जिस पर आप काम कर रहे हैं। Sessions खुद log होती हैं।"
+          "desc": "Pomodoro या open-ended study timer, उस task से जुड़ा जिस पर आप काम कर रहे हैं। Sessions खुद log होती हैं।"
         },
         {
           "title": "Progress देखें",
@@ -197,12 +197,12 @@
       "title": "जल्दी जवाब।",
       "items": [
         {
-          "q": "क्या UniTracker सच में free है?",
-          "a": "हां। No ads, no paywalls, no subscriptions। यह MIT license के तहत open source है।"
+          "q": "क्या UniTracker open source है?",
+          "a": "हाँ। Code GitHub पर MIT license के तहत public है।"
         },
         {
           "q": "क्या account ज़रूरी है?",
-          "a": "आप तुरंत timers आज़मा सकते हैं। Tasks save करने और devices में sync के लिए free account बनाएं।"
+          "a": "आप तुरंत timers आज़मा सकते हैं। Tasks save करने और devices में sync के लिए account बनाएं।"
         },
         {
           "q": "क्या यह offline चलता है?",
@@ -224,14 +224,10 @@
       "sub": "UniTracker इस्तेमाल करने वाले छात्र, कुल मिलाकर।",
       "users": "यूज़र्स",
       "sessions": "बनाए गए सेशन",
-      "hours": "ट्रैक किए गए घंटे",
-      "avgDay": "प्रति यूज़र औसत, प्रति पढ़ाई वाला दिन",
-      "avgWeek": "प्रति यूज़र औसत, प्रति पढ़ाई वाला सप्ताह",
-      "avgMonth": "प्रति यूज़र औसत, प्रति पढ़ाई वाला महीना",
-      "unit": "h"
+      "hours": "ट्रैक किए गए घंटे"
     },
     "free": {
-      "line": "बिना किसी सीमा के मुफ़्त।"
+      "line": "आपकी पूरी पढ़ाई, एक ही जगह।"
     },
     "cards": {
       "github": {
@@ -286,7 +282,12 @@
   },
   "leaderboard": {
     "title": "लीडरबोर्ड",
-    "periods": { "week": "सप्ताह", "month": "महीना", "year": "साल", "all": "कुल" },
+    "periods": {
+      "week": "सप्ताह",
+      "month": "महीना",
+      "year": "साल",
+      "all": "कुल"
+    },
     "you": "आप",
     "sessions_one": "{{count}} सेशन",
     "sessions_other": "{{count}} सेशन",
@@ -838,15 +839,15 @@
     "doneBody": "पूरे experience का मज़ा लेने के लिए हम Google से sign in करने की सलाह देते हैं। आपके tasks save होते हैं, सभी devices में sync होते हैं और पूरा app unlock हो जाता है।",
     "keepExploring": "Explore करते रहें"
   },
-  "firstTask": {
-    "title": "अपना पहला task सेट करें",
-    "body": "Tasks UniTracker का दिल हैं। Study sessions, stats और planning सब इन्हीं के आसपास घूमते हैं। एक मिनट से कम लगता है:",
-    "step1": "Workspace बनाएं",
-    "step1Desc": "किसी course, project या ज़िंदगी के हिस्से के लिए एक जगह।",
-    "step2": "पहला task जोड़ें",
-    "step2Desc": "Deadline, difficulty के साथ, या AI से generate करके।",
-    "startWorkspace": "Workspace बनाएं",
-    "startTask": "Task बनाएं",
+  "firstAction": {
+    "title": "आप किससे शुरू करना चाहते हैं?",
+    "body": "एक चुनें, बाकी सब बाद में भी इस्तेमाल कर सकते हैं। एक मिनट से कम लगता है।",
+    "task": "Task प्लान करें",
+    "taskDesc": "कोई assignment, exam या deadline जिसे याद रखना है।",
+    "habit": "Habit ट्रैक करें",
+    "habitDesc": "कुछ जो आप रोज़ करना चाहते हैं, जैसे पढ़ना या exercise।",
+    "study": "Study session शुरू करें",
+    "studyDesc": "अभी timer चलाएं और अपना focus time log करें।",
     "later": "बाद में"
   }
 }

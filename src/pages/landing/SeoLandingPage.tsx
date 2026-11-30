@@ -35,7 +35,7 @@ const SeoLandingPage = ({ slug }: { slug: string }) => {
             to="/session"
             className="mt-8 inline-block rounded-lg border-2 border-(--accent-primary) px-5 py-3 text-sm font-semibold text-(--accent-primary) transition-colors hover:bg-(--accent-primary)/10"
           >
-            Start free
+            Get started
           </Link>
           {page.sections.map((s) => (
             <section key={s.heading} className="mt-12">
