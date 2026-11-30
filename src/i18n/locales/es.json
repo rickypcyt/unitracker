@@ -241,7 +241,22 @@
       "guides": {
         "t": "Guías de estudio",
         "d": "Pomodoro, temporizadores de estudio y consejos de productividad."
+      },
+      "discord": {
+        "t": "Únete al Discord",
+        "d": "Estudia con otros, comparte tus rachas y decide qué construimos después."
       }
+    },
+    "community": {
+      "title": "Estudia con la comunidad",
+      "subtitle": "Únete al Discord de UniTracker para ser constante junto a otros estudiantes, compartir tus rachas y ayudar a decidir qué se construye después.",
+      "button": "Únete al Discord",
+      "perks": [
+        "Ranking semanal de quién estudia más horas",
+        "Sesiones de voz study-with-me con un Pomodoro compartido",
+        "Comparte tus tarjetas de racha y objetivos diarios",
+        "Vota nuevas funciones y reporta bugs directamente"
+      ]
     }
   },
   "common": {

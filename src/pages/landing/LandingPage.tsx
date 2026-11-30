@@ -1,5 +1,5 @@
 import AnimatedBackdrop from '@/components/layout/AnimatedBackdrop';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { SEO_PAGES } from './seoPages';
@@ -10,6 +10,8 @@ import {
   ChevronDown,
   ChevronRight,
   BookOpen,
+  Clock,
+  Users,
   Bug,
   Github,
   Cloud,
@@ -36,6 +38,43 @@ const features = [
   { key: 'offline', icon: WifiOff, span: '' },
 ] as const;
 
+// Counts up from 0 on mount (ease-out, ~1.4s). Shows the final value straight away for reduced motion.
+const CountUp = ({ value, format }: { value: number; format: (n: number) => string }) => {
+  const [shown, setShown] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setShown(value);
+      return;
+    }
+    const duration = 1400;
+    const start = performance.now();
+    let frame = 0;
+    const tick = (now: number) => {
+      const p = Math.min((now - start) / duration, 1);
+      setShown(Math.round(value * (1 - (1 - p) ** 3)));
+      if (p < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [value]);
+  return <>{format(shown)}</>;
+};
+
+// Feeds the features-grid spotlight: grid-relative coords for the border glow,
+// card-relative coords for each card's fill (so the light flows across card edges).
+const trackSpotlight = (e: React.PointerEvent<HTMLDivElement>) => {
+  if (e.pointerType !== 'mouse') return;
+  const grid = e.currentTarget;
+  const g = grid.getBoundingClientRect();
+  grid.style.setProperty('--mx', `${e.clientX - g.left}px`);
+  grid.style.setProperty('--my', `${e.clientY - g.top}px`);
+  grid.querySelectorAll<HTMLElement>('.um-spot-card').forEach((card) => {
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--cx', `${e.clientX - r.left}px`);
+    card.style.setProperty('--cy', `${e.clientY - r.top}px`);
+  });
+};
+
 const stepIcons = [ListTodo, Timer, TrendingUp] as const;
 const trustIcons = [Cloud, EyeOff, WifiOff, Code2] as const;
 
@@ -53,6 +92,14 @@ const SectionHeading = ({ children, sub, eyebrow, center = false }: { children: 
 // Primary CTA: accent outline, no fill
 const primaryBtn =
   'inline-flex items-center gap-2 px-6 py-3 rounded-full border border-(--accent-primary) text-(--accent-primary) font-semibold text-[15px] hover:bg-(--accent-primary)/10 hover:-translate-y-0.5 transition-all';
+
+const DISCORD_URL = 'https://discord.gg/8sRswbPQQm';
+
+const DiscordIcon = ({ className = 'w-4 h-4' }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" className={className} aria-hidden="true">
+    <path fill="currentColor" d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z" />
+  </svg>
+);
 
 // Big framed app window — the real timers living inside it
 const AppWindow = ({ children }: { children: ReactNode }) => (
@@ -194,6 +241,17 @@ const LandingPage = () => {
           -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 100%);
           mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 100%);
         }
+        /* Borders glow near the pointer: the grid's 1px gaps show this background */
+        .um-spot-grid {
+          background:
+            radial-gradient(260px circle at var(--mx, -999px) var(--my, -999px),
+              color-mix(in srgb, var(--accent-primary) 55%, transparent), transparent 70%),
+            rgba(255,255,255,0.1);
+        }
+        .um-spot-fill {
+          background: radial-gradient(420px circle at var(--cx, -999px) var(--cy, -999px),
+            color-mix(in srgb, var(--accent-primary) 7%, transparent), transparent 65%);
+        }
         @media (prefers-reduced-motion: reduce) {
           .animate-um-rise { animation: none !important; }
         }
@@ -231,6 +289,15 @@ const LandingPage = () => {
               >
                 <Github className="w-4 h-4" /> {t('landing.nav.github')}
               </a>
+              <a
+                href={DISCORD_URL}
+                target="_blank"
+                rel="noopener"
+                aria-label="Discord"
+                className="flex px-2 sm:px-3 py-2 rounded-md text-[15px] font-medium text-white/60 hover:text-[#8b93ff] transition-colors items-center gap-2"
+              >
+                <DiscordIcon /> <span className="hidden lg:inline">Discord</span>
+              </a>
               <Link
                 to="/app"
                 onClick={startOnboarding}
@@ -261,17 +328,46 @@ const LandingPage = () => {
               </div>
 
               {stats ? (
-                <div className="grid grid-cols-3 gap-px rounded-xl overflow-hidden border border-white/10 bg-white/10">
-                  {[
-                    { label: t('landing.stats.users'), value: nf.format(stats.users) },
-                    { label: t('landing.stats.sessions'), value: nf.format(stats.sessions) },
-                    { label: t('landing.stats.hours'), value: nf.format(Math.round(stats.hours)) },
-                  ].map((m) => (
-                    <div key={m.label} className="bg-black p-4 sm:p-5">
-                      <div className="text-2xl sm:text-4xl font-heading font-semibold tracking-[-0.04em] text-white">{m.value}</div>
-                      <div className="mt-1.5 text-sm font-medium leading-snug text-white/70">{m.label}</div>
+                <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/2 p-2">
+                  {/* Soft brand glow behind the headline number */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -top-24 -left-16 h-64 w-64 rounded-full bg-(--accent-primary)/25 blur-3xl"
+                  />
+                  <div className="relative rounded-xl border border-white/8 bg-black/60 p-6 sm:p-7">
+                    <div className="flex items-center justify-between">
+                      <span className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.14em] text-white/50">
+                        <span className="relative flex h-2 w-2">
+                          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400/70 motion-reduce:hidden" />
+                          <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+                        </span>
+                        {t('landing.stats.eyebrow')}
+                      </span>
+                      <Clock className="h-5 w-5 text-(--accent-primary)" strokeWidth={1.75} />
                     </div>
-                  ))}
+                    <div className="mt-8 font-heading text-5xl sm:text-6xl font-semibold tabular-nums tracking-[-0.05em] text-white">
+                      <CountUp value={Math.round(stats.hours)} format={nf.format} />
+                      <span className="ml-1 text-2xl sm:text-3xl text-(--accent-primary)">h</span>
+                    </div>
+                    <div className="mt-2 text-[15px] font-medium text-white/60">{t('landing.stats.hours')}</div>
+                  </div>
+                  <div className="relative mt-2 grid grid-cols-2 gap-2">
+                    {[
+                      { icon: Users, label: t('landing.stats.users'), value: stats.users },
+                      { icon: Timer, label: t('landing.stats.sessions'), value: stats.sessions },
+                    ].map(({ icon: Icon, label, value }) => (
+                      <div
+                        key={label}
+                        className="rounded-xl border border-white/8 bg-black/60 p-5 transition-colors hover:border-(--accent-primary)/40"
+                      >
+                        <Icon className="h-4.5 w-4.5 text-(--accent-primary)" strokeWidth={1.75} />
+                        <div className="mt-5 font-heading text-3xl sm:text-4xl font-semibold tabular-nums tracking-[-0.04em] text-white">
+                          <CountUp value={value} format={nf.format} />
+                        </div>
+                        <div className="mt-1 text-sm font-medium leading-snug text-white/55">{label}</div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               ) : (
               <ul className="grid grid-cols-2 gap-3">
@@ -335,31 +431,86 @@ const LandingPage = () => {
           <div className="max-w-352 mx-auto px-4 sm:px-6 lg:px-10">
             <SectionHeading eyebrow={t('landing.nav.features')}>{t('landing.features.title')}</SectionHeading>
             {/* Bento grid with shared 1px borders */}
-            <div className="mt-10 sm:mt-14 grid md:grid-cols-3 gap-px rounded-xl overflow-hidden border border-white/10 bg-white/10">
+            {/* A soft spotlight follows the pointer across the whole grid: it lights the shared 1px
+                borders near the cursor (container background) and faintly fills the card underneath. */}
+            <div
+              onPointerMove={trackSpotlight}
+              className="um-spot-grid group/grid relative mt-10 sm:mt-14 grid md:grid-cols-3 gap-px rounded-xl overflow-hidden border border-white/10 bg-white/10"
+            >
               {features.map((f) => {
                 const Icon = f.icon;
                 return (
                   <div
                     key={f.key}
-                    className={`group relative bg-black p-7 sm:p-8 min-h-[220px] flex flex-col justify-between hover:bg-white/3 transition-colors ${f.span}`}
+                    className={`um-spot-card group relative bg-black p-7 sm:p-8 min-h-[220px] flex flex-col justify-between ${f.span}`}
                   >
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity"
-                      style={{ background: 'radial-gradient(400px circle at 0% 0%, color-mix(in srgb, var(--accent-primary) 12%, transparent), transparent 70%)' }}
+                      className="um-spot-fill pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover/grid:opacity-100"
                     />
-                    <Icon className="relative w-6 h-6 text-(--accent-primary)" strokeWidth={1.75} />
+                    <span className="relative flex h-11 w-11 items-center justify-center rounded-xl border border-white/8 bg-white/2 transition-[transform,border-color,box-shadow] duration-500 ease-out group-hover:-translate-y-0.5 group-hover:border-(--accent-primary)/35 group-hover:shadow-[0_8px_24px_-8px_var(--accent-primary)]">
+                      <Icon className="w-5 h-5 text-(--accent-primary)" strokeWidth={1.75} />
+                    </span>
                     <div className="relative mt-10">
                       <h3 className="text-2xl sm:text-3xl font-heading font-semibold tracking-[-0.03em] text-white mb-2">
                         {t(`landing.features.${f.key}.label`)}
                       </h3>
-                      <p className="text-[15px] text-white/45 leading-relaxed max-w-md">
+                      <p className="text-[15px] text-white/45 leading-relaxed max-w-md transition-colors duration-500 group-hover:text-white/65">
                         {t(`landing.features.${f.key}.desc`)}
                       </p>
+                      <span
+                        aria-hidden="true"
+                        className="mt-5 block h-px w-0 bg-linear-to-r from-(--accent-primary) to-transparent transition-[width] duration-700 ease-out group-hover:w-24"
+                      />
                     </div>
                   </div>
                 );
               })}
+            </div>
+          </div>
+        </section>
+
+        {/* Community — Discord invite */}
+        <section id="community" className="mt-24 sm:mt-32 scroll-mt-20">
+          <div className="max-w-352 mx-auto px-4 sm:px-6 lg:px-10">
+            <div className="relative overflow-hidden rounded-2xl border border-[#5865F2]/40 bg-[#5865F2]/10 p-7 sm:p-10 lg:p-12">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-32 -right-24 h-80 w-80 rounded-full bg-[#5865F2]/30 blur-3xl"
+              />
+              <div className="relative grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-center">
+                <div>
+                  <span className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-[#5865F2] text-white">
+                    <DiscordIcon className="w-6 h-6" />
+                  </span>
+                  <h2 className="text-3xl sm:text-5xl font-heading font-semibold tracking-[-0.035em] leading-[1.05] text-white">
+                    {t('landing.community.title')}
+                  </h2>
+                  <p className="mt-5 max-w-xl text-base sm:text-lg text-white/60 leading-relaxed">
+                    {t('landing.community.subtitle')}
+                  </p>
+                  <a
+                    href={DISCORD_URL}
+                    target="_blank"
+                    rel="noopener"
+                    className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#5865F2] px-6 py-3 text-[15px] font-semibold text-white hover:bg-[#4752c4] hover:-translate-y-0.5 transition-all"
+                  >
+                    <DiscordIcon /> {t('landing.community.button')}
+                    <ArrowRight className="w-4 h-4" />
+                  </a>
+                </div>
+                <ul className="grid gap-3">
+                  {(t('landing.community.perks', { returnObjects: true }) as unknown as string[]).map((perk) => (
+                    <li
+                      key={perk}
+                      className="flex items-start gap-3 rounded-xl border border-white/10 bg-black/40 p-4 text-[15px] text-white/80"
+                    >
+                      <ChevronRight className="mt-0.5 w-4 h-4 shrink-0 text-[#8b93ff]" />
+                      {perk}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
           </div>
         </section>
@@ -399,7 +550,12 @@ const LandingPage = () => {
               {t('landing.cta.button')}
               <ArrowRight className="w-4 h-4" />
             </Link>
-            <div className="mt-16 grid md:grid-cols-3 gap-4 text-left">
+            <div className="mt-16 grid sm:grid-cols-2 lg:grid-cols-4 gap-4 text-left">
+              <a href={DISCORD_URL} target="_blank" rel="noopener" className="group rounded-xl border border-white/10 bg-white/2 p-6 hover:border-[#5865F2]/60 hover:bg-white/5 transition-colors">
+                <DiscordIcon className="w-5 h-5 text-[#8b93ff] mb-4" />
+                <h3 className="font-semibold text-white mb-1">{t('landing.cards.discord.t')}</h3>
+                <p className="text-sm text-white/50 leading-relaxed">{t('landing.cards.discord.d')}</p>
+              </a>
               <a href="https://github.com/rickypcyt/unitracker" target="_blank" rel="noopener" className="group rounded-xl border border-white/10 bg-white/2 p-6 hover:border-(--accent-primary)/40 hover:bg-white/5 transition-colors">
                 <Github className="w-5 h-5 text-(--accent-primary) mb-4" />
                 <h3 className="font-semibold text-white mb-1">{t('landing.cards.github.t')}</h3>
@@ -448,6 +604,7 @@ const LandingPage = () => {
             <div>
               <h4 className="font-semibold text-white/80 mb-3">{t('landing.footer.community')}</h4>
               <ul className="space-y-2 text-white/45">
+                <li><a href={DISCORD_URL} target="_blank" rel="noopener" className="hover:text-white transition-colors">Discord</a></li>
                 <li><a href="https://github.com/rickypcyt/unitracker" target="_blank" rel="noopener" className="hover:text-white transition-colors">GitHub</a></li>
                 <li><a href="https://github.com/rickypcyt/unitracker/issues" target="_blank" rel="noopener" className="hover:text-white transition-colors">{t('landing.footer.issues')}</a></li>
                 <li><Link to="/india" className="hover:text-white transition-colors">{t('landing.footer.india')}</Link></li>

@@ -241,7 +241,22 @@
       "guides": {
         "t": "Study guides",
         "d": "Pomodoro, study timers and productivity how-tos."
+      },
+      "discord": {
+        "t": "Join the Discord",
+        "d": "Study with others, share streaks and shape what we build next."
       }
+    },
+    "community": {
+      "title": "Study with the community",
+      "subtitle": "Join the UniTracker Discord to stay consistent with other students, share your streaks and help decide what gets built next.",
+      "button": "Join the Discord",
+      "perks": [
+        "Weekly leaderboard of the most hours studied",
+        "Study-with-me voice sessions with a shared Pomodoro",
+        "Share your streak cards and daily goals",
+        "Vote on new features and report bugs directly"
+      ]
     }
   },
   "common": {
