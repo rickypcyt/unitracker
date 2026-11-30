@@ -1,5 +1,5 @@
 import { Crown, Medal, Trophy } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 
@@ -22,6 +22,59 @@ const RankBadge = ({ rank }: { rank: number }) => {
   if (rank === 2) return <Medal size={18} className="text-gray-300" />;
   if (rank === 3) return <Medal size={18} className="text-amber-600" />;
   return <span className="text-sm font-semibold tabular-nums text-(--text-secondary)">{rank}</span>;
+};
+
+// Avatar with a retry before falling back. The old version swapped the DOM src
+// to the default on the first error, and since React never re-applies an
+// unchanged prop, one transient failure (slow network, rate-limited Google
+// photo) left that user on the default image until a full remount.
+const MAX_RETRIES = 2;
+
+const Avatar = ({ url, name }: { url: string | null; name: string }) => {
+  const [attempt, setAttempt] = useState(0);
+  const [failed, setFailed] = useState(false);
+
+  // Start over whenever the URL changes (new data from a refetch)
+  useEffect(() => {
+    setAttempt(0);
+    setFailed(false);
+  }, [url]);
+
+  if (!url || failed) {
+    const initial = name.trim().charAt(0).toUpperCase();
+    return initial ? (
+      <span
+        aria-hidden="true"
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-(--bg-primary) text-sm font-bold text-(--text-secondary)"
+      >
+        {initial}
+      </span>
+    ) : (
+      <img src={DEFAULT_AVATAR} alt="" className="h-9 w-9 shrink-0 rounded-full object-cover" />
+    );
+  }
+
+  // Cache-busting param on retries so the browser doesn't reuse the failed response
+  const src = attempt === 0 ? url : `${url}${url.includes('?') ? '&' : '?'}retry=${attempt}`;
+
+  return (
+    <img
+      key={src}
+      src={src}
+      alt=""
+      className="h-9 w-9 shrink-0 rounded-full bg-(--bg-primary) object-cover"
+      decoding="async"
+      // Google profile photos often reject requests that carry a Referer
+      referrerPolicy="no-referrer"
+      onError={() => {
+        if (attempt < MAX_RETRIES) {
+          setTimeout(() => setAttempt((a) => a + 1), 800 * (attempt + 1));
+        } else {
+          setFailed(true);
+        }
+      }}
+    />
+  );
 };
 
 const Leaderboard = () => {
@@ -118,16 +171,7 @@ const Leaderboard = () => {
               >
                 <div className="flex items-center gap-3">
                   <span className="flex w-6 shrink-0 justify-center"><RankBadge rank={i + 1} /></span>
-                  <img
-                    src={entry.avatar_url || DEFAULT_AVATAR}
-                    alt=""
-                    className="h-9 w-9 shrink-0 overflow-hidden rounded-full object-cover"
-                    loading="lazy"
-                    decoding="async"
-                    onError={(e) => {
-                      if (!e.currentTarget.src.endsWith(DEFAULT_AVATAR)) e.currentTarget.src = DEFAULT_AVATAR;
-                    }}
-                  />
+                  <Avatar url={entry.avatar_url} name={entry.username} />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-(--text-primary)">
                       {entry.username}
