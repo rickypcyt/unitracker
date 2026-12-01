@@ -42,11 +42,44 @@ interface EmailLayoutProps {
 export const EmailLayout: React.FC<EmailLayoutProps> = ({ children, preview, config }) => {
   const t = emailTheme;
   return (
-    <Html>
-      <Head />
+    <Html style={{ backgroundColor: t.bg2 }}>
+      <Head>
+        {/* Tell clients this email is dark-only so they don't force a light theme or invert it */}
+        <meta name="color-scheme" content="dark" />
+        <meta name="supported-color-schemes" content="dark" />
+        <style>{`
+          :root { color-scheme: dark; supported-color-schemes: dark; }
+          body { background-color: ${t.bg2} !important; }
+          /* Gmail apps (only they render "u + .body") force-invert colors in dark mode and
+             ignore color-scheme. These two black layers are a no-op normally; when Gmail
+             inverts them to white, "difference" flips the inverted content back to dark. */
+          u + .body .gmail-screen { background: #000; mix-blend-mode: screen; }
+          u + .body .gmail-difference { background: #000; mix-blend-mode: difference; }
+        `}</style>
+      </Head>
       <Preview>{preview}</Preview>
-      <Body style={{ fontFamily: t.font, margin: 0, padding: 0, backgroundColor: t.bg2, color: t.fg }}>
-        <Container style={{ maxWidth: 640, margin: '0 auto', backgroundColor: t.bg }}>
+      <Body className="body" style={{ fontFamily: t.font, margin: 0, padding: 0, backgroundColor: t.bg2, color: t.fg }}>
+        <div className="gmail-screen">
+        <div className="gmail-difference">
+        {/* Gmail strips <body> styles, so the page background lives on a full-width table with bgcolor */}
+        <table
+          role="presentation"
+          width="100%"
+          cellPadding={0}
+          cellSpacing={0}
+          border={0}
+          // eslint-disable-next-line react/no-unknown-property
+          {...{ bgcolor: t.bg2 }}
+          style={{ width: '100%', backgroundColor: t.bg2 }}
+        >
+          <tbody>
+            <tr>
+              <td align="center" style={{ backgroundColor: t.bg2 }}>
+        <Container
+          // eslint-disable-next-line react/no-unknown-property
+          {...{ bgcolor: t.bg }}
+          style={{ maxWidth: 640, margin: '0 auto', backgroundColor: t.bg }}
+        >
           {/* Logo */}
           <Section style={{ padding: '24px' }}>
             {config.logoUrl ? (
@@ -81,6 +114,12 @@ export const EmailLayout: React.FC<EmailLayoutProps> = ({ children, preview, con
             <Text style={{ margin: '24px 0 0', fontSize: 11, color: t.faint }}>{config.footerText}</Text>
           </Section>
         </Container>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        </div>
+        </div>
       </Body>
     </Html>
   );

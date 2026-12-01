@@ -9,6 +9,8 @@ import type { Workspace } from '@/types/workspace';
 export interface BackupData {
   version: string;
   exportedAt: string;
+  /** Account the backup was taken from; used on restore to skip teammates' rows. */
+  userId?: string | undefined;
   tasks: Task[];
   laps: Lap[];
   workspaces: Workspace[];
@@ -28,11 +30,13 @@ export function createBackup(
   tasks: Task[],
   laps: Lap[],
   workspaces: Workspace[],
-  pomodoroSettings?: Record<string, unknown>
+  pomodoroSettings?: Record<string, unknown>,
+  userId?: string
 ): BackupData {
   const backup: BackupData = {
-    version: '1.0.0',
+    version: '1.1.0',
     exportedAt: new Date().toISOString(),
+    ...(userId ? { userId } : {}),
     tasks,
     laps,
     workspaces,
@@ -52,9 +56,10 @@ export function downloadBackup(
   tasks: Task[],
   laps: Lap[],
   workspaces: Workspace[],
-  pomodoroSettings?: Record<string, unknown>
+  pomodoroSettings?: Record<string, unknown>,
+  userId?: string
 ): void {
-  const backup = createBackup(tasks, laps, workspaces, pomodoroSettings);
+  const backup = createBackup(tasks, laps, workspaces, pomodoroSettings, userId);
   const json = JSON.stringify(backup, null, 2);
   const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
   const url = URL.createObjectURL(blob);
@@ -64,7 +69,8 @@ export function downloadBackup(
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
-  URL.revokeObjectURL(url);
+  // Revoking synchronously can cancel the download in Firefox/Safari.
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 // -------------------------
@@ -77,6 +83,7 @@ export interface RestoreResult {
   laps: Lap[];
   workspaces: Workspace[];
   pomodoroSettings?: Record<string, unknown> | undefined;
+  userId?: string | undefined;
   error?: string | undefined;
   metadata: {
     taskCount: number;
@@ -89,7 +96,7 @@ export function parseBackup(jsonText: string): RestoreResult {
   try {
     const data = JSON.parse(jsonText) as BackupData;
 
-    if (!data.version || !data.metadata) {
+    if (!data || typeof data !== 'object' || !data.version || !data.metadata) {
       return {
         success: false,
         tasks: [],
@@ -122,6 +129,8 @@ export function parseBackup(jsonText: string): RestoreResult {
         workspaceCount: data.workspaces.length,
       },
     };
+
+    if (typeof data.userId === 'string') result.userId = data.userId;
 
     if (data.pomodoroSettings) {
       result.pomodoroSettings = data.pomodoroSettings;

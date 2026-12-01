@@ -153,17 +153,17 @@ const LandingPage = () => {
       ? 'UniTracker - Temporizador Pomodoro y Gestor de Tareas | Open Source'
       : lang === 'hi'
         ? 'UniTracker - Pomodoro Timer और Task Manager | Open Source'
-        : 'UniTracker - Pomodoro Timer & Task Manager | Open Source';
+        : 'UniTracker – Free Uni Study Tracker, Pomodoro Timer and Task Manager';
   const metaDescription =
     lang === 'es'
       ? 'Temporizador Pomodoro, gestor de tareas, calendario y analíticas de estudio en una app open source. Funciona offline, sincroniza al volver. Sin anuncios.'
       : lang === 'hi'
         ? 'एक open source app में Pomodoro timer, task manager, calendar और study analytics। Offline चलता है, reconnect पर sync होता है। No ads।'
-        : 'Pomodoro timer, task manager, calendar, and study analytics in one open source app. Works offline, syncs when you\'re back. No ads.';
+        : 'Free study tracker for uni and university students: log study hours, plan tasks and deadlines, and focus with a Pomodoro timer. Open source, no ads, works offline.';
 
   // Dedicated URL per language so each version can be indexed separately
   const canonicalPath = lang === 'es' ? '/es' : lang === 'hi' ? '/hi' : '/';
-  const canonicalUrl = `https://unitracker.me${canonicalPath}`;
+  const canonicalUrl = `https://www.unitracker.me${canonicalPath}`;
   const ogLocale = lang === 'es' ? 'es_ES' : lang === 'hi' ? 'hi_IN' : 'en_US';
 
   return (
@@ -181,17 +181,17 @@ const LandingPage = () => {
         />
         <meta name="robots" content="index, follow" />
         <link rel="canonical" href={canonicalUrl} />
-        <link rel="alternate" hrefLang="en" href="https://unitracker.me/" />
-        <link rel="alternate" hrefLang="es" href="https://unitracker.me/es" />
-        <link rel="alternate" hrefLang="hi" href="https://unitracker.me/hi" />
-        <link rel="alternate" hrefLang="x-default" href="https://unitracker.me/" />
+        <link rel="alternate" hrefLang="en" href="https://www.unitracker.me/" />
+        <link rel="alternate" hrefLang="es" href="https://www.unitracker.me/es" />
+        <link rel="alternate" hrefLang="hi" href="https://www.unitracker.me/hi" />
+        <link rel="alternate" hrefLang="x-default" href="https://www.unitracker.me/" />
 
         {/* Open Graph */}
         <meta property="og:type" content="website" />
         <meta property="og:url" content={canonicalUrl} />
         <meta property="og:title" content={metaTitle} />
         <meta property="og:description" content={metaDescription} />
-        <meta property="og:image" content="https://unitracker.me/assets/og-image.png?v=4" />
+        <meta property="og:image" content="https://www.unitracker.me/assets/og-image.png?v=4" />
         <meta property="og:site_name" content="UniTracker" />
         <meta property="og:locale" content={ogLocale} />
 
@@ -200,7 +200,7 @@ const LandingPage = () => {
         <meta name="twitter:url" content={canonicalUrl} />
         <meta name="twitter:title" content={metaTitle} />
         <meta name="twitter:description" content={metaDescription} />
-        <meta name="twitter:image" content="https://unitracker.me/assets/og-image.png?v=4" />
+        <meta name="twitter:image" content="https://www.unitracker.me/assets/og-image.png?v=4" />
         <meta name="twitter:site" content="@UniTrackerApp" />
 
         {/* Structured data — rich result eligibility */}
@@ -208,7 +208,7 @@ const LandingPage = () => {
           '@context': 'https://schema.org',
           '@type': 'SoftwareApplication',
           name: 'UniTracker',
-          url: 'https://unitracker.me/',
+          url: 'https://www.unitracker.me/',
           applicationCategory: 'ProductivityApplication',
           operatingSystem: 'Web',
           description:

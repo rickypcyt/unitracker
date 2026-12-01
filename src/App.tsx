@@ -3,12 +3,14 @@ import { FC, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { NavigationProvider, PAGE_PATHS, useNavigation } from "@/navigation/NavigationContext";
 import { useAuthActions, useFetchTasks, useTasksOnly, useWorkspace, useWorkspaceActions } from "@/store/appStore";
 import type { Workspace } from "@/types/workspace";
-import { Navigate, Route, Routes, useNavigate } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 
 import FloatingFooter from "@/components/layout/FloatingFooter";
 import LandingPage from "@/pages/landing/LandingPage";
 import LoginPage from "@/pages/auth/LoginPage";
 import LegalPage from "@/pages/legal/LegalPage";
+import JoinPage from "@/pages/join/JoinPage";
+import { WorkspaceInviteService } from "@/services/WorkspaceService";
 import IndiaLandingPage from "@/pages/landing/IndiaLandingPage";
 import SeoLandingPage from "@/pages/landing/SeoLandingPage";
 import { SEO_PAGES } from "@/pages/landing/seoPages";
@@ -86,7 +88,7 @@ const PageContent: FC = () => {
   const { setCurrentWorkspace, setWorkspaces } = useWorkspaceActions();
   const fetchTasks = useFetchTasks();
   const { user } = useAuth();
-  const { friends, handleRemoveFriend } = useFriendManagement(user?.id);
+  const { friends } = useFriendManagement(user?.id);
   useWorkspaceLoader();
   
   const ActiveComponent = pagesMap[activePage] || SessionPage;
@@ -141,12 +143,7 @@ const PageContent: FC = () => {
         </Suspense>
         <Settings
           isOpen={isSettingsOpen}
-          onClose={closeSettings}
-          friends={friends}
-          workspaces={workspaces}
-          {...(handleRemoveFriend && { onRemoveFriend: handleRemoveFriend })}
-          {...(user?.id && { currentUserId: user.id })}
-        />
+          onClose={closeSettings} />
       </>
     );
   }
@@ -189,12 +186,7 @@ const PageContent: FC = () => {
       />
       <Settings
         isOpen={isSettingsOpen}
-        onClose={closeSettings}
-        friends={friends}
-        workspaces={workspaces}
-        {...(handleRemoveFriend && { onRemoveFriend: handleRemoveFriend })}
-        {...(user?.id && { currentUserId: user.id })}
-      />
+        onClose={closeSettings} />
     </div>
   );
 };
@@ -361,6 +353,22 @@ const RootRoute: FC = () => {
   return isLoggedIn ? <Navigate to={PAGE_PATHS.session} replace /> : <LandingPage />;
 };
 
+// Someone opened an invite link while logged out and then signed up / logged in:
+// wherever auth lands them, send them back to the invite so it can complete.
+const PendingInviteRedirect: FC = () => {
+  const { isLoggedIn } = useAuth();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    if (!isLoggedIn || pathname.startsWith("/join/")) return;
+    const token = WorkspaceInviteService.getPendingInvite();
+    if (token) navigate(`/join/${encodeURIComponent(token)}`, { replace: true });
+  }, [isLoggedIn, pathname, navigate]);
+
+  return null;
+};
+
 const LoginRoute: FC = () => {
   const { isLoggedIn, isAuthLoading } = useAuth();
 
@@ -446,10 +454,12 @@ const App: FC = () => {
       <NoiseProvider>
         <AuthProvider>
           <UserModalGate />
+          <PendingInviteRedirect />
           <NotificationPromptModal />
           <Routes>
             <Route path="/" element={<RootRoute />} />
             <Route path="/login" element={<LoginRoute />} />
+            <Route path="/join/:token" element={<JoinPage />} />
             <Route path="/terms" element={<LegalPage doc="terms" />} />
             <Route path="/privacy" element={<LegalPage doc="privacy" />} />
             <Route path="/es" element={<LocalizedLanding lang="es" />} />

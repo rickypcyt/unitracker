@@ -286,7 +286,7 @@ const Notes: React.FC = () => {
   return (
     <>
       <Helmet>
-        <title>Study Notes & Note Taking | UniTracker 2026</title>
+        <title>Study Notes and Note Taking | UniTracker 2026</title>
         <meta
           name="description"
           content="Take and organize study notes digitally. Create rich text notes, organize by assignments, and access your study materials anywhere."
@@ -295,14 +295,14 @@ const Notes: React.FC = () => {
           name="keywords"
           content="study notes, note taking, digital notes, assignment notes, study materials, note organization, rich text notes"
         />
-        <meta property="og:title" content="Study Notes & Note Taking | UniTracker 2026" />
+        <meta property="og:title" content="Study Notes and Note Taking | UniTracker 2026" />
         <meta
           property="og:description"
           content="Take and organize study notes digitally. Create rich text notes, organize by assignments, and access your study materials anywhere."
         />
         <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://unitracker.me/notes" />
-        <link rel="canonical" href="https://unitracker.me/notes" />
+        <meta property="og:url" content="https://www.unitracker.me/notes" />
+        <link rel="canonical" href="https://www.unitracker.me/notes" />
       </Helmet>
       <React.Fragment>
         {isDesktop ? (

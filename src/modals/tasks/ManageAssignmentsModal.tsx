@@ -1,375 +1,383 @@
-import { BookOpen, Check, Edit2, Trash2, X } from 'lucide-react';
+import { BookOpen, Check, ChevronDown, Pencil, Search, Trash2, X } from 'lucide-react';
 import React, { useEffect, useMemo, useState } from 'react';
-import { useDeleteTaskSuccess, useTasks, useUpdateTaskSuccess } from '@/store/appStore';
+import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
 
-import BaseModal from '@/modals/shared/BaseModal';
-import DeleteCompletedModal from './DeleteTasksPop';
 import { getTaskStatusConfig } from '@/constants/taskStatus';
+import { useAuth } from '@/hooks/auth/useAuth';
+import BaseModal from '@/modals/shared/BaseModal';
+import { TaskService } from '@/services/TaskService';
+import { useDeleteTaskSuccess, useTasks, useUpdateTaskSuccess } from '@/store/appStore';
 import type { Task } from '@/types/taskStorage';
-
-const pluralize = (count: number, suffix: string = 's') => (count === 1 ? '' : suffix);
+import DeleteCompletedModal from './DeleteTasksPop';
 
 interface ManageAssignmentsModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
-const ManageAssignmentsModal: React.FC<ManageAssignmentsModalProps> = ({
-  isOpen,
-  onClose,
-}) => {
+interface AssignmentSummary {
+  name: string;
+  tasks: Task[];
+  pending: number;
+  done: number;
+}
+
+const getDeadline = (task: Task) => (task.deadline ?? (task as any).due_date ?? null) as string | null;
+
+const iconButton = 'p-1.5 rounded-lg transition-colors disabled:opacity-50';
+
+const ManageAssignmentsModal: React.FC<ManageAssignmentsModalProps> = ({ isOpen, onClose }) => {
+  const { t, i18n } = useTranslation();
+  const { user } = useAuth();
   const deleteTaskSuccess = useDeleteTaskSuccess();
   const updateTaskSuccess = useUpdateTaskSuccess();
   const { tasks } = useTasks();
-  const [assignments, setAssignments] = useState<string[]>([]);
-  const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [assignmentToDelete, setAssignmentToDelete] = useState<string | null>(null);
-  const [editingAssignment, setEditingAssignment] = useState<{name: string, originalName: string} | null>(null);
-  const [selectedAssignment, setSelectedAssignment] = useState<string | null>(null);
+
+  const [selected, setSelected] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+  const [renaming, setRenaming] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [showCompleted, setShowCompleted] = useState(false);
+
+  // Only my own tasks: teammates' tasks in shared workspaces aren't mine to rename or delete.
+  const myTasks = useMemo(
+    () => tasks.filter((task: Task) => !user?.id || !task.user_id || task.user_id === user.id),
+    [tasks, user?.id]
+  );
+
+  const assignments = useMemo<AssignmentSummary[]>(() => {
+    const groups = new Map<string, Task[]>();
+    for (const task of myTasks) {
+      const name = task.assignment?.trim();
+      if (!name) continue;
+      groups.set(name, [...(groups.get(name) ?? []), task]);
+    }
+    return [...groups.entries()]
+      .map(([name, list]) => {
+        const done = list.filter(task => task.completed).length;
+        return { name, tasks: list, done, pending: list.length - done };
+      })
+      .sort((a, b) => a.name.localeCompare(b.name, i18n.language));
+  }, [myTasks, i18n.language]);
+
+  const visible = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return q ? assignments.filter(a => a.name.toLowerCase().includes(q)) : assignments;
+  }, [assignments, query]);
+
+  // Keep a valid selection as tasks change (rename, delete, new data).
+  useEffect(() => {
+    if (selected && assignments.some(a => a.name === selected)) return;
+    setSelected(assignments[0]?.name ?? null);
+  }, [assignments, selected]);
 
   useEffect(() => {
-    // Get unique assignments from tasks
-    const uniqueAssignments = [...new Set(tasks.map((task: Task) => task.assignment || 'No Assignment'))]
-      .filter((assignment): assignment is string => assignment !== 'No Assignment')
-      .sort();
-    setAssignments(uniqueAssignments);
-    setSelectedAssignment((prev) => {
-      if (prev && uniqueAssignments.includes(prev)) {
-        return prev;
-      }
-      return uniqueAssignments[0] ?? null;
-    });
-  }, [tasks]);
+    if (!isOpen) {
+      setRenaming(null);
+      setQuery('');
+    }
+  }, [isOpen]);
 
-  const handleDeleteAssignment = (assignment: string) => {
-    setAssignmentToDelete(assignment);
-    setShowDeleteModal(true);
+  useEffect(() => {
+    setRenaming(null);
+    setShowCompleted(false);
+  }, [selected]);
+
+  const current = assignments.find(a => a.name === selected) ?? null;
+
+  const pendingTasks = useMemo(() => {
+    if (!current) return [];
+    return current.tasks
+      .filter(task => !task.completed)
+      .sort((a, b) => {
+        const da = getDeadline(a);
+        const db = getDeadline(b);
+        if (!da && !db) return 0;
+        if (!da) return 1;
+        if (!db) return -1;
+        return new Date(da).getTime() - new Date(db).getTime();
+      });
+  }, [current]);
+
+  const completedTasks = useMemo(() => {
+    if (!current) return [];
+    return current.tasks
+      .filter(task => task.completed)
+      .sort((a, b) => new Date(b.completed_at ?? 0).getTime() - new Date(a.completed_at ?? 0).getTime());
+  }, [current]);
+
+  const formatDate = (iso: string) => {
+    const parsed = new Date(iso);
+    if (Number.isNaN(parsed.valueOf())) return null;
+    return parsed.toLocaleDateString(i18n.language, { month: 'short', day: 'numeric' });
   };
 
-  const confirmDeleteAssignment = () => {
-    if (!assignmentToDelete) return;
-
-    // Delete all tasks associated with this assignment
-    const tasksToDelete = tasks.filter((task: Task) => task.assignment === assignmentToDelete);
-    tasksToDelete.forEach((task: Task) => {
-      deleteTaskSuccess(task.id);
-    });
-
-    setShowDeleteModal(false);
-    setAssignmentToDelete(null);
+  const isOverdue = (iso: string) => {
+    const due = new Date(iso);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return due.getTime() < today.getTime();
   };
 
-  const handleUpdateAssignment = (oldName: string, newName: string) => {
-    if (!newName.trim() || oldName === newName) {
-      setEditingAssignment(null);
+  const handleRename = async () => {
+    if (!current || renaming === null) return;
+    const newName = renaming.trim();
+    if (!newName || newName === current.name) {
+      setRenaming(null);
       return;
     }
+    const merging = assignments.some(a => a.name === newName);
+    const affected = current.tasks;
 
-    // Update all tasks with the old assignment name
-    tasks.forEach((task: Task) => {
-      if (task.assignment === oldName) {
-        updateTaskSuccess({
-          ...task,
-          assignment: newName
-        });
-      }
-    });
-
-    setEditingAssignment(null);
+    // Optimistic: update the UI now, roll back if the database refuses.
+    setSaving(true);
+    affected.forEach(task => updateTaskSuccess({ ...task, assignment: newName }));
+    setSelected(newName);
+    setRenaming(null);
+    try {
+      await TaskService.batchUpdateTasks(affected.map(task => String(task.id)), { assignment: newName });
+      toast.success(t(merging ? 'assignments.merged' : 'assignments.renamed', { name: newName }));
+    } catch (err) {
+      console.error('ManageAssignmentsModal: rename failed', err);
+      affected.forEach(task => updateTaskSuccess(task));
+      setSelected(current.name);
+      toast.error(t('assignments.error'));
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const startEditing = (assignment: string) => {
-    setEditingAssignment({ name: assignment, originalName: assignment });
+  const handleDelete = async () => {
+    if (!current) return;
+    setConfirmDelete(false);
+    setSaving(true);
+    try {
+      await TaskService.batchDeleteTasks(current.tasks.map(task => String(task.id)));
+      current.tasks.forEach(task => deleteTaskSuccess(String(task.id)));
+      toast.success(t('assignments.deleted', { name: current.name }));
+    } catch (err) {
+      console.error('ManageAssignmentsModal: delete failed', err);
+      toast.error(t('assignments.error'));
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const cancelEditing = () => {
-    setEditingAssignment(null);
-  };
-
-  const selectedAssignmentTasks = useMemo(() => {
-    if (!selectedAssignment) return [] as Task[];
-    return tasks.filter((task: Task) => task.assignment === selectedAssignment);
-  }, [selectedAssignment, tasks]);
-
-  const pendingTasks = useMemo(
-    () => selectedAssignmentTasks.filter((task: Task) => !task.completed),
-    [selectedAssignmentTasks]
-  );
-
-  const completedTasks = useMemo(
-    () => selectedAssignmentTasks.filter((task: Task) => task.completed),
-    [selectedAssignmentTasks]
-  );
-
-  // Pending: soonest deadline first, no deadline last
-  const sortedPendingTasks = useMemo(() => {
-    const getDeadline = (task: Task) => (task.deadline ?? (task as any).due_date ?? null) as string | null;
-    return [...pendingTasks].sort((a, b) => {
-      const da = getDeadline(a);
-      const db = getDeadline(b);
-      if (!da && !db) return 0;
-      if (!da) return 1;
-      if (!db) return -1;
-      return new Date(da).getTime() - new Date(db).getTime();
-    });
-  }, [pendingTasks]);
-
-  // Completed: most recently completed first
-  const sortedCompletedTasks = useMemo(
-    () => [...completedTasks].sort(
-      (a, b) => new Date(b.completed_at ?? 0).getTime() - new Date(a.completed_at ?? 0).getTime()
-    ),
-    [completedTasks]
-  );
-
-  const formatDueDate = (task: Task) => {
-    const source = (task.deadline ?? (task as any).due_date ?? null) as string | null;
-    if (!source) return null;
-    const parsed = new Date(source);
-    if (Number.isNaN(parsed.valueOf())) return null;
-    return parsed.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-  };
-
+  const sectionTitle = 'text-xs font-semibold uppercase tracking-wide text-(--text-secondary)';
 
   return (
     <>
-      <BaseModal
-        isOpen={isOpen}
-        onClose={onClose}
-        title=""
-        maxWidth="max-w-4xl"
-        padding="none"
-        showHeader={false}
-      >
-        <div className="p-6 max-h-[85vh] overflow-y-auto">
-          <div className="relative flex items-center justify-center mb-6">
-            <h2 className="text-xl font-semibold text-(--text-primary) text-center">
-              Manage Assignments
-            </h2>
-            <button
-              onClick={onClose}
-              className="absolute right-0 p-1 text-(--text-secondary) hover:text-(--text-primary) transition-colors"
-              aria-label="Close"
-            >
-              <X size={24} />
-            </button>
+      <BaseModal isOpen={isOpen} onClose={onClose} title={t('assignments.title')} maxWidth="max-w-4xl">
+        {assignments.length === 0 ? (
+          <div className="flex flex-col items-center text-center py-10 px-4">
+            <BookOpen size={40} className="text-(--text-secondary) mb-3" />
+            <p className="text-lg font-semibold text-(--text-primary)">{t('assignments.emptyTitle')}</p>
+            <p className="mt-1 max-w-sm text-sm text-(--text-secondary)">{t('assignments.emptyText')}</p>
           </div>
-            {assignments.length === 0 ? (
-              <div className="text-center py-8">
-                <BookOpen size={48} className="mx-auto text-(--text-secondary) mb-4" />
-                <p className="text-(--text-secondary) text-lg">No assignments found</p>
-                <p className="text-(--text-secondary) mt-2">Create tasks with assignments to see them here</p>
-              </div>
-            ) : (
-              <div className="flex flex-col lg:flex-row gap-5">
-                <div className="lg:w-2/5 space-y-2">
-                  {assignments.map((assignment) => {
-                    const assignmentTasks = tasks.filter((task: Task) => task.assignment === assignment);
-                    const completedCount = assignmentTasks.filter((task: Task) => task.completed).length;
-                    const pendingCount = assignmentTasks.length - completedCount;
-
-                    const isSelected = selectedAssignment === assignment;
-
-                    return (
-                      <div
-                        key={assignment}
-                        className={`bg-(--bg-secondary) border-2 ${
-                          isSelected
-                            ? 'border-(--accent-primary) shadow-md shadow-(--accent-primary)/10'
-                            : 'border-(--border-primary) hover:border-(--accent-primary)/60 hover:shadow-sm'
-                        } transition-all duration-200 cursor-pointer rounded-xl p-3.5`}
-                        onClick={() => setSelectedAssignment(assignment)}
-                      >
-                        {editingAssignment?.originalName === assignment ? (
-                          <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
-                            <input
-                              type="text"
-                              className="flex-1 min-w-0 bg-transparent border-b-2 border-(--accent-primary) text-(--text-primary) font-semibold focus:outline-none"
-                              value={editingAssignment.name}
-                              onChange={(e) => setEditingAssignment({...editingAssignment, name: e.target.value})}
-                              onKeyDown={(e) => {
-                                if (e.key === 'Enter') {
-                                  handleUpdateAssignment(editingAssignment.originalName, editingAssignment.name);
-                                } else if (e.key === 'Escape') {
-                                  cancelEditing();
-                                }
-                              }}
-                              autoFocus
-                            />
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleUpdateAssignment(editingAssignment.originalName, editingAssignment.name);
-                              }}
-                              className="p-1.5 rounded-lg text-emerald-500 hover:bg-emerald-500/10 transition-colors"
-                              title="Save changes"
-                            >
-                              <Check size={16} />
-                            </button>
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                cancelEditing();
-                              }}
-                              className="p-1.5 rounded-lg text-red-500 hover:bg-red-500/10 transition-colors"
-                              title="Cancel"
-                            >
-                              <X size={16} />
-                            </button>
-                          </div>
-                        ) : (
-                          <>
-                            <div className="flex items-center justify-between gap-2">
-                              <h3 className="min-w-0 truncate font-semibold text-(--text-primary)">
-                                {assignment}
-                              </h3>
-                              <div className="flex shrink-0 items-center gap-0.5">
-                                <button
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    startEditing(assignment);
-                                  }}
-                                  className="p-1.5 rounded-lg text-(--text-secondary) hover:text-(--accent-primary) hover:bg-(--accent-primary)/10 transition-colors"
-                                  title="Rename assignment"
-                                >
-                                  <Edit2 size={15} />
-                                </button>
-                                <button
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleDeleteAssignment(assignment);
-                                  }}
-                                  className="p-1.5 rounded-lg text-(--text-secondary) hover:text-red-500 hover:bg-red-500/10 transition-colors"
-                                  title="Delete assignment and all its tasks"
-                                >
-                                  <Trash2 size={15} />
-                                </button>
-                              </div>
-                            </div>
-
-                            <div className="mt-1.5 flex items-center gap-3 text-xs text-(--text-secondary)">
-                              <span className="font-medium">{assignmentTasks.length} task{pluralize(assignmentTasks.length)}</span>
-                              <span className="flex items-center gap-1">
-                                <span className="w-1.5 h-1.5 rounded-full bg-(--accent-primary)" />
-                                {pendingCount} pending
-                              </span>
-                              <span className="flex items-center gap-1">
-                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                                {completedCount} done
-                              </span>
-                            </div>
-                          </>
-                        )}
-                      </div>
-                    );
-                  })}
+        ) : (
+          <div className="flex flex-col lg:flex-row gap-5 lg:min-h-[420px]">
+            {/* Assignment list */}
+            <div className="lg:w-2/5 flex flex-col gap-3 min-w-0">
+              {assignments.length > 5 && (
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-(--text-secondary) pointer-events-none" />
+                  <input
+                    value={query}
+                    onChange={e => setQuery(e.target.value)}
+                    placeholder={t('assignments.search')}
+                    className="w-full pl-9 pr-3 py-2 rounded-lg border-2 border-(--border-primary) bg-(--bg-secondary) text-sm text-(--text-primary) placeholder-(--text-secondary) focus:outline-none focus:border-(--accent-primary)"
+                  />
                 </div>
+              )}
+              <ul className="space-y-1.5 lg:max-h-[460px] max-h-64 overflow-y-auto pr-1" role="listbox" aria-label={t('assignments.title')}>
+                {visible.length === 0 && (
+                  <li className="py-6 text-center text-sm text-(--text-secondary)">{t('assignments.noResults', { q: query.trim() })}</li>
+                )}
+                {visible.map(a => {
+                  const isSelected = a.name === selected;
+                  const progress = a.tasks.length ? Math.round((a.done / a.tasks.length) * 100) : 0;
+                  return (
+                    <li key={a.name}>
+                      <button
+                        role="option"
+                        aria-selected={isSelected}
+                        onClick={() => setSelected(a.name)}
+                        className={`w-full text-left rounded-xl border-2 px-3.5 py-3 transition-colors ${
+                          isSelected
+                            ? 'border-(--accent-primary) bg-(--accent-primary)/5'
+                            : 'border-(--border-primary) hover:border-(--accent-primary)/50'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className={`min-w-0 truncate font-semibold ${isSelected ? 'text-(--accent-primary)' : 'text-(--text-primary)'}`}>
+                            {a.name}
+                          </span>
+                          {a.pending > 0 && (
+                            <span className="shrink-0 text-xs font-medium text-(--text-secondary)">
+                              {t('assignments.pendingCount', { count: a.pending })}
+                            </span>
+                          )}
+                        </div>
+                        <div className="mt-2 flex items-center gap-2">
+                          <div className="h-1.5 flex-1 rounded-full bg-(--border-primary) overflow-hidden" aria-hidden="true">
+                            <div className="h-full rounded-full bg-(--accent-primary) transition-[width]" style={{ width: `${progress}%` }} />
+                          </div>
+                          <span className="shrink-0 text-xs tabular-nums text-(--text-secondary)">
+                            {a.done}/{a.tasks.length}
+                          </span>
+                        </div>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
 
-                <div className="lg:w-3/5">
-                  <div className="bg-(--bg-secondary) border-2 border-(--border-primary) rounded-xl p-4 sm:p-5 h-full min-h-[320px] flex flex-col">
-                    {selectedAssignment ? (
+            {/* Detail */}
+            <div className="lg:w-3/5 min-w-0 rounded-xl border-2 border-(--border-primary) p-4 sm:p-5 flex flex-col">
+              {current ? (
+                <>
+                  <div className="flex items-start gap-2 mb-4">
+                    {renaming !== null ? (
+                      <form
+                        className="flex flex-1 items-center gap-1.5 min-w-0"
+                        onSubmit={e => { e.preventDefault(); void handleRename(); }}
+                      >
+                        <input
+                          value={renaming}
+                          onChange={e => setRenaming(e.target.value)}
+                          onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); setRenaming(null); } }}
+                          maxLength={80}
+                          autoFocus
+                          aria-label={t('assignments.rename')}
+                          className="flex-1 min-w-0 px-3 py-1.5 rounded-lg border-2 border-(--accent-primary) bg-(--bg-secondary) text-lg font-semibold text-(--text-primary) focus:outline-none"
+                        />
+                        <button type="submit" disabled={!renaming.trim()} className={`${iconButton} text-(--accent-primary) hover:bg-(--accent-primary)/10`} title={t('common.save')} aria-label={t('common.save')}>
+                          <Check size={18} />
+                        </button>
+                        <button type="button" onClick={() => setRenaming(null)} className={`${iconButton} text-(--text-secondary) hover:text-(--text-primary) hover:bg-(--bg-secondary)`} title={t('common.cancel')} aria-label={t('common.cancel')}>
+                          <X size={18} />
+                        </button>
+                      </form>
+                    ) : (
                       <>
-                        <div className="mb-4">
-                          <h3 className="text-lg font-semibold text-(--text-primary) truncate">
-                            {selectedAssignment}
-                          </h3>
+                        <div className="flex-1 min-w-0">
+                          <h3 className="text-lg font-semibold text-(--text-primary) truncate">{current.name}</h3>
                           <p className="text-sm text-(--text-secondary)">
-                            {selectedAssignmentTasks.length} task{pluralize(selectedAssignmentTasks.length)} · {pendingTasks.length} pending · {completedTasks.length} done
+                            {t('assignments.taskCount', { count: current.tasks.length })} · {t('assignments.pendingCount', { count: current.pending })} · {t('assignments.doneCount', { count: current.done })}
                           </p>
                         </div>
-
-                        <div className="space-y-5">
-                          <section>
-                            <header className="mb-2 flex items-center gap-2">
-                              <span className="w-1.5 h-1.5 rounded-full bg-(--accent-primary)" />
-                              <h4 className="text-xs font-semibold uppercase tracking-wide text-(--accent-primary)">Pending</h4>
-                              <span className="text-xs text-(--text-secondary)">{pendingTasks.length}</span>
-                            </header>
-                            {pendingTasks.length === 0 ? (
-                              <p className="text-sm text-(--text-secondary)">No pending tasks. Nice!</p>
-                            ) : (
-                              <ul className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
-                                {sortedPendingTasks.map((task) => {
-                                  const dueLabel = formatDueDate(task);
-                                  const statusCfg = task.status ? getTaskStatusConfig(task.status) : null;
-                                  const showStatus = statusCfg && statusCfg.id !== 'todo';
-                                  return (
-                                    <li
-                                      key={task.id}
-                                      className="flex items-center justify-between gap-3 rounded-lg border border-(--border-primary) bg-(--bg-primary)/80 px-3 py-2"
-                                    >
-                                      <span className="min-w-0 truncate text-sm font-medium text-(--text-primary)">
-                                        {task.title || 'Untitled task'}
-                                      </span>
-                                      <span className="flex shrink-0 items-center gap-2 text-xs">
-                                        {showStatus && (
-                                          <span className={statusCfg.textColor}>{statusCfg.label}</span>
-                                        )}
-                                        {dueLabel && (
-                                          <span className="font-medium text-(--accent-primary) whitespace-nowrap">
-                                            Due {dueLabel}
-                                          </span>
-                                        )}
-                                      </span>
-                                    </li>
-                                  );
-                                })}
-                              </ul>
-                            )}
-                          </section>
-
-                          <section>
-                            <header className="mb-2 flex items-center gap-2">
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                              <h4 className="text-xs font-semibold uppercase tracking-wide text-emerald-400">Completed</h4>
-                              <span className="text-xs text-(--text-secondary)">{completedTasks.length}</span>
-                            </header>
-                            {completedTasks.length === 0 ? (
-                              <p className="text-sm text-(--text-secondary)">No completed tasks yet.</p>
-                            ) : (
-                              <ul className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
-                                {sortedCompletedTasks.map((task) => (
-                                  <li
-                                    key={task.id}
-                                    className="flex items-center justify-between gap-3 rounded-lg border border-(--border-primary)/60 bg-(--bg-primary)/40 px-3 py-2"
-                                  >
-                                    <span className="min-w-0 truncate text-sm text-(--text-secondary) line-through">
-                                      {task.title || 'Untitled task'}
-                                    </span>
-                                    {task.completed_at && (
-                                      <span className="shrink-0 text-xs text-(--text-secondary) whitespace-nowrap">
-                                        {new Date(task.completed_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
-                                      </span>
-                                    )}
-                                  </li>
-                                ))}
-                              </ul>
-                            )}
-                          </section>
-                        </div>
+                        <button
+                          onClick={() => setRenaming(current.name)}
+                          disabled={saving}
+                          className={`${iconButton} text-(--text-secondary) hover:text-(--accent-primary) hover:bg-(--accent-primary)/10`}
+                          title={t('assignments.rename')}
+                          aria-label={t('assignments.rename')}
+                        >
+                          <Pencil size={16} />
+                        </button>
+                        <button
+                          onClick={() => setConfirmDelete(true)}
+                          disabled={saving}
+                          className={`${iconButton} text-(--text-secondary) hover:text-red-500 hover:bg-red-500/10`}
+                          title={t('assignments.delete')}
+                          aria-label={t('assignments.delete')}
+                        >
+                          <Trash2 size={16} />
+                        </button>
                       </>
-                    ) : (
-                      <div className="h-full flex flex-col items-center justify-center text-center gap-2 text-(--text-secondary)">
-                        <BookOpen size={32} />
-                        <p className="text-sm">Select an assignment to view its tasks.</p>
-                      </div>
                     )}
                   </div>
+                  {renaming !== null && renaming.trim() !== current.name && assignments.some(a => a.name === renaming.trim()) && (
+                    <p className="-mt-2 mb-3 text-xs text-(--text-secondary)">{t('assignments.mergeHint', { name: renaming.trim() })}</p>
+                  )}
+
+                  {/* Pending */}
+                  <section className="mb-5">
+                    <h4 className={`${sectionTitle} mb-2`}>
+                      {t('assignments.pending')} <span className="font-normal">({pendingTasks.length})</span>
+                    </h4>
+                    {pendingTasks.length === 0 ? (
+                      <p className="text-sm text-(--text-secondary)">{t('assignments.noPending')}</p>
+                    ) : (
+                      <ul className="space-y-1.5 max-h-64 overflow-y-auto pr-1">
+                        {pendingTasks.map(task => {
+                          const deadline = getDeadline(task);
+                          const dueLabel = deadline ? formatDate(deadline) : null;
+                          const overdue = deadline ? isOverdue(deadline) : false;
+                          const statusCfg = task.status ? getTaskStatusConfig(task.status) : null;
+                          return (
+                            <li key={task.id} className="flex items-center justify-between gap-3 rounded-lg border border-(--border-primary) px-3 py-2">
+                              <span className="min-w-0 truncate text-sm font-medium text-(--text-primary)">
+                                {task.title || t('assignments.untitled')}
+                              </span>
+                              <span className="flex shrink-0 items-center gap-2 text-xs">
+                                {statusCfg && statusCfg.id !== 'todo' && (
+                                  <span className={statusCfg.textColor}>{statusCfg.label}</span>
+                                )}
+                                {dueLabel && (
+                                  <span className={`font-medium whitespace-nowrap ${overdue ? 'text-red-500' : 'text-(--text-secondary)'}`}>
+                                    {overdue ? `${t('common.overdue')} · ${dueLabel}` : t('assignments.due', { date: dueLabel })}
+                                  </span>
+                                )}
+                              </span>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    )}
+                  </section>
+
+                  {/* Completed: collapsed by default, it's history */}
+                  <section>
+                    <button
+                      onClick={() => setShowCompleted(v => !v)}
+                      disabled={completedTasks.length === 0}
+                      aria-expanded={showCompleted}
+                      className={`${sectionTitle} flex items-center gap-1 hover:text-(--text-primary) transition-colors disabled:hover:text-(--text-secondary)`}
+                    >
+                      {completedTasks.length > 0 && (
+                        <ChevronDown size={14} className={`transition-transform ${showCompleted ? '' : '-rotate-90'}`} />
+                      )}
+                      {t('assignments.completed')} <span className="font-normal">({completedTasks.length})</span>
+                    </button>
+                    {showCompleted && (
+                      <ul className="mt-2 space-y-1.5 max-h-48 overflow-y-auto pr-1">
+                        {completedTasks.map(task => (
+                          <li key={task.id} className="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5">
+                            <span className="min-w-0 truncate text-sm text-(--text-secondary) line-through">
+                              {task.title || t('assignments.untitled')}
+                            </span>
+                            {task.completed_at && (
+                              <span className="shrink-0 text-xs text-(--text-secondary) whitespace-nowrap">
+                                {formatDate(task.completed_at)}
+                              </span>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </section>
+                </>
+              ) : (
+                <div className="flex-1 flex flex-col items-center justify-center text-center gap-2 text-(--text-secondary)">
+                  <BookOpen size={28} />
+                  <p className="text-sm">{t('assignments.selectHint')}</p>
                 </div>
-              </div>
-            )}
-        </div>
+              )}
+            </div>
+          </div>
+        )}
       </BaseModal>
 
-      {showDeleteModal && assignmentToDelete && (
+      {confirmDelete && current && (
         <DeleteCompletedModal
-          onClose={() => {
-            setShowDeleteModal(false);
-            setAssignmentToDelete(null);
-          }}
-          onConfirm={confirmDeleteAssignment}
-          message={`Are you sure you want to delete the assignment "${assignmentToDelete}"? All tasks associated with this assignment will be deleted.`}
-          confirmButtonText="Delete Assignment"
+          onClose={() => setConfirmDelete(false)}
+          onConfirm={() => void handleDelete()}
+          message={t('assignments.deleteConfirm', { name: current.name, count: current.tasks.length })}
+          confirmButtonText={t('assignments.deleteButton')}
         />
       )}
     </>

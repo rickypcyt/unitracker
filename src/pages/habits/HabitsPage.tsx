@@ -314,7 +314,7 @@ const HabitsPage = memo(() => {
   return (
     <>
       <Helmet>
-        <title>Habit Tracking & Daily Goals | UniTracker 2026</title>
+        <title>Habit Tracking and Daily Goals | UniTracker 2026</title>
         <meta
           name="description"
           content="Build positive study habits with our habit tracker. Set daily goals, track progress, and develop consistent study routines."
@@ -323,7 +323,7 @@ const HabitsPage = memo(() => {
           name="keywords"
           content="habit tracker, daily goals, study habits, routine builder, habit formation, productivity habits, study consistency"
         />
-        <meta property="og:title" content="Habit Tracking & Daily Goals | UniTracker 2026" />
+        <meta property="og:title" content="Habit Tracking and Daily Goals | UniTracker 2026" />
         <meta
           property="og:description"
           content="Build positive study habits with our habit tracker. Set daily goals, track progress, and develop consistent study routines."

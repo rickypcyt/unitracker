@@ -4,6 +4,7 @@ import Navbar from './Sidebar';
 
 const mocks = vi.hoisted(() => ({ navigateTo: vi.fn(), openSettings: vi.fn() }));
 vi.mock('@/navigation/NavigationContext', () => ({ useNavigation: () => ({ activePage: 'session', ...mocks }) }));
+vi.mock('@/components/layout/ProfileButton', () => ({ default: () => <button aria-label="Profile & friends" /> }));
 
 describe('Top navbar', () => {
   beforeEach(() => vi.clearAllMocks());
@@ -26,5 +27,14 @@ describe('Top navbar', () => {
     expect(mocks.navigateTo).toHaveBeenCalledWith('session');
     fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
     expect(mocks.openSettings).toHaveBeenCalledOnce();
+  });
+
+  it('places the profile button just left of settings, outside the main navigation', () => {
+    render(<Navbar />);
+    const profile = screen.getByRole('button', { name: 'Profile & friends' });
+    const settings = screen.getByRole('button', { name: 'Settings' });
+    expect(profile.compareDocumentPosition(settings) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(profile.parentElement).toBe(settings.parentElement);
+    expect(screen.getByRole('navigation', { name: 'Main navigation' })).not.toContainElement(profile);
   });
 });

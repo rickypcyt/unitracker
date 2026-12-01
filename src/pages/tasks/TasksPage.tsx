@@ -236,7 +236,7 @@ const TasksPage = memo(() => {
   return (
     <>
       <Helmet>
-        <title>Task Management & Kanban Board | UniTracker 2026</title>
+        <title>Task Management and Kanban Board | UniTracker 2026</title>
         <meta
           name="description"
           content="Task management app for students. Organize assignments, track progress with Kanban boards, and manage study tasks efficiently."
@@ -245,14 +245,14 @@ const TasksPage = memo(() => {
           name="keywords"
           content="task management, kanban board, assignment tracker, study tasks, project management, student planner, todo list"
         />
-        <meta property="og:title" content="Task Management & Kanban Board | UniTracker 2026" />
+        <meta property="og:title" content="Task Management and Kanban Board | UniTracker 2026" />
         <meta
           property="og:description"
           content="Task management app for students. Organize assignments, track progress with Kanban boards, and manage study tasks efficiently."
         />
         <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://unitracker.me/tasks" />
-        <link rel="canonical" href="https://unitracker.me/tasks" />
+        <meta property="og:url" content="https://www.unitracker.me/tasks" />
+        <link rel="canonical" href="https://www.unitracker.me/tasks" />
       </Helmet>
       <div className="tasks-ui w-full pb-24 relative bg-(--bg-primary) z-0" onWheel={handleWheel}>
       {/* Mobile Workspace Selector (footer island shows the name from sm up) */}

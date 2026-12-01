@@ -100,6 +100,7 @@ const ScratchPad = memo(() => {
   const { t } = useTranslation();
   const [text, setText] = useState(loadNote);
   const [status, setStatus] = useState<SyncStatus>("saved");
+  const [hoverLine, setHoverLine] = useState<number | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const mirrorRef = useRef<HTMLDivElement | null>(null);
   const userIdRef = useRef<string | null>(null);
@@ -346,7 +347,7 @@ const ScratchPad = memo(() => {
     });
   };
 
-  // Same hit-test, for the trash icon shown on checked lines
+  // Same hit-test, for the trash icon shown on every non-empty line
   const trashAt = (clientX: number, clientY: number): number | null => {
     const mirror = mirrorRef.current;
     if (!mirror) return null;
@@ -379,9 +380,22 @@ const ScratchPad = memo(() => {
     toggleLine(index);
   };
 
+  // Which line is under the pointer (the mirror is pointer-events-none, so CSS :hover can't tell)
+  const lineAt = (clientY: number): number | null => {
+    const mirror = mirrorRef.current;
+    if (!mirror) return null;
+    for (const row of Array.from(mirror.querySelectorAll<HTMLElement>("[data-line]"))) {
+      const r = row.getBoundingClientRect();
+      if (clientY >= r.top && clientY < r.bottom) return Number(row.dataset['line']);
+    }
+    return null;
+  };
+
   const handleSurfaceMouseMove = (e: React.MouseEvent<HTMLTextAreaElement>) => {
     const overIcon = checkboxAt(e.clientX, e.clientY) !== null || trashAt(e.clientX, e.clientY) !== null;
     e.currentTarget.style.cursor = overIcon ? "pointer" : "text";
+    const line = lineAt(e.clientY);
+    if (line !== hoverLine) setHoverLine(line);
   };
 
   // Enter on a checkbox line continues the list; Enter on an empty one exits it
@@ -420,7 +434,8 @@ const ScratchPad = memo(() => {
     fontKerning: "none",
     whiteSpace: "pre-wrap",
     overflowWrap: "anywhere",
-    padding: "12px",
+    // Extra room on the right for the per-line delete icon, on BOTH layers so wrapping stays identical
+    padding: "12px 36px 12px 12px",
   };
 
   return (
@@ -481,20 +496,24 @@ const ScratchPad = memo(() => {
           {lines.map((line, i) => {
             const p = parsedLines[i];
             const marker = line.match(MARKER_RE);
+            // Delete icon on every line with content; faint until hovered (or on done items)
+            const trash = line.trim() !== "" && (
+              <span
+                data-trash={i}
+                className={`absolute -right-7 top-0 flex h-6 w-6 items-center justify-center transition-opacity ${
+                  hoverLine === i ? "text-red-500 opacity-100" : `text-(--text-secondary) ${p?.type === "checkbox" && p.checked ? "opacity-80" : "opacity-30"}`
+                }`}
+              >
+                <Trash2 size={14} />
+              </span>
+            );
             if (!p || p.type !== "checkbox" || !marker) {
-              return <div key={i}>{line === "" ? <br /> : line}</div>;
+              return <div key={i} data-line={i} className="relative">{trash}{line === "" ? <br /> : line}</div>;
             }
             const rest = line.slice(marker[0].length);
             return (
-              <div key={i} className={`relative ${p.checked ? "pr-7" : ""}`}>
-                {p.checked && (
-                  <span
-                    data-trash={i}
-                    className="absolute right-0 top-0 flex h-6 w-6 items-center justify-center text-(--text-secondary)"
-                  >
-                    <Trash2 size={14} />
-                  </span>
-                )}
+              <div key={i} data-line={i} className="relative">
+                {trash}
                 {/* The raw marker stays in the layout (transparent) so widths match the textarea exactly; the icon is drawn over it */}
                 <span data-checkbox={i} className="relative inline-block">
                   <span className="text-transparent">{marker[0]}</span>
@@ -520,6 +539,7 @@ const ScratchPad = memo(() => {
           }}
           onMouseDown={handleSurfaceMouseDown}
           onMouseMove={handleSurfaceMouseMove}
+          onMouseLeave={() => setHoverLine(null)}
           onKeyDown={handleSurfaceKeyDown}
           spellCheck={false}
           placeholder={t('session.scratchpad.textPlaceholder', { defaultValue: 'Write everything you need to do. Start a line with [ ] to make it a checkbox.' })}

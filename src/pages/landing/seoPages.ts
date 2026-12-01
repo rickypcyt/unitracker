@@ -10,7 +10,7 @@ export interface SeoPage {
   faq: { q: string; a: string }[];
 }
 
-export const SITE = 'https://unitracker.me';
+export const SITE = 'https://www.unitracker.me';
 
 export const SEO_PAGES: SeoPage[] = [
   {
@@ -218,6 +218,130 @@ export const SEO_PAGES: SeoPage[] = [
     faq: [
       { q: 'Can I track coursework and dissertation deadlines?', a: 'Yes. Add each piece of coursework as a task with a deadline and break a dissertation into smaller milestones.' },
       { q: 'Does it work on my phone?', a: 'Yes. Install it as an app from your browser and it works offline.' },
+    ],
+  },
+  {
+    slug: 'cbse-study-planner',
+    title: 'CBSE Board Exam Study Planner and Timer (Class 10 and 12) | UniTracker',
+    description: 'Free study planner for CBSE Class 10 and Class 12 board exams. Plan chapters by subject, track daily study hours with a Pomodoro timer and revise before your boards. Works offline.',
+    h1: 'CBSE Board Exam Study Planner',
+    intro: 'Board exams reward steady preparation across every subject. UniTracker helps Class 10 and Class 12 students plan chapters, log study hours by subject and see how close they are to finishing the syllabus.',
+    sections: [
+      {
+        heading: 'Plan the syllabus chapter by chapter',
+        body: 'Add each chapter as a task under its subject (Physics, Chemistry, Maths, Biology, English and more), give it a target date and tick it off as you finish. The calendar shows what is due before each exam.',
+      },
+      {
+        heading: 'Log real study hours every day',
+        body: 'Start a Pomodoro session for the subject you are studying and UniTracker records the time. Weekly totals show which subjects are getting less attention than they need.',
+      },
+      {
+        heading: 'Revise before pre-boards and boards',
+        body: 'Plan revision rounds and sample papers as tasks, and use study streaks to keep a daily habit going through the months before your exams.',
+      },
+    ],
+    faq: [
+      {
+        q: 'Is UniTracker free for CBSE students?',
+        a: 'Yes. It is free and open source, with no ads and no subscription.',
+      },
+      {
+        q: 'Does it work without internet?',
+        a: 'Yes. It works offline on your phone or laptop and syncs your data when you are back online.',
+      },
+    ],
+  },
+  {
+    slug: 'revision-timetable',
+    title: 'Free Revision Timetable Planner for Uni and Exams | UniTracker',
+    description: 'Build a revision timetable that you actually follow. Plan revision sessions on a calendar, track hours per module with a Pomodoro timer and see your progress before exams.',
+    h1: 'Revision Timetable Planner',
+    intro: 'A revision timetable only helps if you stick to it. UniTracker lets you plan revision sessions on a calendar, then records what you really studied, so you can compare the plan with reality and adjust.',
+    sections: [
+      {
+        heading: 'Plan revision on a calendar',
+        body: 'Add revision sessions and past papers as tasks with dates and times, organised by module or subject, and see the whole exam period in month and week views.',
+      },
+      {
+        heading: 'Track what you actually revised',
+        body: 'Run a Pomodoro timer for each revision block. Every session is saved with its module, so your stats show hours per subject and how consistent you have been.',
+      },
+      {
+        heading: 'Adjust as exams get closer',
+        body: 'Move sessions when plans change, mark topics as done and focus the remaining time on the subjects that need it most.',
+      },
+    ],
+    faq: [
+      {
+        q: 'How do I make a revision timetable?',
+        a: 'List your exams and topics, split each topic into sessions of 25 to 50 minutes, spread them across the days before each exam and leave buffer days for catching up. UniTracker keeps the plan and your real hours in one place.',
+      },
+      {
+        q: 'Can I use it for GCSEs, A-levels and uni exams?',
+        a: 'Yes. Subjects and modules are just names you choose, so it works for any exam.',
+      },
+    ],
+  },
+  {
+    slug: 'dissertation-planner',
+    title: 'Dissertation Planner and Writing Tracker for Students | UniTracker',
+    description: 'Plan your dissertation from proposal to submission. Break it into milestones, track writing and research hours with a Pomodoro timer and keep every deadline on one calendar.',
+    h1: 'Dissertation Planner',
+    intro: 'A dissertation is too big to tackle as a single task. UniTracker helps you break it into milestones, log the hours you spend researching and writing, and keep steady progress until the deadline.',
+    sections: [
+      {
+        heading: 'Break it into milestones',
+        body: 'Add the proposal, literature review, methodology, each chapter and the final edit as tasks with deadlines, and see them on a calendar alongside your other modules.',
+      },
+      {
+        heading: 'Track research and writing time',
+        body: 'Use focused Pomodoro sessions for writing and research. Your stats show how many hours went into the dissertation each week, which makes it easier to keep a steady pace.',
+      },
+      {
+        heading: 'Keep notes in the same place',
+        body: 'Write notes, outlines and reading lists in the built-in notes, next to your tasks and timer.',
+      },
+    ],
+    faq: [
+      {
+        q: 'How should I plan a dissertation?',
+        a: 'Work backwards from the submission date: set deadlines for each chapter, leave at least two weeks for editing and plan regular writing sessions instead of last-minute marathons.',
+      },
+      {
+        q: 'Is it free?',
+        a: 'Yes. UniTracker is free and open source, with no ads.',
+      },
+    ],
+  },
+  {
+    slug: 'a-level-revision-planner',
+    title: 'A-Level Revision Planner and Study Timer | UniTracker',
+    description: 'Free A-level revision planner. Organise revision by subject and topic, track study hours with a Pomodoro timer and plan past papers before your exams. Works on phone and laptop.',
+    h1: 'A-Level Revision Planner',
+    intro: 'A-levels mean deep revision across three or four subjects. UniTracker helps you split each subject into topics, schedule revision and past papers, and see how many hours each subject is really getting.',
+    sections: [
+      {
+        heading: 'Organise revision by subject and topic',
+        body: 'Create a subject for each A-level and add topics and past papers as tasks with dates, so you always know what to revise next.',
+      },
+      {
+        heading: 'Focus with a Pomodoro timer',
+        body: 'Revise in focused blocks with breaks in between. Each session is logged to its subject, and your stats show weekly hours and streaks.',
+      },
+      {
+        heading: 'Plan the run-up to exams',
+        body: 'Put mock exams and final exam dates on the calendar and plan revision backwards from each one.',
+      },
+    ],
+    faq: [
+      {
+        q: 'How many hours a day should I revise for A-levels?',
+        a: 'It depends on the person and how close the exams are. Regular, focused sessions every day usually work better than occasional long days, and tracking your hours shows whether you are being consistent.',
+      },
+      {
+        q: 'Does it work offline?',
+        a: 'Yes. You can install it from your browser as an app and use it offline.',
+      },
     ],
   },
 ];

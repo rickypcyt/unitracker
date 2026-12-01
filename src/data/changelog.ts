@@ -18,6 +18,101 @@ export interface ChangelogEntry {
 
 export const changelogData: ChangelogEntry[] = [
   {
+    version: "4.0.0",
+    date: "December 1, 2026",
+    time: "6:00 PM",
+    type: "major",
+    changes: {
+      added: [
+        "Invite links: share a workspace with a link that anyone can open — they see who invited them and join in one click, even if they still have to sign up (they land straight in the workspace afterwards)",
+        "Share button next to the active workspace in the floating bar, with the avatars of everyone in it",
+        "Share modal: pick which workspace to share, or create a new one right there and get its invite link immediately",
+        "Workspace members with roles (owner, editor, viewer): see who is in a workspace, remove members, or leave a workspace shared with you",
+        "Workspaces you join appear in your workspace list like your own",
+        "Profile & friends in one place, opened from your avatar next to Settings in the navbar: your photo and username, friend requests (with a dot when you have new ones), your friends, adding new ones and logging out",
+        "Joining through someone's invite link also makes you friends automatically"
+      ],
+      improved: [
+        "Shared workspaces are truly collaborative: everyone sees every task in them, including the ones other members create, and editors can edit them",
+        "Friend requests: usernames are no longer case-sensitive, duplicate requests are blocked, and if that person had already sent you a request you become friends right away",
+        "Accepting a friend request is now a single atomic step, so it can't end half-done",
+        "Shared workspaces always show their current name and icon instead of the ones they had when they were shared"
+      ],
+      fixed: [
+        "Workspace owners could not see the tasks their friends added to a shared workspace",
+        "Sharing a workspace from a friend's profile showed a success message without actually sharing anything",
+        "Several database permission issues that could expose or modify other users' data"
+      ]
+    }
+  },
+  {
+    version: "3.3.0",
+    date: "November 30, 2026",
+    time: "8:00 PM",
+    type: "minor",
+    changes: {
+      added: [
+        "Leaderboard",
+        "New landing page with working timer demos and live usage stats",
+        "New login page, new backgrounds, a new font and refined text sizes",
+        "The scratchpad now syncs to your account across devices, and has a trash button",
+        "Join the Discord button in the floating bar",
+        "New preview image when sharing UniTracker links",
+        "The background now reacts to your cursor"
+      ],
+      improved: [
+        "Rain, brown noise and ocean wave sounds rebuilt to sound more natural",
+        "Sticky navbar",
+        "Every modal now shares the same base design, with new UI animations",
+        "Study timer buttons redesigned, and new study sessions get a numbered default name",
+        "The '+' in Pending Tasks opens the same task form as the floating bar",
+        "Faster start-up for new users",
+        "Demo mode shows better stats"
+      ],
+      fixed: [
+        "Login errors",
+        "Study timer buttons and the Continue button",
+        "Ocean waves sound",
+        "Leaderboard icons",
+        "Noise generator visual glitch"
+      ],
+      removed: [
+        "Dates and workspace labels from Pending Tasks items"
+      ]
+    }
+  },
+  {
+    version: "3.2.0",
+    date: "November 19, 2026",
+    time: "8:00 PM",
+    type: "minor",
+    changes: {
+      added: [
+        "Unified Timer: study timer, Pomodoro and countdown together, with a new Session page layout and better Pomodoro settings",
+        "Floating extra timers: unsynced Pomodoro and countdown timers can pop out on their own",
+        "Obsidian-style Notes page with improved Markdown",
+        "Bottom sheets on mobile"
+      ],
+      improved: [
+        "Tasks appear instantly from cache while fresh data loads in the background",
+        "Calendar and date picker start on Monday",
+        "Compact Pending Tasks items with a scroll limit",
+        "Faster loading screens on every page",
+        "Better onboarding for new users",
+        "Visual polish across all pages, the task form and the mobile layout"
+      ],
+      fixed: [
+        "Adding a task now works automatically without extra steps",
+        "Pausing the timer could throw an error",
+        "Session page and calendar layout issues"
+      ],
+      removed: [
+        "Reset buttons from the Pomodoro and countdown timers",
+        "The 'view all tasks' view"
+      ]
+    }
+  },
+  {
     version: "3.1.0",
     date: "November 12, 2026",
     time: "12:00 PM",

@@ -9,10 +9,12 @@ import {
   Loader2,
 } from 'lucide-react';
 import { useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { useDataExportImport } from '@/hooks/settings/useDataExportImport';
 
 const DataExportImportPanel = () => {
+  const { t } = useTranslation();
   const {
     exporting,
     importing,
@@ -24,14 +26,14 @@ const DataExportImportPanel = () => {
   const backupInputRef = useRef<HTMLInputElement>(null);
 
   const handleExportClick = (dataType: 'tasks' | 'sessions' | 'stats', format: 'csv' | 'pdf') => {
-    exportData(dataType, format);
+    void exportData(dataType, format);
   };
 
   const handleBackupSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
     await restoreBackup(file);
-    if (backupInputRef.current) backupInputRef.current.value = '';
   };
 
   const btnClass = "inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all active:scale-95";
@@ -43,14 +45,14 @@ const DataExportImportPanel = () => {
       <div>
         <div className="flex items-center gap-2 mb-3">
           <Download size={18} className="text-(--accent-primary)" />
-          <h4 className="text-sm font-bold text-(--text-primary)">Export Data</h4>
+          <h4 className="text-sm font-bold text-(--text-primary)">{t('dataTransfer.exportTitle')}</h4>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {/* Tasks */}
           <div className="border-2 border-(--border-primary) rounded-xl p-3 space-y-2">
             <div className="flex items-center gap-2 text-xs font-semibold text-(--text-secondary)">
               <FileText size={14} />
-              Tasks
+              {t('dataTransfer.tasks')}
             </div>
             <button
               onClick={() => handleExportClick('tasks', 'csv')}
@@ -66,7 +68,7 @@ const DataExportImportPanel = () => {
           <div className="border-2 border-(--border-primary) rounded-xl p-3 space-y-2">
             <div className="flex items-center gap-2 text-xs font-semibold text-(--text-secondary)">
               <Clock size={14} />
-              Sessions
+              {t('dataTransfer.sessions')}
             </div>
             <button
               onClick={() => handleExportClick('sessions', 'csv')}
@@ -82,7 +84,7 @@ const DataExportImportPanel = () => {
           <div className="border-2 border-(--border-primary) rounded-xl p-3 space-y-2">
             <div className="flex items-center gap-2 text-xs font-semibold text-(--text-secondary)">
               <Database size={14} />
-              Stats
+              {t('dataTransfer.stats')}
             </div>
             <button
               onClick={() => handleExportClick('stats', 'csv')}
@@ -100,16 +102,16 @@ const DataExportImportPanel = () => {
       <div>
         <div className="flex items-center gap-2 mb-3">
           <Database size={18} className="text-(--accent-primary)" />
-          <h4 className="text-sm font-bold text-(--text-primary)">Backup & Restore</h4>
+          <h4 className="text-sm font-bold text-(--text-primary)">{t('dataTransfer.backupTitle')}</h4>
         </div>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
           <button
-            onClick={exportBackup}
+            onClick={() => void exportBackup()}
             disabled={exporting}
             className={secondaryBtn}
           >
             {exporting ? <Loader2 size={14} className="animate-spin" /> : <HardDriveDownload size={14} />}
-            Download Backup
+            {t('dataTransfer.downloadBackup')}
           </button>
           <button
             onClick={() => backupInputRef.current?.click()}
@@ -117,18 +119,18 @@ const DataExportImportPanel = () => {
             className={secondaryBtn}
           >
             {importing ? <Loader2 size={14} className="animate-spin" /> : <HardDriveUpload size={14} />}
-            Restore from Backup
+            {t('dataTransfer.restoreBackup')}
           </button>
           <input
             ref={backupInputRef}
             type="file"
-            accept=".json"
+            accept=".json,application/json"
             onChange={handleBackupSelected}
             className="hidden"
           />
         </div>
         <p className="text-xs text-(--text-secondary) mt-2">
-          Full backup includes tasks, study sessions, and workspaces as a JSON file.
+          {t('dataTransfer.backupHint')}
         </p>
       </div>
     </div>

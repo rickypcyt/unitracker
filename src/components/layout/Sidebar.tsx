@@ -1,5 +1,6 @@
 import { BarChart3, BookOpen, CheckCircle2, Clock, Notebook, Settings } from 'lucide-react';
 import { useNavigation } from '@/navigation/NavigationContext';
+import ProfileButton from '@/components/layout/ProfileButton';
 import { useTranslation } from 'react-i18next';
 
 const navItems = [
@@ -45,14 +46,17 @@ const Navbar = () => {
         </div>
       </nav>
 
-      <button
-        onClick={openSettings}
-        className="justify-self-end shrink-0 flex h-11 w-11 items-center justify-center rounded-xl bg-(--bg-secondary) text-(--text-secondary) hover:bg-(--bg-primary) hover:text-(--text-primary) transition-colors"
-        title={t('nav.settings')}
-        aria-label={t('nav.settings')}
-      >
-        <Settings size={20} />
-      </button>
+      <div className="justify-self-end flex items-center gap-1.5 sm:gap-2">
+        <ProfileButton />
+        <button
+          onClick={openSettings}
+          className="shrink-0 flex h-11 w-11 items-center justify-center rounded-xl bg-(--bg-secondary) text-(--text-secondary) hover:bg-(--bg-primary) hover:text-(--text-primary) transition-colors"
+          title={t('nav.settings')}
+          aria-label={t('nav.settings')}
+        >
+          <Settings size={20} />
+        </button>
+      </div>
     </header>
   );
 };

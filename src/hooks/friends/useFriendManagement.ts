@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { supabase } from '@/utils/supabaseClient';
 
-type FriendProfile = {
+export type FriendProfile = {
   id: string;
   username?: string | null;
   email?: string | null;
@@ -11,25 +11,42 @@ type FriendProfile = {
   added_at?: string | null;
 };
 
-type FriendRequestRecord = {
+type RequestProfile = { username?: string | null; avatar_url?: string | null } | null;
+
+export type FriendRequestRecord = {
   id: string;
   from_user_id: string;
   to_user_id: string;
   status: 'pending' | 'accepted' | 'rejected';
-  from_user?: { username?: string | null } | null;
-  to_user?: { username?: string | null } | null;
+  created_at?: string | null;
+  from_user?: RequestProfile;
+  to_user?: RequestProfile;
 };
 
-type RequestCallbacks = {
-  onSuccess?: () => void;
-  onError?: (message?: string) => void;
-};
+/** Result of send_friend_request, plus 'error' for transport failures. */
+export type SendFriendRequestStatus =
+  | 'sent'
+  | 'accepted'
+  | 'already_sent'
+  | 'already_friends'
+  | 'user_not_found'
+  | 'self'
+  | 'error';
+
+// Several components use this hook at once (app shell, profile modal...). When one
+// of them changes friendships, the others refetch so the whole UI stays in sync.
+const FRIENDS_CHANGED_EVENT = 'unitracker:friends-changed';
 
 export const useFriendManagement = (userId?: string | null) => {
   const [receivedRequests, setReceivedRequests] = useState<FriendRequestRecord[]>([]);
   const [sentRequests, setSentRequests] = useState<FriendRequestRecord[]>([]);
   const [friends, setFriends] = useState<FriendProfile[]>([]);
-  const initialRequestsFetchedRef = useRef(false);
+  const [loading, setLoading] = useState(false);
+  const instanceId = useRef(Math.random().toString(36).slice(2));
+
+  const notifyOthers = useCallback(() => {
+    window.dispatchEvent(new CustomEvent(FRIENDS_CHANGED_EVENT, { detail: instanceId.current }));
+  }, []);
 
   const fetchRequests = useCallback(async () => {
     if (!userId) {
@@ -38,38 +55,23 @@ export const useFriendManagement = (userId?: string | null) => {
       return;
     }
 
-    const { data: rec } = await supabase
-      .from('friend_requests')
-      .select('*, from_user:profiles!friend_requests_from_user_id_fkey(username, avatar_url)')
-      .eq('to_user_id', userId)
-      .eq('status', 'pending');
+    const [{ data: rec }, { data: sent }] = await Promise.all([
+      supabase
+        .from('friend_requests')
+        .select('*, from_user:profiles!friend_requests_from_user_id_fkey(username, avatar_url)')
+        .eq('to_user_id', userId)
+        .eq('status', 'pending')
+        .order('created_at', { ascending: false }),
+      supabase
+        .from('friend_requests')
+        .select('*, to_user:profiles!friend_requests_to_user_id_fkey(username, avatar_url)')
+        .eq('from_user_id', userId)
+        .eq('status', 'pending')
+        .order('created_at', { ascending: false }),
+    ]);
 
-    const { data: sent } = await supabase
-      .from('friend_requests')
-      .select('*, to_user:profiles!friend_requests_to_user_id_fkey(username, avatar_url)')
-      .eq('from_user_id', userId)
-      .eq('status', 'pending');
-
-    let newlyReceived: FriendRequestRecord[] = [];
-    setReceivedRequests(prev => {
-      const previousIds = new Set(prev.map(request => request.id));
-      newlyReceived = (rec || []).filter(request => !previousIds.has(request.id));
-      return (rec ?? []) as FriendRequestRecord[];
-    });
+    setReceivedRequests((rec ?? []) as FriendRequestRecord[]);
     setSentRequests((sent ?? []) as FriendRequestRecord[]);
-
-    if (initialRequestsFetchedRef.current && newlyReceived.length > 0) {
-      if (newlyReceived.length === 1) {
-        const senderName = newlyReceived[0]?.from_user?.username || 'Someone';
-        console.info(`Friend request from ${senderName}`);
-      } else {
-        console.info(`${newlyReceived.length} new friend requests`);
-      }
-    }
-
-    if (!initialRequestsFetchedRef.current) {
-      initialRequestsFetchedRef.current = true;
-    }
   }, [userId]);
 
   const fetchFriends = useCallback(async () => {
@@ -90,246 +92,163 @@ export const useFriendManagement = (userId?: string | null) => {
     }
 
     const rows = Array.isArray(data) ? data : [];
+    const partnerOf = (row: { user1: string | null; user2: string | null }) =>
+      row.user1 === userId ? row.user2 : row.user1;
+    const partnerIds = Array.from(new Set(rows.map(partnerOf).filter((id): id is string => Boolean(id))));
 
-    if (rows.length === 0) {
+    if (partnerIds.length === 0) {
       setFriends([]);
       return;
     }
 
-    const partnerIds = Array.from(
-      new Set(
-        rows
-          .map(row => {
-            if (row.user1 === userId) return row.user2;
-            if (row.user2 === userId) return row.user1;
-            return null;
-          })
-          .filter((id): id is string => Boolean(id))
-      )
-    );
+    const { data: profiles, error: profilesError } = await supabase
+      .from('profiles')
+      .select('id, username, avatar_url')
+      .in('id', partnerIds);
 
-    let profileMap = new Map<string, { id: string; username?: string | null; email?: string | null; avatar_url?: string | null }>();
-
-    if (partnerIds.length > 0) {
-      const { data: profiles, error: profilesError } = await supabase
-        .from('profiles')
-        .select('id, username, avatar_url')
-        .in('id', partnerIds);
-
-      if (profilesError) {
-        console.warn('useFriendManagement: error fetching friend profiles', profilesError);
-      }
-
-      if (Array.isArray(profiles)) {
-        profileMap = profiles.reduce((acc, profile) => {
-          if (profile?.id) {
-            acc.set(profile.id, profile);
-          }
-          return acc;
-        }, new Map<string, { id: string; username?: string | null; email?: string | null; avatar_url?: string | null }>());
-      }
+    if (profilesError) {
+      console.warn('useFriendManagement: error fetching friend profiles', profilesError);
     }
 
-    const normalized = rows.reduce<FriendProfile[]>((acc, row) => {
-      const partnerId = row.user1 === userId ? row.user2 : row.user1;
-      if (!partnerId) {
-        return acc;
-      }
-
+    const profileMap = new Map((profiles ?? []).map(p => [p.id as string, p]));
+    const seen = new Set<string>();
+    const list: FriendProfile[] = [];
+    for (const row of rows) {
+      const partnerId = partnerOf(row);
+      if (!partnerId || seen.has(partnerId)) continue;
+      seen.add(partnerId);
       const profile = profileMap.get(partnerId);
-      acc.push({
+      list.push({
         id: partnerId,
-        username: profile?.username ?? null,
-        email: profile?.email ?? null,
-        avatar_url: profile?.avatar_url ?? null,
+        username: (profile?.username as string | null) ?? null,
+        avatar_url: (profile?.avatar_url as string | null) ?? null,
         friendship_id: row.id,
         added_at: row.created_at,
       });
-      return acc;
-    }, []);
+    }
 
-    const deduped = Array.from(
-      normalized.reduce<Map<string, FriendProfile>>((acc, friend) => {
-        if (!acc.has(friend.id)) {
-          acc.set(friend.id, friend);
-        }
-        return acc;
-      }, new Map<string, FriendProfile>()).values()
-    );
-
-    setFriends(deduped);
+    list.sort((a, b) => (a.username ?? '').localeCompare(b.username ?? ''));
+    setFriends(list);
   }, [userId]);
 
-  useEffect(() => {
-    void fetchRequests();
-  }, [fetchRequests]);
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    try {
+      await Promise.all([fetchRequests(), fetchFriends()]);
+    } finally {
+      setLoading(false);
+    }
+  }, [fetchRequests, fetchFriends]);
 
   useEffect(() => {
-    void fetchFriends();
-  }, [fetchFriends]);
+    void refresh();
+  }, [refresh]);
+
+  useEffect(() => {
+    const onChanged = (e: Event) => {
+      if ((e as CustomEvent<string>).detail !== instanceId.current) void refresh();
+    };
+    window.addEventListener(FRIENDS_CHANGED_EVENT, onChanged);
+    return () => window.removeEventListener(FRIENDS_CHANGED_EVENT, onChanged);
+  }, [refresh]);
 
   const handleSendRequest = useCallback(
-    async (username: string, { onSuccess, onError }: RequestCallbacks = {}) => {
-      if (!userId) {
-        onError?.('You must be logged in to send a friend request.');
-        return;
+    async (username: string): Promise<SendFriendRequestStatus> => {
+      if (!userId) return 'error';
+
+      const { data: status, error } = await supabase.rpc('send_friend_request', {
+        target_username: username.trim(),
+      });
+
+      if (error) {
+        console.error('useFriendManagement: error sending friend request', error);
+        return 'error';
       }
 
-      try {
-        const { data: toUser, error: userError } = await supabase
-          .from('profiles')
-          .select('id')
-          .eq('username', username)
-          .maybeSingle();
-
-        if (userError || !toUser) {
-          onError?.('User not found.');
-          return;
-        }
-
-        if (toUser.id === userId) {
-          onError?.('You cannot send a friend request to yourself.');
-          return;
-        }
-
-        const { error: insertError } = await supabase
-          .from('friend_requests')
-          .insert({ from_user_id: userId, to_user_id: toUser.id, status: 'pending' });
-
-        if (insertError) {
-          if (insertError.message?.includes('duplicate')) {
-            onError?.('Friend request already sent.');
-          } else {
-            onError?.('Error sending friend request: ' + insertError.message);
-          }
-          return;
-        }
-
-        onSuccess?.();
-        await fetchRequests();
-      } catch (err) {
-        onError?.('Unexpected error: ' + (err as Error).message);
+      const result = (typeof status === 'string' ? status : 'error') as SendFriendRequestStatus;
+      if (result === 'sent' || result === 'accepted') {
+        await refresh();
+        notifyOthers();
       }
+      return result;
     },
-    [userId, fetchRequests]
+    [userId, refresh, notifyOthers]
   );
 
   const handleAccept = useCallback(
     async (request: FriendRequestRecord) => {
-      try {
-        const { error: updateError } = await supabase
-          .from('friend_requests')
-          .update({ status: 'accepted' })
-          .eq('id', request.id);
-
-        if (updateError) {
-          console.error('Error updating request:', updateError);
-          throw new Error(updateError.message);
-        }
-
-        const [user1, user2] = [request.from_user_id, request.to_user_id].sort();
-        const { error: insertError } = await supabase
-          .from('friends')
-          .insert([{ user1, user2 }]);
-
-        if (insertError && !insertError.message.includes('duplicate')) {
-          console.error('Error creating friendship:', insertError);
-          throw new Error(insertError.message);
-        }
-
-        await fetchRequests();
-        await fetchFriends();
-      } catch (error) {
-        console.error('Unexpected error accepting friend request:', error);
-        throw error instanceof Error ? error : new Error(String(error));
+      const { error } = await supabase.rpc('accept_friend_request', { request_id: request.id });
+      if (error) {
+        console.error('useFriendManagement: error accepting request', error);
+        throw new Error(error.message);
       }
+      await refresh();
+      notifyOthers();
     },
-    [fetchFriends, fetchRequests]
+    [refresh, notifyOthers]
   );
 
   const handleReject = useCallback(
     async (request: FriendRequestRecord) => {
-      try {
-        const { error } = await supabase
-          .from('friend_requests')
-          .update({ status: 'rejected' })
-          .eq('id', request.id);
-
-        if (error) {
-          console.error('Error rejecting request:', error);
-          throw new Error(error.message);
-        }
-
-        await fetchRequests();
-      } catch (err) {
-        console.error('Unexpected error rejecting friend request:', err);
-        throw err instanceof Error ? err : new Error(String(err));
+      const { error } = await supabase.rpc('reject_friend_request', { request_id: request.id });
+      if (error) {
+        console.error('useFriendManagement: error rejecting request', error);
+        throw new Error(error.message);
       }
+      await fetchRequests();
+      notifyOthers();
     },
-    [fetchRequests]
+    [fetchRequests, notifyOthers]
+  );
+
+  /** Withdraw a request I sent that is still pending. */
+  const handleCancelRequest = useCallback(
+    async (request: FriendRequestRecord) => {
+      setSentRequests(prev => prev.filter(r => r.id !== request.id));
+      const { error } = await supabase.from('friend_requests').delete().eq('id', request.id);
+      if (error) {
+        console.error('useFriendManagement: error cancelling request', error);
+        await fetchRequests();
+        throw new Error(error.message);
+      }
+      notifyOthers();
+    },
+    [fetchRequests, notifyOthers]
   );
 
   const handleRemoveFriend = useCallback(
     async (friend: FriendProfile) => {
-      if (!userId) {
-        throw new Error('You must be logged in to remove friends.');
-      }
+      if (!userId) throw new Error('You must be logged in to remove friends.');
+      if (!friend?.id) throw new Error('Friend is missing an id.');
 
-      if (!friend?.id) {
-        throw new Error('Friend is missing an id.');
-      }
+      // Either column order: rows created before the pair was normalized may be reversed.
+      const { error } = await supabase
+        .from('friends')
+        .delete()
+        .or(`and(user1.eq.${userId},user2.eq.${friend.id}),and(user1.eq.${friend.id},user2.eq.${userId})`);
 
-      try {
-        const [user1, user2] = [userId, friend.id].sort();
+      if (error) throw error;
 
-        const { error } = await supabase
-          .from('friends')
-          .delete()
-          .eq('user1', user1)
-          .eq('user2', user2);
-
-        if (error) {
-          throw error;
-        }
-
-        setFriends(prev => prev.filter(f => f.id !== friend.id));
-
-        const cleanupFilter = [
-          `and(shared_by.eq.${userId},received_by.eq.${friend.id})`,
-          `and(shared_by.eq.${friend.id},received_by.eq.${userId})`,
-          `and(user_id.eq.${userId},received_by.eq.${friend.id})`,
-          `and(user_id.eq.${friend.id},received_by.eq.${userId})`,
-        ].join(',');
-
-        const { error: cleanupError } = await supabase
-          .from('shared_workspaces')
-          .delete()
-          .or(cleanupFilter);
-
-        if (cleanupError) {
-          console.warn('useFriendManagement: error cleaning shared workspaces after removing friend', cleanupError);
-        }
-
-        await fetchFriends();
-        console.info(`Friend removed: ${friend.username || friend.email || friend.id}`);
-      } catch (err) {
-        const message = err instanceof Error ? err.message : String(err);
-        console.error('Error removing friend:', message);
-        throw (err instanceof Error ? err : new Error(message));
-      }
+      // Workspace memberships are intentionally kept: unfriending someone does
+      // not kick them out of workspaces (that is done from the workspace itself).
+      setFriends(prev => prev.filter(f => f.id !== friend.id));
+      notifyOthers();
     },
-    [userId, fetchFriends]
+    [userId, notifyOthers]
   );
 
   return {
     friends,
     receivedRequests,
     sentRequests,
+    loading,
+    refresh,
     fetchFriends,
     fetchRequests,
     handleSendRequest,
     handleAccept,
     handleReject,
+    handleCancelRequest,
     handleRemoveFriend,
   };
 };

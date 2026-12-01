@@ -28,10 +28,10 @@ interface FaqItem {
 }
 
 const examCards = [
-  { icon: GraduationCap, key: 'jee' },
-  { icon: BookOpen, key: 'boards' },
-  { icon: Landmark, key: 'college' },
-  { icon: Feather, key: 'upsc' },
+  { icon: GraduationCap, key: 'jee', to: '/jee-study-planner' },
+  { icon: BookOpen, key: 'boards', to: '/cbse-study-planner' },
+  { icon: Landmark, key: 'college', to: null },
+  { icon: Feather, key: 'upsc', to: '/upsc-study-tracker' },
 ] as const;
 
 const featureCards = [
@@ -100,27 +100,27 @@ const IndiaLandingPage = () => {
           content="study app India, study app for students, JEE study app, NEET preparation app, CBSE study planner, pomodoro timer India, exam preparation app, study timer for students, board exam study app, UPSC study tracker, app de estudio, temporizador pomodoro"
         />
         <meta name="robots" content="index, follow" />
-        <link rel="canonical" href="https://unitracker.me/india" />
-        <link rel="alternate" hrefLang="en" href="https://unitracker.me/india" />
-        <link rel="alternate" hrefLang="hi" href="https://unitracker.me/india?lang=hi" />
-        <link rel="alternate" hrefLang="es" href="https://unitracker.me/india?lang=es" />
-        <link rel="alternate" hrefLang="x-default" href="https://unitracker.me/india" />
+        <link rel="canonical" href="https://www.unitracker.me/india" />
+        <link rel="alternate" hrefLang="en" href="https://www.unitracker.me/india" />
+        <link rel="alternate" hrefLang="hi" href="https://www.unitracker.me/india?lang=hi" />
+        <link rel="alternate" hrefLang="es" href="https://www.unitracker.me/india?lang=es" />
+        <link rel="alternate" hrefLang="x-default" href="https://www.unitracker.me/india" />
 
         {/* Open Graph */}
         <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://unitracker.me/india" />
+        <meta property="og:url" content="https://www.unitracker.me/india" />
         <meta property="og:title" content={metaTitle} />
         <meta property="og:description" content={metaDescription} />
-        <meta property="og:image" content="https://unitracker.me/assets/og-image.png?v=4" />
+        <meta property="og:image" content="https://www.unitracker.me/assets/og-image.png?v=4" />
         <meta property="og:site_name" content="UniTracker" />
         <meta property="og:locale" content={lang === 'hi' ? 'hi_IN' : lang === 'es' ? 'es_ES' : 'en_IN'} />
 
         {/* Twitter */}
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:url" content="https://unitracker.me/india" />
+        <meta name="twitter:url" content="https://www.unitracker.me/india" />
         <meta name="twitter:title" content={metaTitle} />
         <meta name="twitter:description" content={metaDescription} />
-        <meta name="twitter:image" content="https://unitracker.me/assets/og-image.png?v=4" />
+        <meta name="twitter:image" content="https://www.unitracker.me/assets/og-image.png?v=4" />
         <meta name="twitter:site" content="@UniTrackerApp" />
 
         {/* Structured data — rich result eligibility */}
@@ -128,7 +128,7 @@ const IndiaLandingPage = () => {
           '@context': 'https://schema.org',
           '@type': 'SoftwareApplication',
           name: 'UniTracker',
-          url: 'https://unitracker.me/india',
+          url: 'https://www.unitracker.me/india',
           applicationCategory: 'EducationalApplication',
           operatingSystem: 'Web',
           inLanguage: ['en', 'hi'],
@@ -256,20 +256,26 @@ const IndiaLandingPage = () => {
               {t('india.exams.title')}
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-l border-white/6">
-              {examCards.map(({ icon: Icon, key }) => (
-                <div
-                  key={key}
-                  className="border-b border-r border-white/6 p-6 hover:bg-white/3 transition-colors"
-                >
-                  <Icon className="w-4 h-4 text-(--accent-primary) mb-4" />
-                  <h3 className="text-sm font-semibold text-white/90 mb-1">
-                    {t(`india.exams.${key}.title`)}
-                  </h3>
-                  <p className="text-[13px] text-white/45 leading-relaxed">
-                    {t(`india.exams.${key}.desc`)}
-                  </p>
-                </div>
-              ))}
+              {examCards.map(({ icon: Icon, key, to }) => {
+                const body = (
+                  <>
+                    <Icon className="w-4 h-4 text-(--accent-primary) mb-4" />
+                    <h3 className="text-sm font-semibold text-white/90 mb-1">
+                      {t(`india.exams.${key}.title`)}
+                    </h3>
+                    <p className="text-[13px] text-white/45 leading-relaxed">
+                      {t(`india.exams.${key}.desc`)}
+                    </p>
+                  </>
+                );
+                const cls = 'block border-b border-r border-white/6 p-6 hover:bg-white/3 transition-colors';
+                // Link each exam to its guide page: helps visitors and passes internal link weight.
+                return to ? (
+                  <Link key={key} to={to} className={cls}>{body}</Link>
+                ) : (
+                  <div key={key} className={cls}>{body}</div>
+                );
+              })}
             </div>
           </div>
         </section>

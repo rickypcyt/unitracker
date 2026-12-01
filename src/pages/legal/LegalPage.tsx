@@ -22,7 +22,7 @@ const LegalPage: FC<{ doc: LegalDoc }> = ({ doc }) => {
       <Helmet>
         <title>{`${content.title} | UniTracker`}</title>
         <meta name="description" content={content.intro.slice(0, 155)} />
-        <link rel="canonical" href={`https://unitracker.me/${doc}`} />
+        <link rel="canonical" href={`https://www.unitracker.me/${doc}`} />
       </Helmet>
 
       <header className="border-b border-white/6 bg-black/60 backdrop-blur-xl">

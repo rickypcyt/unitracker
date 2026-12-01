@@ -1,618 +1,315 @@
-import { ArrowLeft, BookOpen, Calendar, Clock, Info, Trash2, X, Zap } from 'lucide-react';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { deleteLap, forceLapRefresh } from '@/store/LapActions';
+import { BookOpen, Search, Trash2 } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 
+import { useAuth } from '@/hooks/auth/useAuth';
 import BaseModal from '@/modals/shared/BaseModal';
+import { useLaps } from '@/store/appStore';
+import { deleteLap, forceLapRefresh } from '@/store/LapActions';
+import type { Lap } from '@/types/lap';
+import { durationToSeconds, formatHMS } from '@/utils/timeUtils';
+import useDemoMode from '@/utils/useDemoMode';
 import DeleteSessionModal from './DeleteSessionModal';
 import SessionDetailsModal from './SessionDetailsModal';
-import { getMonthYear } from '@/hooks/session/useTimers';
-import { durationToSeconds, formatDurationHMS, formatHMS } from '@/utils/timeUtils';
-import { toast } from 'sonner';
-import { useAuth } from '@/hooks/auth/useAuth';
-import useDemoMode from '@/utils/useDemoMode';
-import { useLaps } from '@/store/appStore';
-import type { Lap } from '@/types/lap';
 
-interface GroupedLabs {
-  [key: string]: Lap[];
-}
-interface MonthData {
-  month: string;
-  monthYear: string;
-  lapsOfMonth: Lap[];
-  timestamp: number;
-}
-interface ContextMenu {
-  x: number;
-  y: number;
-  lap: Lap;
-}
 interface ManageSessionsModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
-const ManageSessionsModal: React.FC<ManageSessionsModalProps> = ({
-  isOpen,
-  onClose
-}) => {
-  const {
-    laps: lapsData,
-    loading: status,
-    isCached
-  } = useLaps();
-  const {
-    isLoggedIn
-  } = useAuth();
-  const {
-    isDemo
-  } = useDemoMode();
 
-  // Fetch sessions when the modal opens (only if needed)
-  useEffect(() => {
-    if (isOpen && isLoggedIn && !isCached) {
-      forceLapRefresh();
+interface DayGroup {
+  key: string;
+  date: Date;
+  sessions: Lap[];
+  seconds: number;
+}
+
+const startOf = (lap: Lap) => new Date(lap.started_at || lap.created_at);
+const monthKeyOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+const dayKeyOf = (d: Date) => `${monthKeyOf(d)}-${String(d.getDate()).padStart(2, '0')}`;
+
+// Signed-out demo: a few months of plausible sessions.
+const buildDemoLaps = (): Lap[] => {
+  const now = new Date();
+  const out: Lap[] = [];
+  let n = 1;
+  for (let monthsAgo = 2; monthsAgo >= 0; monthsAgo--) {
+    const base = new Date(now.getFullYear(), now.getMonth() - monthsAgo, 1);
+    const lastDay = monthsAgo === 0 ? now.getDate() : new Date(base.getFullYear(), base.getMonth() + 1, 0).getDate();
+    for (let day = 1; day <= lastDay; day += 2) {
+      const start = new Date(base.getFullYear(), base.getMonth(), day, 9 + (day % 9), (day * 7) % 60);
+      const minutes = 25 + ((day * 13 + monthsAgo * 11) % 95);
+      out.push({
+        id: `demo-${n}`,
+        user_id: '',
+        created_at: start.toISOString(),
+        started_at: start.toISOString(),
+        ended_at: new Date(start.getTime() + minutes * 60_000).toISOString(),
+        duration: formatHMS(minutes * 60),
+        session_number: n,
+        name: `Demo Study Session ${n}`,
+        tasks_completed: day % 3,
+      } as Lap);
+      n++;
     }
-  }, [isOpen, isLoggedIn, isCached]);
-  const [selectedMonth, setSelectedMonth] = useState<string | null>(null);
-  const [selectedSession, setSelectedSession] = useState<Lap | null>(null);
-  const [contextMenu, setContextMenu] = useState<ContextMenu | null>(null);
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  const [sessionToDelete, setSessionToDelete] = useState<string | null>(null);
-  const groupSessionsByMonth = (lapsList: Lap[]): GroupedLabs => {
-    // Ordenar por fecha (más recientes primero) - usar created_at como en StudySessions
-    const sortedLaps = [...lapsList].sort((a, b) => {
-      const dateA = new Date(a.created_at);
-      const dateB = new Date(b.created_at);
-      return dateB.getTime() - dateA.getTime();
-    });
-
-    // Agrupar por mes y año - misma lógica que StudySessions
-    const grouped = sortedLaps.reduce<Record<string, Lap[]>>((groups, lap) => {
-      const monthYear = getMonthYear(lap.created_at);
-      if (!groups[monthYear]) {
-        groups[monthYear] = [];
-      }
-      groups[monthYear].push(lap);
-      return groups;
-    }, {});
-
-    // Ordenar los meses (más recientes primero)
-    return Object.entries(grouped).sort(([aMonthYear], [bMonthYear]) => {
-      const aDate = new Date(aMonthYear);
-      const bDate = new Date(bMonthYear);
-      return bDate.getTime() - aDate.getTime();
-    }).reduce((acc, [monthYear, sessions]) => {
-      acc[monthYear] = sessions;
-      return acc;
-    }, {} as Record<string, Lap[]>);
-  };
-  const handleDeleteClick = useCallback((sessionId: string) => {
-    setSessionToDelete(sessionId);
-    setIsDeleteModalOpen(true);
-  }, []);
-  const handleConfirmDelete = useCallback(async () => {
-    if (sessionToDelete) {
-      try {
-        await deleteLap(sessionToDelete);
-
-        // Force a refresh of the laps data
-        await forceLapRefresh();
-      } catch (error) {
-        toast.error('Failed to delete session');
-        console.error('Error deleting session:', error);
-      } finally {
-        setIsDeleteModalOpen(false);
-        setSessionToDelete(null);
-      }
-    }
-  }, [sessionToDelete]);
-  const handleCloseDeleteModal = useCallback(() => {
-    setIsDeleteModalOpen(false);
-    setSessionToDelete(null);
-  }, []);
-
-  // Demo data: build months up to current month with sample sessions
-  const buildDemoGroupedLaps = (): GroupedLabs => {
-    const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-    const now = new Date();
-    const year = now.getFullYear();
-    const currentMonthIdx = now.getMonth();
-    const out: Record<string, Lap[]> = {};
-    let sessionCounter = 1;
-    for (let m = 0; m <= currentMonthIdx; m++) {
-      const monthName = months[m];
-      const key = `${monthName} ${year}`;
-      const sessionsThisMonth = 6 + m * 3 % 5; // 6..10 aprox
-      out[key] = [];
-      for (let i = 0; i < sessionsThisMonth; i++) {
-        const day = 1 + i * 3 % 26;
-        const date = new Date(year, m, day, 12, 0, 0);
-        const durMin = 30 + (i * 15 + m * 10) % 90; // 30..120
-        const h = Math.floor(durMin / 60).toString().padStart(2, '0');
-        const mm = (durMin % 60).toString().padStart(2, '0');
-        out[key].push({
-          id: `demo-${year}-${m + 1}-${i + 1}`,
-          created_at: date.toISOString(),
-          duration: `${h}:${mm}`,
-          session_number: sessionCounter++,
-          name: `Demo Study Session ${i + 1}`,
-          tasks_completed: i % 3 + 1,
-          type: 'study',
-          subject_id: '',
-          subject_name: '',
-          subject_color: '',
-          user_id: '',
-          start_at: date.toISOString(),
-          end_at: new Date(date.getTime() + durMin * 60000).toISOString(),
-          notes: '',
-          created_at_ts: date.getTime(),
-          updated_at: date.toISOString()
-        } as unknown as Lap);
-      }
-    }
-    return out;
-  };
-
-  // Weekly grouping with days
-  interface WeekDay {
-    date: Date;
-    dayName: string;
-    dayNumber: number;
-    sessions: Lap[];
-    isToday?: boolean;
   }
-  interface WeekData {
-    weekNumber: number;
-    weekName: string;
-    days: WeekDay[];
-    totalSessions: number;
-  }
-  const sortDaysByCurrentFirst = (days: WeekDay[]): WeekDay[] => {
-    return days.filter(day => day.sessions.length > 0).sort((a, b) => {
-      // Current day first
-      if (a.isToday) return -1;
-      if (b.isToday) return 1;
-      // Then by date (newest first)
-      return b.date.getTime() - a.date.getTime();
-    });
-  };
-  const groupSessionsByWeeks = (lapsList: Lap[], referenceMonthYear?: string): WeekData[] => {
-    // Determine reference month and year
-    let refDate = new Date();
-    if (referenceMonthYear) {
-      try {
-        const parts = referenceMonthYear.split(' ');
-        const refMonthName = parts[0];
-        const refYearStr = parts[1];
-        if (!refMonthName || !refYearStr) throw new Error('Invalid monthYear format');
-        const refYear = parseInt(refYearStr, 10);
-        if (Number.isNaN(refYear)) throw new Error('Invalid year');
-        const parsed = Date.parse(`${refMonthName} 1, ${refYear}`);
-        if (Number.isNaN(parsed)) throw new Error('Invalid month name');
-        const refMonthIndex = new Date(parsed).getMonth();
-        refDate = new Date(refYear, refMonthIndex, 1);
-      } catch (e) {
-        refDate = new Date();
-      }
-    }
-    const year = refDate.getFullYear();
-    const month = refDate.getMonth();
-
-    // Get first day of month
-    const firstDay = new Date(year, month, 1);
-
-    // Get the first Sunday of the month (start of first week)
-    const firstSunday = new Date(firstDay);
-    firstSunday.setDate(firstDay.getDate() - firstDay.getDay());
-    const weeks: WeekData[] = [];
-    const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-    const today = new Date();
-
-    // Generate 4 weeks
-    for (let weekNum = 1; weekNum <= 4; weekNum++) {
-      const weekStart = new Date(firstSunday);
-      weekStart.setDate(firstSunday.getDate() + (weekNum - 1) * 7);
-      const days: WeekDay[] = [];
-      let weekSessionCount = 0;
-
-      // Generate 7 days for each week
-      for (let dayNum = 0; dayNum < 7; dayNum++) {
-        const currentDate = new Date(weekStart);
-        currentDate.setDate(weekStart.getDate() + dayNum);
-
-        // Only include days that are within the current month
-        if (currentDate.getMonth() === month && currentDate.getFullYear() === year) {
-          const daySessions = lapsList.filter(lap => {
-            const lapDate = new Date(lap.created_at);
-            return lapDate.toDateString() === currentDate.toDateString();
-          }).reverse();
-          const isToday = currentDate.toDateString() === today.toDateString();
-          days.push({
-            date: currentDate,
-            dayName: dayNames[dayNum] || 'Unknown',
-            dayNumber: currentDate.getDate(),
-            sessions: daySessions,
-            isToday
-          });
-          weekSessionCount += daySessions.length;
-        }
-      }
-      if (days.length > 0 && weekSessionCount > 0) {
-        weeks.push({
-          weekNumber: weekNum,
-          weekName: `Week ${weekNum}`,
-          days,
-          totalSessions: weekSessionCount
-        });
-      }
-    }
-    return weeks.reverse();
-  };
-
-  // Group laps by month with proper type - memoized for performance
-  const groupedLaps: GroupedLabs = useMemo(() => {
-    return isDemo ? buildDemoGroupedLaps() : groupSessionsByMonth(lapsData);
-  }, [isDemo, lapsData]);
-
-  // Calculate statistics for a month
-  interface MonthStats {
-    totalSessions: number;
-    totalSeconds: number;
-    avgDuration: number;
-  }
-  const getMonthStats = (lapsOfMonth: Lap[]): MonthStats => {
-    const totalSessions = lapsOfMonth.length;
-    const totalSeconds = lapsOfMonth.reduce((acc: number, lap: Lap) => {
-      return acc + durationToSeconds(lap.duration);
-    }, 0);
-    const avgDuration = totalSessions > 0 ? Math.round(totalSeconds / totalSessions) : 0;
-    return {
-      totalSessions,
-      totalSeconds,
-      avgDuration
-    };
-  };
-
-  // Right-click handler for session
-  const handleSessionContextMenu = useCallback((e: React.MouseEvent, lap: Lap): void => {
-    e.preventDefault();
-    setContextMenu({
-      x: e.clientX - 2,
-      y: e.clientY - 4,
-      lap
-    });
-  }, []);
-
-  // Close context menu
-  useEffect(() => {
-    if (!contextMenu) return;
-    const handleClick = (): void => {
-      setContextMenu(null);
-    };
-    const handleEsc = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') {
-        setContextMenu(null);
-      }
-    };
-    document.addEventListener('mousedown', handleClick);
-    document.addEventListener('keydown', handleEsc);
-    return (): void => {
-      document.removeEventListener('mousedown', handleClick);
-      document.removeEventListener('keydown', handleEsc);
-    };
-  }, [contextMenu]);
-  if (!isLoggedIn && !isDemo) {
-    return <BaseModal isOpen={isOpen} onClose={onClose} title="" maxWidth="max-w-6xl" padding="none" showHeader={false}>
-        <div className="p-4">
-          <div className="relative flex items-center justify-center mb-6">
-            <h2 className="text-xl font-semibold text-(--text-primary)">
-              Manage Sessions
-            </h2>
-            <button onClick={onClose} className="absolute right-0 p-1 text-(--text-secondary) hover:text-(--text-primary) transition-colors" aria-label="Close">
-              <X size={24} />
-            </button>
-          </div>
-          <div className="p-6 text-center text-(--text-secondary)">
-            No sessions yet. Please log in first to start tracking your study sessions.
-          </div>
-        </div>
-      </BaseModal>;
-  }
-
-  // If not in demo mode and no sessions, show empty state
-  if (!isDemo && !status && lapsData.length === 0) {
-    return <BaseModal isOpen={isOpen} onClose={onClose} title="" maxWidth="max-w-6xl" padding="none" showHeader={false}>
-        <div className="p-4">
-          <div className="relative flex items-center justify-center mb-6">
-            <h2 className="text-xl font-semibold text-(--text-primary)">
-              Manage Sessions
-            </h2>
-            <button onClick={onClose} className="absolute right-0 p-1 text-(--text-secondary) hover:text-(--text-primary) transition-colors" aria-label="Close">
-              <X size={24} />
-            </button>
-          </div>
-          <div className="p-8 text-center">
-            <div className="mx-auto w-16 h-16 bg-[var(--accent-primary)/10] rounded-full flex items-center justify-center mb-4">
-              <BookOpen size={24} className="text-(--accent-primary)" />
-            </div>
-            <h3 className="text-lg font-medium text-(--text-primary) mb-2">No study sessions yet</h3>
-            <p className="text-(--text-secondary) mb-6">
-              Start a new study session to see your progress here.
-            </p>
-            <button onClick={onClose} className="px-4 py-2 border-2 border-(--accent-primary) text-(--accent-primary) bg-transparent rounded-lg hover:bg-(--accent-primary)/10 transition-colors">
-              Start
-            </button>
-          </div>
-        </div>
-      </BaseModal>;
-  }
-  return <BaseModal isOpen={isOpen} onClose={onClose} title="" maxWidth="max-w-6xl" padding="none" showHeader={false}>
-      <div className="w-full h-full bg-(--bg-primary) flex flex-col">
-        <div className="p-4 shrink-0">
-          <div className="relative flex items-center justify-center mb-6">
-            {selectedMonth ? <button onClick={() => setSelectedMonth(null)} className="absolute left-0 text-(--text-secondary) hover:text-(--text-primary) transition-colors flex items-center gap-2">
-                <ArrowLeft size={20} className="-ml-1" /> Back to All Sessions
-              </button> : null}
-            <h2 className="text-xl font-semibold text-(--text-primary)">
-              {selectedMonth ? selectedMonth : 'Manage Sessions'}
-            </h2>
-            <button onClick={onClose} className="absolute right-0 p-1 text-(--text-secondary) hover:text-(--text-primary) transition-colors" aria-label="Close">
-              <X size={24} />
-            </button>
-          </div>
-          
-          <div className="flex-1 min-h-0">
-            {selectedMonth ?
-          // Month detail view
-          <div className="flex-1 overflow-y-auto px-6">
-                {(() => {
-              const monthLaps = selectedMonth && groupedLaps[selectedMonth] ? groupedLaps[selectedMonth] : [];
-              const monthStats = getMonthStats(monthLaps);
-              const weeksData = groupSessionsByWeeks(monthLaps, selectedMonth || undefined);
-              return <div className="space-y-6 pb-6">
-                      {/* Month Statistics Header */}
-                      <div className="bg-linear-to-r from-[var(--accent-primary)/10] to-[var(--accent-primary)/5]  rounded-2xl mb-6">
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                          <div className="bg-(--bg-primary) rounded-xl p-4 border-2 border-(--border-primary)">
-                            <div className="flex items-center gap-2 mb-2">
-                              <BookOpen size={16} className="text-(--accent-primary)" />
-                              <span className="text-sm text-(--text-secondary) font-medium">Sessions</span>
-                            </div>
-                            <p className="text-2xl font-bold text-(--text-primary)">{monthStats.totalSessions}</p>
-                          </div>
-                          
-                          <div className="bg-(--bg-primary) rounded-xl p-4 border-2 border-(--border-primary)">
-                            <div className="flex items-center gap-2 mb-2">
-                              <Clock size={16} className="text-(--accent-primary)" />
-                              <span className="text-sm text-(--text-secondary) font-medium">Total Time</span>
-                            </div>
-                            <p className="text-2xl font-bold text-(--text-primary)">
-                              {formatHMS(monthStats.totalSeconds)}
-                            </p>
-                          </div>
-                          
-                          <div className="bg-(--bg-primary) rounded-xl p-4 border-2 border-(--border-primary)">
-                            <div className="flex items-center gap-2 mb-2">
-                              <Zap size={16} className="text-(--accent-primary)" />
-                              <span className="text-sm text-(--text-secondary) font-medium">Avg Duration</span>
-                            </div>
-                            <p className="text-2xl font-bold text-(--text-primary)">{formatHMS(monthStats.avgDuration)}</p>
-                          </div>
-                          
-                          <div className="bg-(--bg-primary) rounded-xl p-4 border-2 border-(--border-primary)">
-                            <div className="flex items-center gap-2 mb-2">
-                              <Calendar size={16} className="text-(--accent-primary)" />
-                              <span className="text-sm text-(--text-secondary) font-medium">Days Active</span>
-                            </div>
-                            <p className="text-2xl font-bold text-(--text-primary)">
-                              {new Set(monthLaps.map(lap => new Date(lap.created_at).toDateString())).size}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Weeks View */}
-                      {weeksData.length > 0 ? <div className="space-y-6">
-                          {weeksData.map(week => <div key={week.weekNumber} className="bg-(--bg-secondary) rounded-xl p-4 sm:p-5 border-2 border-(--border-primary)">
-                              <div className="flex items-center justify-between mb-3">
-                                <div className="flex items-center gap-2.5">
-                                  <div className="w-1.5 h-6 bg-(--accent-primary) rounded-full"></div>
-                                  <h3 className="text-base font-bold text-(--text-primary)">
-                                    {week.weekName}
-                                  </h3>
-                                </div>
-                                <span className="text-xs text-(--text-secondary) bg-(--bg-primary) px-2.5 py-1 rounded-full border border-(--border-primary) font-medium">
-                                  {week.totalSessions} {week.totalSessions === 1 ? 'session' : 'sessions'}
-                                </span>
-                              </div>
-
-                              <div className="divide-y divide-(--border-primary)">
-                                {sortDaysByCurrentFirst(week.days).map((day, dayIndex) => <div key={dayIndex} className="flex gap-3 sm:gap-4 py-3 first:pt-0 last:pb-0">
-                                    <div className="w-12 shrink-0 pt-0.5 text-center">
-                                      <div className={`text-xs font-semibold uppercase tracking-wide ${day.isToday ? 'text-(--accent-primary)' : 'text-(--text-secondary)'}`}>
-                                        {day.dayName.substring(0, 3)}
-                                      </div>
-                                      <div className={`text-lg font-bold leading-tight ${day.isToday ? 'text-(--accent-primary)' : 'text-(--text-primary)'}`}>
-                                        {day.dayNumber}
-                                      </div>
-                                    </div>
-
-                                    <div className="flex-1 min-w-0 divide-y divide-(--border-primary)/50">
-                                      {day.sessions.map(lap => <div key={lap.id} className="group flex items-center justify-between gap-3 -mx-2 px-2 py-2 rounded-md hover:bg-(--accent-primary)/5 cursor-pointer transition-colors" onClick={() => setSelectedSession(lap)} onContextMenu={e => handleSessionContextMenu(e, lap)}>
-                                          <div className="flex min-w-0 items-center gap-2">
-                                            <span className="shrink-0 text-xs font-bold text-(--accent-primary)">
-                                              #{lap.session_number}
-                                            </span>
-                                            <span className="truncate text-sm font-medium text-(--text-primary)">
-                                              {lap.name || `Session ${lap.session_number}`}
-                                            </span>
-                                          </div>
-                                          <div className="flex shrink-0 items-center gap-1.5">
-                                            <span className="text-sm font-mono text-(--text-secondary)">
-                                              {formatDurationHMS(lap.duration)}
-                                            </span>
-                                            <button onClick={e => {
-                                      e.stopPropagation();
-                                      handleDeleteClick(lap.id);
-                                    }} className="p-1 rounded text-(--text-secondary) hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity" title="Delete session">
-                                              <Trash2 size={13} />
-                                            </button>
-                                          </div>
-                                        </div>)}
-                                    </div>
-                                  </div>)}
-                              </div>
-                            </div>)}
-                        </div> : <div className="text-center py-16 bg-(--bg-secondary) rounded-2xl border-2 border-(--border-primary)">
-                          <div className="mx-auto w-20 h-20 bg-[var(--accent-primary)/10] rounded-full flex items-center justify-center mb-6">
-                            <BookOpen size={32} className="text-(--accent-primary)" />
-                          </div>
-                          <h3 className="text-xl font-bold text-(--text-primary) mb-3">No sessions this month</h3>
-                          <p className="text-(--text-secondary) max-w-md mx-auto">
-                            Start a new study session to see your progress here. Keep tracking your study habits to build your learning streak!
-                          </p>
-                        </div>}
-                    </div>;
-            })()}
-              </div> : (/* Months overview with scrollable content */
-          <div className="h-full overflow-y-auto px-6 py-4">
-                <div className="space-y-8">
-                {(() => {
-                // Group months by year
-                const monthsByYear: Record<string, MonthData[]> = {};
-
-                // First, convert the groupedLaps entries to an array and sort them by date
-                const sortedEntries = Object.entries(groupedLaps).sort(([aMonthYear], [bMonthYear]) => {
-                  // Parse the month and year from the formatted string
-                  const parseDate = (monthYear: string) => {
-                    const [month, year] = monthYear.split(' ');
-                    return new Date(Date.parse(`${month} 1, ${year}`));
-                  };
-                  try {
-                    const aDate = parseDate(aMonthYear);
-                    const bDate = parseDate(bMonthYear);
-                    return bDate.getTime() - aDate.getTime();
-                  } catch (error) {
-                    console.error('Error parsing dates for sorting:', {
-                      aMonthYear,
-                      bMonthYear,
-                      error
-                    });
-                    return 0;
-                  }
-                });
-
-                // Group the sorted entries by year
-                sortedEntries.forEach(([monthYear, lapsOfMonth]) => {
-                  const yearParts = monthYear.split(' ')[1];
-                  const monthParts = monthYear.split(' ')[0];
-                  const year = yearParts || '2024'; // Default fallback
-                  const month = monthParts || 'January'; // Default fallback
-
-                  if (!monthsByYear[year]) {
-                    monthsByYear[year] = [];
-                  }
-                  monthsByYear[year].push({
-                    month,
-                    monthYear,
-                    lapsOfMonth,
-                    // Add a timestamp for consistent sorting
-                    timestamp: new Date(Date.parse(`${month} 1, ${year}`)).getTime()
-                  });
-                });
-
-                // Define the order of months for display
-                const monthOrder = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] as const;
-                return Object.entries(monthsByYear).sort(([yearA], [yearB]) => parseInt(yearB) - parseInt(yearA)).map(([year, months]) => <div key={year} className="space-y-4">
-                        <div className="w-full flex justify-center mb-4">
-                          <h2 className="text-xl font-bold text-(--text-primary) bg-(--bg-secondary) px-6 py-2 rounded-full border-2 border-(--border-primary)">
-                            {year}
-                          </h2>
-                        </div>
-                        
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                          {months.sort((a, b) => monthOrder.indexOf(b.month as any) - monthOrder.indexOf(a.month as any)).map(({
-                      month,
-                      monthYear,
-                      lapsOfMonth
-                    }) => {
-                      const stats = getMonthStats(lapsOfMonth);
-                      return <div key={monthYear} className="bg-linear-to-br from-(--bg-secondary) to-(--bg-tertiary) rounded-xl p-5 border-2 border-(--border-primary) hover:border-(--accent-primary) hover:shadow-lg transition-all duration-300 cursor-pointer group relative overflow-hidden" onClick={() => setSelectedMonth(monthYear)}>
-                                  <div className="absolute top-0 right-0 w-20 h-20 bg-linear-to-br from-[var(--accent-primary)/20] to-transparent rounded-bl-full opacity-50"></div>
-                                  <div className="relative z-10">
-                                    <div className="flex items-center justify-between mb-4">
-                                      <h3 className="text-lg font-bold text-(--text-primary)">{month}</h3>
-                                      <div className="flex items-center gap-2 bg-[var(--accent-primary)/10] text-(--accent-primary) text-sm font-semibold px-3 py-1.5 rounded-full  ">
-                                        <BookOpen size={16} />
-                                        <span>{lapsOfMonth.length} {lapsOfMonth.length === 1 ? 'session' : 'sessions'}</span>
-                                      </div>
-                                    </div>
-                                    
-                                    <div className="space-y-3">
-                                      <div className="flex items-center justify-between">
-                                        <span className="text-sm text-(--text-secondary) font-medium">Total Time</span>
-                                        <div className="flex items-center gap-2">
-                                          <div className="w-8 h-8 bg-[var(--accent-primary)/10] rounded-lg flex items-center justify-center">
-                                            <Clock size={16} className="text-(--accent-primary)" />
-                                          </div>
-                                          <span className="font-mono font-bold text-(--text-primary)">
-                                            {formatHMS(stats.totalSeconds)}
-                                          </span>
-                                        </div>
-                                      </div>
-                                      
-                                      <div className="flex items-center justify-between text-sm">
-                                        <span className="text-(--text-secondary) font-medium">Avg. Session</span>
-                                        <div className="flex items-center gap-2">
-                                          <div className="w-6 h-6 bg-(--bg-primary) rounded flex items-center justify-center">
-                                            <Zap size={14} className="text-(--accent-primary)" />
-                                          </div>
-                                          <span className="font-bold text-(--text-primary)">{formatHMS(stats.avgDuration)}</span>
-                                        </div>
-                                      </div>
-                                    </div>
-                                  </div>
-                                </div>;
-                    })}
-                        </div>
-                      </div>);
-              })()}
-                </div>
-              </div>)}
-          </div>
-
-          {selectedSession && <SessionDetailsModal session={selectedSession} onClose={() => setSelectedSession(null)} />}
-
-          <DeleteSessionModal isOpen={isDeleteModalOpen} onClose={handleCloseDeleteModal} onConfirm={handleConfirmDelete} />
-
-          {contextMenu && <div className="fixed bg-(--bg-primary) border-2 border-(--border-primary) rounded-lg shadow-lg p-2 flex flex-col min-w-[160px]" style={{
-          position: 'fixed',
-          left: contextMenu.x,
-          top: contextMenu.y,
-          zIndex: 9999,
-          backgroundColor: 'var(--bg-primary)',
-          border: '2px solid var(--border-primary)',
-          borderRadius: '0.75rem',
-          padding: '0.75rem 0.5rem',
-          boxShadow: '0 8px 32px 0 rgba(0,0,0,0.25), 0 1.5px 6px 0 rgba(30,144,255,0.10)',
-          minWidth: '220px',
-          color: 'var(--text-primary)'
-        }}>
-              <button onClick={() => {
-            setSelectedSession(contextMenu.lap);
-            setContextMenu(null);
-          }} className="w-full px-2 py-2 text-center text-base text-(--text-primary) hover:bg-(--bg-secondary) rounded-md flex items-center gap-2 transition-colors">
-                <Info size={16} /> Edit Session
-              </button>
-              <button onClick={() => {
-            handleDeleteClick(contextMenu.lap.id);
-            setContextMenu(null);
-          }} className="w-full px-2 py-2 text-center text-base text-red-500 hover:bg-(--bg-secondary) rounded-md flex items-center gap-2 transition-colors">
-                <Trash2 size={16} /> Delete Session
-              </button>
-            </div>}
-        </div>
-      </div>
-    </BaseModal>;
+  return out;
 };
+
+const ManageSessionsModal: React.FC<ManageSessionsModalProps> = ({ isOpen, onClose }) => {
+  const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
+  const { laps: lapsData, loading, isCached } = useLaps();
+  const { isLoggedIn } = useAuth();
+  const { isDemo } = useDemoMode();
+
+  const [month, setMonth] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+  const [selectedSession, setSelectedSession] = useState<Lap | null>(null);
+  const [sessionToDelete, setSessionToDelete] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (isOpen && isLoggedIn && !isCached) void forceLapRefresh();
+  }, [isOpen, isLoggedIn, isCached]);
+
+  useEffect(() => {
+    if (!isOpen) setQuery('');
+  }, [isOpen]);
+
+  const laps = useMemo(
+    () => [...(isDemo ? buildDemoLaps() : lapsData)].sort((a, b) => startOf(b).getTime() - startOf(a).getTime()),
+    [isDemo, lapsData]
+  );
+
+  // Months that have sessions, newest first.
+  const months = useMemo(() => {
+    const counts = new Map<string, { date: Date; count: number }>();
+    for (const lap of laps) {
+      const d = startOf(lap);
+      const key = monthKeyOf(d);
+      const entry = counts.get(key);
+      if (entry) entry.count++;
+      else counts.set(key, { date: new Date(d.getFullYear(), d.getMonth(), 1), count: 1 });
+    }
+    return [...counts.entries()].map(([key, v]) => ({ key, ...v }));
+  }, [laps]);
+
+  // Default to the newest month; keep the choice valid when sessions change.
+  useEffect(() => {
+    if (month && months.some(m => m.key === month)) return;
+    setMonth(months[0]?.key ?? null);
+  }, [months, month]);
+
+  const q = query.trim().toLowerCase();
+  // Searching looks across every month; otherwise show the selected month.
+  const visible = useMemo(() => {
+    if (q) {
+      return laps.filter(lap =>
+        (lap.name || '').toLowerCase().includes(q) ||
+        (lap.session_assignment || '').toLowerCase().includes(q)
+      );
+    }
+    return laps.filter(lap => monthKeyOf(startOf(lap)) === month);
+  }, [laps, month, q]);
+
+  const days = useMemo<DayGroup[]>(() => {
+    const groups = new Map<string, DayGroup>();
+    for (const lap of visible) {
+      const d = startOf(lap);
+      const key = dayKeyOf(d);
+      const seconds = durationToSeconds(lap.duration);
+      const group = groups.get(key);
+      if (group) {
+        group.sessions.push(lap);
+        group.seconds += seconds;
+      } else {
+        groups.set(key, { key, date: new Date(d.getFullYear(), d.getMonth(), d.getDate()), sessions: [lap], seconds });
+      }
+    }
+    return [...groups.values()];
+  }, [visible]);
+
+  const stats = useMemo(() => {
+    const total = visible.reduce((acc, lap) => acc + durationToSeconds(lap.duration), 0);
+    return {
+      sessions: visible.length,
+      total,
+      average: visible.length ? Math.round(total / visible.length) : 0,
+      activeDays: days.length,
+    };
+  }, [visible, days]);
+
+  const lang = i18n.language;
+  const monthLabel = (d: Date) => d.toLocaleDateString(lang, { month: 'short', year: 'numeric' });
+  const dayLabel = (d: Date) => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const diff = Math.round((today.getTime() - d.getTime()) / 86_400_000);
+    if (diff === 0) return t('common.today');
+    if (diff === 1) return t('sessionsManager.yesterday');
+    return d.toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'short' });
+  };
+  const timeLabel = (lap: Lap) => startOf(lap).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' });
+
+  const handleConfirmDelete = async () => {
+    if (!sessionToDelete) return;
+    try {
+      await deleteLap(sessionToDelete);
+      await forceLapRefresh();
+    } catch (error) {
+      console.error('ManageSessionsModal: error deleting session', error);
+      toast.error(t('sessionsManager.deleteError'));
+    } finally {
+      setSessionToDelete(null);
+    }
+  };
+
+  const title = t('sessionsManager.title');
+
+  if (!isLoggedIn && !isDemo) {
+    return (
+      <BaseModal isOpen={isOpen} onClose={onClose} title={title} maxWidth="max-w-md">
+        <div className="flex flex-col items-center gap-4 py-6 text-center">
+          <p className="text-sm text-(--text-secondary)">{t('sessionsManager.signInText')}</p>
+          <button
+            onClick={() => { onClose(); navigate('/login'); }}
+            className="w-full px-4 py-2.5 rounded-lg border-2 border-(--accent-primary) bg-transparent text-(--accent-primary) font-semibold hover:bg-(--accent-primary)/10 transition-colors"
+          >
+            {t('settings.account.logIn')}
+          </button>
+        </div>
+      </BaseModal>
+    );
+  }
+
+  const isEmpty = !loading && laps.length === 0;
+
+  return (
+    <>
+      <BaseModal isOpen={isOpen} onClose={onClose} title={title} maxWidth="max-w-3xl">
+        {isEmpty ? (
+          <div className="flex flex-col items-center text-center py-10 px-4">
+            <BookOpen size={40} className="text-(--text-secondary) mb-3" />
+            <p className="text-lg font-semibold text-(--text-primary)">{t('sessionsManager.emptyTitle')}</p>
+            <p className="mt-1 max-w-sm text-sm text-(--text-secondary)">{t('sessionsManager.emptyText')}</p>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {/* Month picker + search */}
+            <div className="flex flex-col sm:flex-row gap-2 sm:items-center">
+              <div className="flex-1 min-w-0 flex gap-1.5 overflow-x-auto hide-scrollbar" role="tablist" aria-label={title}>
+                {months.map(m => {
+                  const active = !q && m.key === month;
+                  return (
+                    <button
+                      key={m.key}
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => { setMonth(m.key); setQuery(''); }}
+                      className={`shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 text-sm font-medium capitalize transition-colors ${
+                        active
+                          ? 'border-(--accent-primary) text-(--accent-primary)'
+                          : 'border-(--border-primary) text-(--text-secondary) hover:text-(--text-primary) hover:border-(--accent-primary)/50'
+                      }`}
+                    >
+                      {monthLabel(m.date)}
+                      <span className="text-xs opacity-70 tabular-nums">{m.count}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="relative sm:w-56 shrink-0">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-(--text-secondary) pointer-events-none" />
+                <input
+                  value={query}
+                  onChange={e => setQuery(e.target.value)}
+                  placeholder={t('sessionsManager.search')}
+                  className="w-full pl-9 pr-3 py-1.5 rounded-lg border-2 border-(--border-primary) bg-(--bg-secondary) text-sm text-(--text-primary) placeholder-(--text-secondary) focus:outline-none focus:border-(--accent-primary)"
+                />
+              </div>
+            </div>
+
+            {/* Stats for what's shown */}
+            <dl className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {[
+                { label: t('sessionsManager.stats.sessions'), value: String(stats.sessions) },
+                { label: t('sessionsManager.stats.totalTime'), value: formatHMS(stats.total) },
+                { label: t('sessionsManager.stats.average'), value: formatHMS(stats.average) },
+                { label: t('sessionsManager.stats.activeDays'), value: String(stats.activeDays) },
+              ].map(s => (
+                <div key={s.label} className="rounded-xl border-2 border-(--border-primary) px-3 py-2.5">
+                  <dt className="text-xs text-(--text-secondary)">{s.label}</dt>
+                  <dd className="text-lg font-bold tabular-nums text-(--text-primary)">{s.value}</dd>
+                </div>
+              ))}
+            </dl>
+
+            {/* Sessions by day */}
+            <div className="max-h-[50vh] overflow-y-auto pr-1 space-y-4">
+              {loading && laps.length === 0 && (
+                <div className="space-y-2">
+                  {[0, 1, 2].map(i => <div key={i} className="h-10 rounded-lg bg-(--bg-secondary) animate-pulse" />)}
+                </div>
+              )}
+              {!loading && days.length === 0 && (
+                <p className="py-8 text-center text-sm text-(--text-secondary)">{t('sessionsManager.noResults', { q: query.trim() })}</p>
+              )}
+              {days.map(day => (
+                <section key={day.key}>
+                  <header className="sticky top-0 z-1 flex items-baseline justify-between gap-2 bg-(--bg-primary) py-1">
+                    <h3 className="text-xs font-semibold uppercase tracking-wide text-(--text-secondary) first-letter:uppercase">
+                      {dayLabel(day.date)}
+                    </h3>
+                    <span className="text-xs tabular-nums text-(--text-secondary)">
+                      {t('sessionsManager.sessionsCount', { count: day.sessions.length })} · {formatHMS(day.seconds)}
+                    </span>
+                  </header>
+                  <ul className="space-y-1">
+                    {day.sessions.map(lap => (
+                      <li key={lap.id} className="group flex items-center gap-1 rounded-lg hover:bg-(--bg-secondary) transition-colors">
+                        <button
+                          onClick={() => setSelectedSession(lap)}
+                          className="flex flex-1 min-w-0 items-center gap-3 px-3 py-2 text-left"
+                        >
+                          <span className="shrink-0 w-12 text-xs tabular-nums text-(--text-secondary)">{timeLabel(lap)}</span>
+                          <span className="flex-1 min-w-0">
+                            <span className="block truncate text-sm font-medium text-(--text-primary)">
+                              {lap.name || t('sessionsManager.untitled', { n: lap.session_number })}
+                            </span>
+                            {lap.session_assignment && (
+                              <span className="block truncate text-xs text-(--text-secondary)">{lap.session_assignment}</span>
+                            )}
+                          </span>
+                          <span className="shrink-0 font-mono text-sm tabular-nums text-(--text-primary)">
+                            {formatHMS(durationToSeconds(lap.duration))}
+                          </span>
+                        </button>
+                        {!isDemo && (
+                          <button
+                            onClick={() => setSessionToDelete(lap.id)}
+                            className="mr-1 p-1.5 rounded-md text-(--text-secondary) hover:text-red-500 hover:bg-red-500/10 transition-all sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100"
+                            title={t('sessionsManager.delete')}
+                            aria-label={`${t('sessionsManager.delete')}: ${lap.name || lap.session_number}`}
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </div>
+          </div>
+        )}
+      </BaseModal>
+
+      {selectedSession && <SessionDetailsModal session={selectedSession} onClose={() => setSelectedSession(null)} />}
+      <DeleteSessionModal isOpen={sessionToDelete !== null} onClose={() => setSessionToDelete(null)} onConfirm={handleConfirmDelete} />
+    </>
+  );
+};
+
 export default ManageSessionsModal;

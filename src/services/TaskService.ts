@@ -14,30 +14,25 @@ export class TaskService {
     const user = session?.user;
     if (!user) throw new Error('Usuario no autenticado');
 
-    // Fetch shared workspaces and owned tasks in parallel
-    const [sharedRecords, ownedQueryResult] = await Promise.all([
+    // Fetch my workspace memberships and my own tasks in parallel
+    const [membershipRecords, ownedQueryResult] = await Promise.all([
       supabase
-        .from('shared_workspaces')
-        .select('workspace_id, shared_by, received_by, user_id')
-        .or(`shared_by.eq.${user.id},received_by.eq.${user.id},user_id.eq.${user.id}`),
+        .from('workspace_members')
+        .select('workspace_id')
+        .eq('user_id', user.id),
       supabase.from('tasks').select(TASK_FIELDS).eq('user_id', user.id).order('assignment')
     ]);
 
-    const sharedWorkspaceError = sharedRecords.error;
-    if (sharedWorkspaceError) {
-      console.error('fetchTasks: error fetching shared workspaces', sharedWorkspaceError);
+    if (membershipRecords.error) {
+      console.error('fetchTasks: error fetching workspace memberships', membershipRecords.error);
     }
 
+    // Every workspace I belong to (owned or joined) can contain tasks written by
+    // other members; my own tasks are already covered by the query above.
     const sharedWorkspaceIds = Array.from(new Set(
-      (sharedRecords.data ?? [])
-        .filter(record => {
-          const wsId = record.workspace_id;
-          if (!wsId) return false;
-          const isOwner = record.shared_by === user.id;
-          const isRecipient = record.received_by === user.id || record.user_id === user.id;
-          return isOwner ? isRecipient : !!wsId;
-        })
-        .map(record => record.workspace_id)
+      (membershipRecords.data ?? [])
+        .map(record => record.workspace_id as string | null)
+        .filter((wsId): wsId is string => Boolean(wsId))
     ));
 
     let ownedTasksData = ownedQueryResult.data as Task[] | null;
@@ -127,23 +122,21 @@ export class TaskService {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) throw new Error('Usuario no autenticado');
 
-    const { data: taskData, error: taskError } = await supabase
-      .from('tasks')
-      .select('user_id')
-      .eq('id', id)
-      .single();
-    if (taskError) throw taskError;
-    if (!taskData || taskData.user_id !== user.id) {
-      throw new Error('No tienes permiso para editar esta tarea');
-    }
-
+    // Permissions are enforced by RLS: the author, or an editor of the task's
+    // workspace, may update it. A blocked update simply matches zero rows.
+    // The author never changes (a DB trigger rejects it), so never send user_id:
+    // the task form includes the editor's id, which differs on a teammate's task.
+    const { user_id: _ignoredUserId, ...safeUpdates } = updates;
     const { data, error } = await supabase
       .from('tasks')
-      .update(updates)
+      .update(safeUpdates)
       .eq('id', id)
       .select();
 
     if (error) throw error;
+    if (!data || data.length === 0) {
+      throw new Error('No tienes permiso para editar esta tarea');
+    }
     return data[0] as Task;
   }
 
@@ -196,6 +189,16 @@ export class TaskService {
     const { error } = await supabase
       .from('tasks')
       .update(updates)
+      .in('id', taskIds);
+
+    if (error) throw error;
+  }
+
+  static async batchDeleteTasks(taskIds: string[]): Promise<void> {
+    if (taskIds.length === 0) return;
+    const { error } = await supabase
+      .from('tasks')
+      .delete()
       .in('id', taskIds);
 
     if (error) throw error;

@@ -45,7 +45,7 @@ const StatsPage = memo(() => {
   return (
     <>
       <Helmet>
-        <title>Study Statistics & Analytics | UniTracker 2026</title>
+        <title>Study Statistics and Analytics | UniTracker 2026</title>
         <meta
           name="description"
           content="Track your study progress with detailed analytics. View study time statistics, productivity charts, and performance insights."
@@ -54,14 +54,14 @@ const StatsPage = memo(() => {
           name="keywords"
           content="study statistics, productivity analytics, study time tracking, performance charts, study insights, academic analytics"
         />
-        <meta property="og:title" content="Study Statistics & Analytics | UniTracker 2026" />
+        <meta property="og:title" content="Study Statistics and Analytics | UniTracker 2026" />
         <meta
           property="og:description"
           content="Track your study progress with detailed analytics. View study time statistics, productivity charts, and performance insights."
         />
         <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://unitracker.me/analytics" />
-        <link rel="canonical" href="https://unitracker.me/analytics" />
+        <meta property="og:url" content="https://www.unitracker.me/analytics" />
+        <link rel="canonical" href="https://www.unitracker.me/analytics" />
       </Helmet>
       <div className="w-full px-0 overflow-hidden pb-[calc(8rem+env(safe-area-inset-bottom))]">
       <div className="space-y-3 mb-4">

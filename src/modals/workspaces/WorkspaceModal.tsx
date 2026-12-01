@@ -3,11 +3,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import BaseModal from '@/modals/shared/BaseModal';
 import ManageWorkspacesModal from './ManageWorkspacesModal';
-import ShareWorkspaceModal from './ShareWorkspaceModal';
+import WorkspaceMembersModal from './WorkspaceMembersModal';
 import { Workspace } from '@/types/workspace';
 import WorkspaceCreateModal from './WorkspaceCreateModal';
 import { supabase } from '@/utils/supabaseClient';
-import { SharedWorkspaceService } from '@/services/WorkspaceService';
+import { SharedWorkspaceService, type SharedWorkspaceEntry } from '@/services/WorkspaceService';
 
 // Constant for the "All" workspace
 const ALL_WORKSPACE_ID = 'all';
@@ -32,7 +32,6 @@ interface WorkspaceModalProps {
   onDeleteWorkspace: (workspaceId: string) => void;
   currentUserId?: string;
   friends?: any[];
-  onAddFriend?: () => void;
   onRefreshWorkspaces?: () => void;
 }
 const iconOptions: {
@@ -70,7 +69,6 @@ const WorkspaceModal: React.FC<WorkspaceModalProps> = ({
   onClose,
   currentUserId,
   friends = [],
-  onAddFriend,
   onRefreshWorkspaces
 }) => {
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -103,7 +101,8 @@ const WorkspaceModal: React.FC<WorkspaceModalProps> = ({
 
       const data = await SharedWorkspaceService.fetchSharedWorkspaces(currentUserId);
       const currentFriends = friendsRef.current ?? [];
-      const partnerIds = Array.from(new Set((data || []).map(row => row.shared_by === currentUserId ? row.received_by : row.shared_by).filter((id): id is string => !!id)));
+      const partnerIdOf = (row: SharedWorkspaceEntry) => row.direction === 'outgoing' ? row.memberId : row.ownerId;
+      const partnerIds = Array.from(new Set(data.map(partnerIdOf)));
       let partnerProfiles: Record<string, any> = {};
       if (partnerIds.length > 0) {
         const {
@@ -124,21 +123,21 @@ const WorkspaceModal: React.FC<WorkspaceModalProps> = ({
       });
       const outgoing: any[] = [];
       const incoming: any[] = [];
-      (data || []).forEach(row => {
+      data.forEach(row => {
         const workspace = {
-          id: row.workspace_id,
-          name: row.workspace_name || 'Shared workspace',
-          icon: row.workspace_icon || 'Briefcase'
+          id: row.workspaceId,
+          name: row.workspaceName,
+          icon: row.workspaceIcon
         };
-        const partnerId = row.shared_by === currentUserId ? row.received_by : row.shared_by || row.user_id;
-        const partner = partnerId ? partnerProfiles[partnerId] : null;
         const entry = {
-          id: row.id,
+          id: `${row.workspaceId}:${row.memberId}`,
+          memberId: row.memberId,
           workspace,
-          partner,
-          created_at: row.created_at
+          partner: partnerProfiles[partnerIdOf(row)] ?? null,
+          role: row.role,
+          created_at: row.joinedAt
         };
-        if (row.shared_by === currentUserId) {
+        if (row.direction === 'outgoing') {
           outgoing.push(entry);
         } else {
           incoming.push(entry);
@@ -167,9 +166,10 @@ const WorkspaceModal: React.FC<WorkspaceModalProps> = ({
   }) => {
     return ws.taskCount || 0;
   };
-  const handleUnshareWorkspace = async (shareId: string, removedWorkspaceId?: string) => {
+  const handleUnshareWorkspace = async (memberId: string, removedWorkspaceId?: string) => {
+    if (!removedWorkspaceId) return;
     try {
-      await SharedWorkspaceService.unshareWorkspace(shareId);
+      await SharedWorkspaceService.removeMember(removedWorkspaceId, memberId);
 
       // If the active workspace was the one just unshared, switch to a fallback
       if (removedWorkspaceId && activeWorkspace?.id === removedWorkspaceId) {
@@ -192,33 +192,6 @@ const WorkspaceModal: React.FC<WorkspaceModalProps> = ({
       await fetchSharedWorkspaces();
     } catch (error) {
       console.error('Error unsharing workspace:', error);
-    }
-  };
-  const handleShareWorkspace = async (workspaceId: string, recipient: string, {
-    onSuccess,
-    onError
-  }: {
-    onSuccess?: () => void;
-    onError?: (message: string) => void;
-  }) => {
-    try {
-      const workspace = workspacesRef.current.find(ws => String(ws.id) === workspaceId);
-      try {
-        await SharedWorkspaceService.shareWorkspace(workspaceId, currentUserId || '', recipient, workspace?.name, workspace?.icon ?? undefined);
-      } catch (error) {
-        const errMsg = error instanceof Error ? error.message : String(error);
-        if (errMsg?.toLowerCase().includes('duplicate')) {
-          onError && onError('This workspace is already shared with that user.');
-        } else {
-          onError && onError(errMsg);
-        }
-        return;
-      }
-      onSuccess && onSuccess();
-      await fetchSharedWorkspaces();
-    } catch (err) {
-      const error = err as Error;
-      onError?.(error.message);
     }
   };
   const handleSelectWorkspace = useCallback((ws: Workspace & {
@@ -313,6 +286,12 @@ const WorkspaceModal: React.FC<WorkspaceModalProps> = ({
     return [allWorkspace, ...workspaces.sort((a, b) => a.name.localeCompare(b.name))];
   }, [workspaces]);
 
+  // The list also contains workspaces I joined; only my own can be edited or shared.
+  const ownedWorkspaces = useMemo(
+    () => workspaces.filter(ws => !ws.user_id || !currentUserId || ws.user_id === currentUserId),
+    [workspaces, currentUserId]
+  );
+
   const filteredWorkspaces = useMemo(() => {
     if (!searchQuery.trim()) return sortedWorkspaces;
     const q = searchQuery.toLowerCase();
@@ -405,8 +384,8 @@ const WorkspaceModal: React.FC<WorkspaceModalProps> = ({
                       <span
                         role="button"
                         tabIndex={0}
-                        onClick={(e) => { e.stopPropagation(); handleUnshareWorkspace(entry.id, entry.workspace?.id); }}
-                        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); handleUnshareWorkspace(entry.id, entry.workspace?.id); } }}
+                        onClick={(e) => { e.stopPropagation(); handleUnshareWorkspace(entry.memberId, entry.workspace?.id); }}
+                        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); handleUnshareWorkspace(entry.memberId, entry.workspace?.id); } }}
                         className="p-1 rounded opacity-0 group-hover:opacity-100 hover:bg-red-500/10 text-red-500 transition-all cursor-pointer"
                         title="Stop sharing"
                       >
@@ -432,8 +411,8 @@ const WorkspaceModal: React.FC<WorkspaceModalProps> = ({
                       <span
                         role="button"
                         tabIndex={0}
-                        onClick={(e) => { e.stopPropagation(); handleUnshareWorkspace(entry.id, entry.workspace?.id); }}
-                        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); handleUnshareWorkspace(entry.id, entry.workspace?.id); } }}
+                        onClick={(e) => { e.stopPropagation(); handleUnshareWorkspace(entry.memberId, entry.workspace?.id); }}
+                        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); handleUnshareWorkspace(entry.memberId, entry.workspace?.id); } }}
                         className="p-1 rounded opacity-0 group-hover:opacity-100 hover:bg-red-500/10 text-red-500 transition-all cursor-pointer"
                         title="Remove"
                       >
@@ -481,10 +460,26 @@ const WorkspaceModal: React.FC<WorkspaceModalProps> = ({
 
       {/* Modals */}
       <WorkspaceCreateModal isOpen={showCreateModal} onClose={() => setShowCreateModal(false)} onWorkspaceCreated={onCreateWorkspace} />
-      <ManageWorkspacesModal isOpen={showManageModal} onClose={() => setShowManageModal(false)} workspaces={workspaces} onWorkspaceUpdated={onEditWorkspace} onWorkspaceDeleted={onDeleteWorkspace} />
-      {showShareModal && <ShareWorkspaceModal isOpen={showShareModal} onClose={() => setShowShareModal(false)} workspaces={workspaces} friends={friends} currentUserId={currentUserId || ''} onShare={handleShareWorkspace} {...onAddFriend && {
-      onAddFriend
-    }} />}
+      <ManageWorkspacesModal isOpen={showManageModal} onClose={() => setShowManageModal(false)} workspaces={ownedWorkspaces} onWorkspaceUpdated={onEditWorkspace} onWorkspaceDeleted={onDeleteWorkspace} />
+      {currentUserId && (
+        <WorkspaceMembersModal
+          isOpen={showShareModal}
+          onClose={() => {
+            setShowShareModal(false);
+            void fetchSharedWorkspaces();
+          }}
+          workspaces={workspaces}
+          initialWorkspaceId={activeWorkspace?.id ?? null}
+          currentUserId={currentUserId}
+          friends={friends}
+          onMembersChanged={() => void fetchSharedWorkspaces()}
+          onLeftWorkspace={workspaceId => {
+            onDeleteWorkspace(workspaceId);
+            void fetchSharedWorkspaces();
+          }}
+          onWorkspaceCreated={onCreateWorkspace}
+        />
+      )}
     </>;
 };
 export default WorkspaceModal;

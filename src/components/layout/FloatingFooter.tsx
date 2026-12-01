@@ -1,9 +1,12 @@
-import { BookOpen, Briefcase, Check, ChevronDown, Coffee, FolderOpen, Gamepad2, Heart, Home, Moon, Music, Plane, Plus, Settings2, ShoppingBag, Smartphone, Star, Target, Trophy, Umbrella, User, Users, Wifi, Workflow, Zap } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { BookOpen, Briefcase, Check, ChevronDown, Coffee, FolderOpen, Gamepad2, Heart, Home, Moon, Music, Plane, Plus, Settings2, ShoppingBag, Smartphone, Star, Target, Trophy, Umbrella, User, UserPlus, Users, Wifi, Workflow, Zap } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { Github } from 'lucide-react';
 import { Workspace } from '@/types/workspace';
 import WorkspaceModal from '@/modals/workspaces/WorkspaceModal';
+import WorkspaceMembersModal, { MemberAvatar } from '@/modals/workspaces/WorkspaceMembersModal';
+import { WorkspaceInviteService, type WorkspaceMember } from '@/services/WorkspaceService';
 import { useNavigation } from '@/navigation/NavigationContext';
 import { useStudyState } from '@/store/appStore';
 import useTheme from '@/hooks/settings/useTheme';
@@ -64,6 +67,33 @@ const FloatingFooter: React.FC<FloatingFooterProps> = ({
   const { editTask, modals } = useSessionTaskActions('floating');
   const studyState = useStudyState();
   const [studyTime, setStudyTime] = useState(0);
+  const { t } = useTranslation();
+  const [showMembersModal, setShowMembersModal] = useState(false);
+  const [members, setMembers] = useState<WorkspaceMember[]>([]);
+
+  // Sharing only applies to a real workspace (not the synthetic "All") of a signed-in user.
+  const shareableWorkspace = currentUserId && activeWorkspace && activeWorkspace.id !== 'all' && !activeWorkspace.isAll
+    ? activeWorkspace
+    : null;
+  const shareableWorkspaceId = shareableWorkspace?.id;
+
+  const loadMembers = useCallback(async () => {
+    if (!shareableWorkspaceId) {
+      setMembers([]);
+      return;
+    }
+    try {
+      setMembers(await WorkspaceInviteService.fetchMembers(shareableWorkspaceId));
+    } catch {
+      setMembers([]);
+    }
+  }, [shareableWorkspaceId]);
+
+  useEffect(() => {
+    void loadMembers();
+  }, [loadMembers]);
+
+  const otherMembers = members.filter(m => m.userId !== currentUserId);
 
   useEffect(() => {
     if (studyState.isRunning) {
@@ -118,6 +148,39 @@ const FloatingFooter: React.FC<FloatingFooterProps> = ({
             </span>
             <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showWorkspaceMenu ? 'rotate-180' : ''}`} />
           </button>
+
+          {/* Members + invite: always one click away (on "All" it lets you pick or create one) */}
+          {currentUserId && (
+            <button
+              onClick={() => setShowMembersModal(true)}
+              className="flex items-center gap-1.5 pl-1 pr-1.5 py-0.5 rounded-full hover:bg-(--bg-secondary) hover:text-(--text-primary) transition-colors"
+              aria-label={t('sharing.membersButton')}
+              title={t('sharing.membersButton')}
+            >
+              {otherMembers.length > 0 && (
+                <span className="flex -space-x-2">
+                  {otherMembers.slice(0, 3).map(m => (
+                    <MemberAvatar
+                      key={m.userId}
+                      name={m.username || '?'}
+                      url={m.avatarUrl}
+                      size={22}
+                      className="ring-2 ring-(--bg-primary)"
+                    />
+                  ))}
+                  {otherMembers.length > 3 && (
+                    <span className="w-[22px] h-[22px] rounded-full ring-2 ring-(--bg-primary) bg-(--bg-secondary) text-[10px] font-semibold flex items-center justify-center">
+                      +{otherMembers.length - 3}
+                    </span>
+                  )}
+                </span>
+              )}
+              <UserPlus className="w-4 h-4" />
+              {otherMembers.length === 0 && (
+                <span className="hidden md:inline text-xs font-medium">{t('sharing.invite')}</span>
+              )}
+            </button>
+          )}
 
           <span className="w-px h-4 bg-(--border-primary)" aria-hidden="true" />
 
@@ -262,6 +325,27 @@ const FloatingFooter: React.FC<FloatingFooterProps> = ({
         friends={friends}
         {...(currentUserId && { currentUserId })}
       />
+      {currentUserId && (
+        <WorkspaceMembersModal
+          isOpen={showMembersModal}
+          onClose={() => {
+            setShowMembersModal(false);
+            void loadMembers();
+          }}
+          workspaces={workspaces}
+          initialWorkspaceId={shareableWorkspaceId ?? null}
+          currentUserId={currentUserId}
+          friends={friends}
+          onMembersChanged={workspaceId => {
+            if (workspaceId === shareableWorkspaceId) void loadMembers();
+          }}
+          onLeftWorkspace={workspaceId => {
+            onDeleteWorkspace?.(workspaceId);
+            onRefreshWorkspaces?.();
+          }}
+          {...(onCreateWorkspace && { onWorkspaceCreated: onCreateWorkspace })}
+        />
+      )}
       {modals}
     </>
   );

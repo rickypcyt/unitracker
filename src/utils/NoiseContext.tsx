@@ -81,7 +81,13 @@ class AudioEngine {
   // Concurrent callers (user click + restore-on-refresh) share one run, so the
   // audio context is never created twice. A failed run can be retried.
   initialize(): Promise<boolean> {
-    if (this.initialized) return Promise.resolve(true);
+    if (this.initialized) {
+      // The context can be suspended/interrupted again (iOS after the app was
+      // backgrounded): resume it from this gesture and wait until it runs.
+      if (Tone.getContext().state === "running") return Promise.resolve(true);
+      this.unlock();
+      return this.waitUntilRunning().then(() => true);
+    }
     this.initPromise ??= this.doInitialize().then((ok) => {
       if (!ok) this.initPromise = null;
       return ok;
@@ -89,44 +95,64 @@ class AudioEngine {
     return this.initPromise;
   }
 
+  private contextCreated = false;
+
+  private ensureContext(): void {
+    if (this.contextCreated) return;
+    // Large output buffer — ambient noise doesn't need ~10ms latency, and
+    // bigger render chunks survive CPU spikes that would otherwise underrun.
+    // Must happen before any Tone.context access creates the default context.
+    Tone.setContext(new Tone.Context({ latencyHint: "playback" }));
+    this.contextCreated = true;
+  }
+
+  // Must run synchronously inside a user-gesture handler (touchend, click,
+  // pointerup, keydown). Mobile browsers only let resume() succeed there;
+  // outside a gesture the resume() promise just stays pending forever.
+  unlock(): void {
+    try {
+      this.ensureContext();
+      // iOS: route Web Audio as media playback so the silent switch
+      // doesn't mute it (Safari 16.4+).
+      const nav = navigator as Navigator & { audioSession?: { type: string } };
+      if (nav.audioSession && nav.audioSession.type !== "playback") {
+        nav.audioSession.type = "playback";
+      }
+      const raw = Tone.getContext().rawContext as AudioContext;
+      if (raw.state !== "running") {
+        void raw.resume().catch(() => {});
+        // Older iOS needs a sound started inside the gesture to fully unlock.
+        const buffer = raw.createBuffer(1, 1, raw.sampleRate);
+        const src = raw.createBufferSource();
+        src.buffer = buffer;
+        src.connect(raw.destination);
+        src.start(0);
+      }
+    } catch (error) {
+      console.warn("Audio unlock failed:", error);
+    }
+  }
+
+  // Resolves once the context is running — immediately, or after a later
+  // gesture calls unlock(). Never awaits resume() itself, which can hang.
+  private waitUntilRunning(): Promise<void> {
+    const ctx = Tone.getContext();
+    if (ctx.state === "running") return Promise.resolve();
+    return new Promise((resolve) => {
+      const onChange = () => {
+        if (ctx.state === "running") {
+          ctx.off("statechange", onChange);
+          resolve();
+        }
+      };
+      ctx.on("statechange", onChange);
+    });
+  }
+
   private async doInitialize(): Promise<boolean> {
     try {
-      // Large output buffer — ambient noise doesn't need ~10ms latency, and
-      // bigger render chunks survive CPU spikes that would otherwise underrun.
-      // Must happen before any Tone.context access creates the default context.
-      Tone.setContext(new Tone.Context({ latencyHint: "playback" }));
-
-      if (!Tone.context || Tone.context.state !== "running") {
-        let resolved = false;
-
-        const attemptStart = async () => {
-          try {
-            await Tone.start();
-            if (Tone.context.state !== "running") {
-              await Tone.context.resume();
-            }
-            resolved = Tone.context.state === "running";
-          } catch (error) {
-            console.warn("Tone start/resume blocked:", error);
-          }
-        };
-
-        await attemptStart();
-
-        if (!resolved && (!Tone.context || Tone.context.state !== "running")) {
-          await new Promise<void>((resolve) => {
-            const resumeAudio = async () => {
-              await attemptStart();
-              document.removeEventListener("pointerup", resumeAudio);
-              document.removeEventListener("keydown", resumeAudio);
-              resolve();
-            };
-
-            document.addEventListener("pointerup", resumeAudio, { once: true });
-            document.addEventListener("keydown", resumeAudio, { once: true });
-          });
-        }
-      }
+      this.unlock();
+      await this.waitUntilRunning();
 
       if (Tone.context.state !== "running") {
         return false;
@@ -570,25 +596,27 @@ export function NoiseProvider({ children }: { children: ReactNode }) {
   );
 
   const initializeAudio = useCallback(async (): Promise<boolean> => {
-    if (isInitialized) return true;
     const success = await audioEngine.current.initialize();
-    if (success) setIsInitialized(true);
+    if (success && !isInitialized) setIsInitialized(true);
     return success;
   }, [isInitialized]);
 
+  // Unlock audio on the first real gesture. touchstart is NOT a gesture that
+  // allows audio on mobile (touchend / pointerup / click are), and unlock()
+  // must run synchronously inside the handler, before any await.
   useEffect(() => {
+    if (isInitialized) return;
+    const events = ["pointerup", "touchend", "click", "keydown"];
     const handleUserInteraction = () => {
-      if (!isInitialized) initializeAudio();
+      audioEngine.current.unlock();
+      void initializeAudio();
     };
-
-    const events = ["click", "keydown", "touchstart"];
     events.forEach((event) =>
-      document.addEventListener(event, handleUserInteraction, { once: true })
+      document.addEventListener(event, handleUserInteraction, true)
     );
-
     return () => {
       events.forEach((event) =>
-        document.removeEventListener(event, handleUserInteraction)
+        document.removeEventListener(event, handleUserInteraction, true)
       );
     };
   }, [isInitialized, initializeAudio]);

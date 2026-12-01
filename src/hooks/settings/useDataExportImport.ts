@@ -1,8 +1,12 @@
 import { useCallback, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
 import { useAuth } from '@/hooks/auth/useAuth';
+import { BackupService } from '@/services/BackupService';
+import { WorkspaceService } from '@/services/WorkspaceService';
 import { useAppStore, useWorkspace, useWorkspaceActions } from '@/store/appStore';
+import { forceLapRefresh } from '@/store/LapActions';
 import { downloadBackup, parseBackup, type RestoreResult } from '@/utils/backupRestore';
 import { downloadSessionsCSV, downloadStatsCSV, downloadTasksCSV, type StatsExportData } from '@/utils/csvExport';
 import {
@@ -127,22 +131,32 @@ export interface UseDataExportImportReturn {
   lastRestoreResult: RestoreResult | null;
   exportData: (dataType: DataType, format: ExportFormat, statsData?: StatsExportData) => Promise<void>;
   importTasks: (file: File, source: ImportSource) => Promise<ImportResult>;
-  exportBackup: () => void;
+  exportBackup: () => Promise<void>;
   restoreBackup: (file: File) => Promise<RestoreResult>;
   clearResults: () => void;
 }
 
 export function useDataExportImport(): UseDataExportImportReturn {
+  const { t } = useTranslation();
   const { user } = useAuth();
-  const tasks = useAppStore(state => state.tasks.tasks);
-  const laps = useAppStore(state => state.laps.laps);
-  const { workspaces, currentWorkspace } = useWorkspace();
-  const { setWorkspaces, setCurrentWorkspace } = useWorkspaceActions();
+  const storeTasks = useAppStore(state => state.tasks.tasks);
+  const storeLaps = useAppStore(state => state.laps.laps);
+  const fetchStoreTasks = useAppStore(state => state.fetchTasks);
+  const { workspaces: storeWorkspaces, currentWorkspace } = useWorkspace();
+  const { setWorkspaces } = useWorkspaceActions();
 
   const [exporting, setExporting] = useState(false);
   const [importing, setImporting] = useState(false);
   const [lastImportResult, setLastImportResult] = useState<ImportResult | null>(null);
   const [lastRestoreResult, setLastRestoreResult] = useState<RestoreResult | null>(null);
+
+  const userId = (user?.id as string | undefined) ?? null;
+
+  /** Signed in: everything the user owns, fresh from the DB. Otherwise (demo): what's on screen. */
+  const loadSnapshot = useCallback(async () => {
+    if (userId) return BackupService.fetchSnapshot(userId);
+    return { tasks: storeTasks as unknown as Task[], laps: storeLaps, workspaces: storeWorkspaces };
+  }, [userId, storeTasks, storeLaps, storeWorkspaces]);
 
   const exportData = useCallback(async (
     dataType: DataType,
@@ -151,36 +165,28 @@ export function useDataExportImport(): UseDataExportImportReturn {
   ) => {
     setExporting(true);
     try {
+      const { tasks, laps } = await loadSnapshot();
       if (dataType === 'tasks') {
-        if (format === 'csv') {
-          downloadTasksCSV(tasks);
-        } else {
-          exportTasksPDF(tasks);
-        }
-        toast.success(`Exported ${tasks.length} tasks`);
+        if (format === 'csv') downloadTasksCSV(tasks);
+        else exportTasksPDF(tasks);
+        toast.success(t('dataTransfer.exportedTasks', { count: tasks.length }));
       } else if (dataType === 'sessions') {
-        if (format === 'csv') {
-          downloadSessionsCSV(laps);
-        } else {
-          exportSessionsPDF(laps);
-        }
-        toast.success(`Exported ${laps.length} sessions`);
+        if (format === 'csv') downloadSessionsCSV(laps);
+        else exportSessionsPDF(laps);
+        toast.success(t('dataTransfer.exportedSessions', { count: laps.length }));
       } else if (dataType === 'stats') {
-        const data = statsData ?? computeStatsData(tasks, laps);
-        if (format === 'csv') {
-          downloadStatsCSV(data);
-        } else {
-          exportStatsPDF(data);
-        }
-        toast.success('Exported stats');
+        const data = statsData ?? computeStatsData(tasks as unknown as Task[], laps);
+        if (format === 'csv') downloadStatsCSV(data);
+        else exportStatsPDF(data);
+        toast.success(t('dataTransfer.exportedStats'));
       }
       if (posthog.__loaded) posthog.capture('data_exported', { data_type: dataType, format });
     } catch (err) {
-      toast.error(`Export failed: ${err instanceof Error ? err.message : 'Unknown error'}`);
+      toast.error(t('dataTransfer.exportError', { reason: err instanceof Error ? err.message : String(err) }));
     } finally {
       setExporting(false);
     }
-  }, [tasks, laps]);
+  }, [loadSnapshot, t]);
 
   const importTasks = useCallback(async (file: File, source: ImportSource): Promise<ImportResult> => {
     setImporting(true);
@@ -238,67 +244,92 @@ export function useDataExportImport(): UseDataExportImportReturn {
     }
   }, [user, currentWorkspace]);
 
-  const exportBackup = useCallback(() => {
+  const exportBackup = useCallback(async () => {
     setExporting(true);
     try {
-      downloadBackup(tasks, laps, workspaces);
-      toast.success('Backup downloaded');
+      const { tasks, laps, workspaces } = await loadSnapshot();
+      downloadBackup(tasks, laps, workspaces, undefined, userId ?? undefined);
+      toast.success(t('dataTransfer.backupDownloaded', {
+        tasks: tasks.length,
+        sessions: laps.length,
+        workspaces: workspaces.length,
+      }));
+      if (posthog.__loaded) posthog.capture('backup_exported', { task_count: tasks.length, session_count: laps.length });
     } catch (err) {
-      toast.error(`Backup failed: ${err instanceof Error ? err.message : 'Unknown error'}`);
+      toast.error(t('dataTransfer.backupError', { reason: err instanceof Error ? err.message : String(err) }));
     } finally {
       setExporting(false);
     }
-  }, [tasks, laps, workspaces]);
+  }, [loadSnapshot, userId, t]);
 
   const restoreBackup = useCallback(async (file: File): Promise<RestoreResult> => {
+    const failed = (error: string): RestoreResult => ({
+      success: false, tasks: [], laps: [], workspaces: [], error,
+      metadata: { taskCount: 0, lapCount: 0, workspaceCount: 0 },
+    });
+
+    if (!userId) {
+      toast.error(t('dataTransfer.loginToRestore'));
+      return failed('not signed in');
+    }
+
     setImporting(true);
     try {
-      const text = await readFileAsText(file);
-      const result = parseBackup(text);
-
-      if (!result.success) {
-        toast.error(result.error ?? 'Invalid backup file');
-        setLastRestoreResult(result);
-        return result;
+      const parsed = parseBackup(await readFileAsText(file));
+      if (!parsed.success) {
+        toast.error(t('dataTransfer.invalidBackup'));
+        setLastRestoreResult(parsed);
+        return parsed;
       }
 
-      // Restore workspaces to store
-      if (result.workspaces.length > 0) {
-        setWorkspaces(result.workspaces);
-        if (result.workspaces.length > 0 && !currentWorkspace) {
-          setCurrentWorkspace(result.workspaces[0] ?? null);
-        }
+      const summary = await BackupService.restore(parsed, userId);
+
+      // Reload what changed so it shows up without a page refresh.
+      const [freshWorkspaces] = await Promise.all([
+        WorkspaceService.fetchWorkspaces(userId).catch(() => null),
+        fetchStoreTasks(currentWorkspace?.id as string | undefined, true).catch(() => undefined),
+        forceLapRefresh().catch(() => undefined),
+      ]);
+      if (freshWorkspaces) setWorkspaces(freshWorkspaces);
+
+      const added = summary.tasksAdded + summary.lapsAdded + summary.workspacesAdded;
+      const message = t('dataTransfer.restored', {
+        tasks: summary.tasksAdded,
+        sessions: summary.lapsAdded,
+        workspaces: summary.workspacesAdded,
+      });
+      if (summary.failed > 0) {
+        toast.error(t('dataTransfer.restorePartial', { message, failed: summary.failed, reason: summary.error ?? '' }));
+      } else if (added === 0) {
+        toast.success(t('dataTransfer.restoreNothingNew'));
+      } else {
+        toast.success(summary.skipped > 0 ? `${message} ${t('dataTransfer.restoreSkipped', { count: summary.skipped })}` : message);
       }
 
-      toast.success(
-        `Restored ${result.metadata.taskCount} tasks, ${result.metadata.lapCount} sessions, ${result.metadata.workspaceCount} workspaces`
-      );
       if (posthog.__loaded) {
         posthog.capture('backup_restored', {
-          task_count: result.metadata.taskCount,
-          session_count: result.metadata.lapCount,
-          workspace_count: result.metadata.workspaceCount,
+          task_count: summary.tasksAdded,
+          session_count: summary.lapsAdded,
+          workspace_count: summary.workspacesAdded,
+          failed_count: summary.failed,
         });
       }
 
+      const result: RestoreResult = summary.failed > 0 && added === 0
+        ? { ...parsed, success: false, error: summary.error }
+        : parsed;
       setLastRestoreResult(result);
       return result;
     } catch (err) {
-      toast.error(`Restore failed: ${err instanceof Error ? err.message : 'Unknown error'}`);
-      const result: RestoreResult = {
-        success: false,
-        tasks: [],
-        laps: [],
-        workspaces: [],
-        error: err instanceof Error ? err.message : 'Unknown error',
-        metadata: { taskCount: 0, lapCount: 0, workspaceCount: 0 },
-      };
+      const reason = err instanceof Error ? err.message : String(err);
+      toast.error(t('dataTransfer.restoreError', { reason }));
+      const result = failed(reason);
       setLastRestoreResult(result);
       return result;
     } finally {
       setImporting(false);
     }
-  }, [setWorkspaces, setCurrentWorkspace, currentWorkspace]);
+  }, [userId, t, fetchStoreTasks, currentWorkspace, setWorkspaces]);
 
   const clearResults = useCallback(() => {
     setLastImportResult(null);

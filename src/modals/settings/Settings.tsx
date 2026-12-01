@@ -9,8 +9,6 @@ import {
   Palette,
   Sparkles,
   Sun,
-  User,
-  Users,
 } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -18,15 +16,12 @@ import { useTranslation } from "react-i18next";
 import LanguageToggle from "@/components/ui/LanguageToggle";
 
 import { ACCENT_COLORS, accentColorI18nKey } from "@/utils/theme";
-import AddFriendModal from "@/modals/friends/AddFriendModal";
 import BaseModal from "@/modals/shared/BaseModal";
 import DataExportImportPanel from "@/components/settings/DataExportImportPanel";
-import FriendsModal from "@/modals/friends/FriendsModal";
 import ManageAssignmentsModal from "@/modals/tasks/ManageAssignmentsModal";
 import ManageCompletedTasksModal from "@/modals/tasks/ManageCompletedTasksModal";
 import ManageSessionsModal from "@/modals/session/ManageSessionsModal";
 import TimezoneSelector from "@/components/settings/TimezoneSelector";
-import UserModal from "@/modals/auth/UserModal";
 import { getLocalizedChangelog } from "@/data/changelog";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { useChangelog } from "@/hooks/settings/useChangelog";
@@ -41,35 +36,18 @@ interface AccentColor {
 interface SettingsProps {
   isOpen: boolean;
   onClose: () => void;
-  friends?: any[];
-  workspaces?: any[];
-  onRemoveFriend?: (friend: { id: string; username?: string | null; email?: string | null }) => Promise<void>;
-  currentUserId?: string;
 }
 
-interface SettingsContentProps {
-  friends?: any[];
-  workspaces?: any[];
-  onRemoveFriend?: (friend: { id: string; username?: string | null; email?: string | null }) => Promise<void>;
-  currentUserId?: string;
-}
-
-type Tab = "appearance" | "account" | "data" | "whatsNew" | "about";
+type Tab = "appearance" | "data" | "whatsNew" | "about";
 
 const TAB_CONFIG: { id: Tab; icon: React.ComponentType<any> }[] = [
   { id: "appearance", icon: Palette },
-  { id: "account", icon: User },
   { id: "data", icon: Database },
   { id: "whatsNew", icon: Sparkles },
   { id: "about", icon: Info },
 ];
 
-const SettingsContent: React.FC<SettingsContentProps> = ({
-  friends = [],
-  workspaces = [],
-  onRemoveFriend,
-  currentUserId,
-}) => {
+const SettingsContent: React.FC = () => {
   const {
     accentPalette,
     setAccentPalette,
@@ -77,17 +55,8 @@ const SettingsContent: React.FC<SettingsContentProps> = ({
     handleThemeChange,
     currentTheme,
   } = useTheme();
-  const { user, isLoggedIn, loginWithGoogle, logout } = useAuth() as {
-    user: any;
-    isLoggedIn: boolean;
-    loginWithGoogle: () => Promise<boolean>;
-    logout: () => Promise<void>;
-  };
-  const effectiveUserId = currentUserId ?? user?.id ?? "";
+  const { isLoggedIn } = useAuth() as { isLoggedIn: boolean };
   const [activeTab, setActiveTab] = useState<Tab>("appearance");
-  const [showUserModal, setShowUserModal] = useState(false);
-  const [showAddFriendModal, setShowAddFriendModal] = useState(false);
-  const [showFriendsModal, setShowFriendsModal] = useState(false);
   const [showManageAssignmentsModal, setShowManageAssignmentsModal] = useState(false);
   const [showSessionsModal, setShowSessionsModal] = useState(false);
   const [showCompletedTasksModal, setShowCompletedTasksModal] = useState(false);
@@ -104,14 +73,6 @@ const SettingsContent: React.FC<SettingsContentProps> = ({
     setAccentPalette(color);
     localStorage.setItem("accentPalette", color);
     document.documentElement.style.setProperty("--accent-primary", color);
-  };
-
-  const handleLogout = async () => {
-    try {
-      await logout();
-    } catch (error) {
-      console.error("Logout failed:", error);
-    }
   };
 
   const selectedAccent = ACCENT_COLORS.find((c) => c.value === accentPalette);
@@ -226,69 +187,6 @@ const SettingsContent: React.FC<SettingsContentProps> = ({
                     <span className="text-sm font-medium text-(--text-primary)">{t("settings.timezone")}</span>
                   </div>
                   <TimezoneSelector showCurrentTime={true} className="w-full" />
-                </div>
-              </div>
-            )}
-
-            {activeTab === "account" && (
-              <div className="space-y-4">
-                {/* Action cards */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  <button
-                    onClick={() => setShowUserModal(true)}
-                    className="flex flex-row items-center justify-start sm:flex-col sm:items-center sm:justify-center gap-2 px-3 py-3 sm:py-4 rounded-xl bg-(--bg-secondary) border-2 border-(--border-primary) text-(--text-primary) hover:border-(--accent-primary)/50 transition-colors text-sm font-medium text-left sm:text-center"
-                  >
-                    <User size={20} className="text-(--accent-primary)" />
-                    {t("settings.account.userProfile")}
-                  </button>
-                  <button
-                    onClick={() => setShowAddFriendModal(true)}
-                    disabled={!isLoggedIn}
-                    title={!isLoggedIn ? t("settings.account.signInToSync") : undefined}
-                    className="flex flex-row items-center justify-start sm:flex-col sm:items-center sm:justify-center gap-2 px-3 py-3 sm:py-4 rounded-xl bg-(--bg-secondary) border-2 border-(--border-primary) text-(--text-primary) hover:border-(--accent-primary)/50 transition-colors text-sm font-medium text-left sm:text-center disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-(--border-primary)"
-                  >
-                    <Users size={20} className="text-(--accent-primary)" />
-                    {t("settings.account.addFriends")}
-                  </button>
-                  <button
-                    onClick={() => setShowFriendsModal(true)}
-                    disabled={!isLoggedIn}
-                    title={!isLoggedIn ? t("settings.account.signInToSync") : undefined}
-                    className="flex flex-row items-center justify-start sm:flex-col sm:items-center sm:justify-center gap-2 px-3 py-3 sm:py-4 rounded-xl bg-(--bg-secondary) border-2 border-(--border-primary) text-(--text-primary) hover:border-(--accent-primary)/50 transition-colors text-sm font-medium text-left sm:text-center disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-(--border-primary)"
-                  >
-                    <Users size={20} className="text-(--accent-primary)" />
-                    {t("settings.account.manageFriends")}
-                  </button>
-                </div>
-
-                {/* User info card */}
-                <div className="flex items-center gap-3 p-4 rounded-xl bg-(--bg-secondary)">
-                  <div className="w-10 h-10 rounded-full bg-(--accent-primary) flex items-center justify-center text-white font-semibold text-sm">
-                    {isLoggedIn && user?.email ? user.email[0].toUpperCase() : "?"}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-(--text-primary) truncate">
-                      {isLoggedIn ? user?.email || t("settings.account.loggedIn") : t("settings.account.notSignedIn")}
-                    </p>
-                    <p className="text-xs text-(--text-secondary)">
-                      {isLoggedIn ? t("settings.account.googleAccount") : t("settings.account.signInToSync")}
-                    </p>
-                  </div>
-                  {isLoggedIn ? (
-                    <button
-                      onClick={handleLogout}
-                      className="px-3 py-1.5 text-xs font-medium text-red-500 border-2 border-red-500/30 rounded-lg hover:bg-red-500/10 transition-colors"
-                    >
-                      {t("settings.account.logOut")}
-                    </button>
-                  ) : (
-                    <button
-                      onClick={loginWithGoogle}
-                      className="px-3 py-1.5 text-xs font-medium text-(--accent-primary) border-2 border-(--accent-primary)/30 rounded-lg hover:bg-(--accent-primary)/10 transition-colors"
-                    >
-                      {t("settings.account.logIn")}
-                    </button>
-                  )}
                 </div>
               </div>
             )}
@@ -450,16 +348,6 @@ const SettingsContent: React.FC<SettingsContentProps> = ({
       {/* Sub-modals */}
       <ManageAssignmentsModal isOpen={showManageAssignmentsModal} onClose={() => setShowManageAssignmentsModal(false)} />
       <ManageSessionsModal isOpen={showSessionsModal} onClose={() => setShowSessionsModal(false)} />
-      <UserModal isOpen={showUserModal} onClose={() => setShowUserModal(false)} />
-      <AddFriendModal isOpen={showAddFriendModal} onClose={() => setShowAddFriendModal(false)} />
-      <FriendsModal
-        isOpen={showFriendsModal}
-        onClose={() => setShowFriendsModal(false)}
-        friends={friends}
-        availableWorkspaces={workspaces}
-        {...(effectiveUserId && { currentUserId: effectiveUserId })}
-        {...(onRemoveFriend && { onRemoveFriend })}
-      />
       <ManageCompletedTasksModal isOpen={showCompletedTasksModal} onClose={() => setShowCompletedTasksModal(false)} />
     </>
   );
@@ -468,10 +356,6 @@ const SettingsContent: React.FC<SettingsContentProps> = ({
 const Settings: React.FC<SettingsProps> = ({
   isOpen,
   onClose,
-  friends = [],
-  workspaces = [],
-  onRemoveFriend,
-  currentUserId,
 }) => {
   const { t } = useTranslation();
   if (!isOpen) return null;
@@ -486,12 +370,7 @@ const Settings: React.FC<SettingsProps> = ({
       height="h-[min(85dvh,42rem)]"
       className="overflow-hidden"
     >
-      <SettingsContent
-        friends={friends}
-        workspaces={workspaces}
-        {...(onRemoveFriend && { onRemoveFriend })}
-        {...(currentUserId && { currentUserId })}
-      />
+      <SettingsContent />
     </BaseModal>
   );
 };

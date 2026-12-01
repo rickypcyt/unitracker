@@ -8,12 +8,9 @@ vi.mock('@/hooks/settings/useTheme', () => ({ default: () => ({ accentPalette: '
 vi.mock('@/hooks/settings/useChangelog', () => ({ useChangelog: () => ({ hasNewChanges: true, markAsSeen: mocks.seen }) }));
 vi.mock('@/components/settings/TimezoneSelector', () => ({ default: () => <div>Timezone selector</div> }));
 vi.mock('@/components/settings/DataExportImportPanel', () => ({ default: () => <div>Export and import data</div> }));
-vi.mock('@/modals/friends/AddFriendModal', () => ({ default: () => null }));
-vi.mock('@/modals/friends/FriendsModal', () => ({ default: () => null }));
 vi.mock('@/modals/tasks/ManageAssignmentsModal', () => ({ default: () => null }));
 vi.mock('@/modals/tasks/ManageCompletedTasksModal', () => ({ default: () => null }));
 vi.mock('@/modals/session/ManageSessionsModal', () => ({ default: () => null }));
-vi.mock('@/modals/auth/UserModal', () => ({ default: () => null }));
 
 describe('Settings mobile navigation', () => {
   beforeEach(() => mocks.seen.mockClear());
@@ -22,14 +19,14 @@ describe('Settings mobile navigation', () => {
     render(<SettingsContent />);
     const sections = screen.getByRole('group', { name: 'Settings sections' });
     expect(sections).toHaveClass('flex', 'overflow-x-auto', 'shrink-0');
-    for (const name of ['Look', 'Account', 'Data', "What's New", 'About']) {
+    for (const name of ['Look', 'Data', "What's New", 'About']) {
       expect(within(sections).getByRole('button', { name })).toHaveClass('shrink-0', 'sm:flex-1');
     }
   });
 
   it('selects every section directly and updates the active button', () => {
     render(<SettingsContent />);
-    for (const [name, content] of [['Account', 'User Profile'], ['Data', 'Export and import data'], ["What's New", 'Added'], ['About', 'The Story'], ['Look', 'Theme']] as const) {
+    for (const [name, content] of [['Data', 'Export and import data'], ["What's New", 'Added'], ['About', 'The Story'], ['Look', 'Theme']] as const) {
       const button = screen.getByRole('button', { name });
       fireEvent.click(button);
       expect(button).toHaveAttribute('aria-pressed', 'true');

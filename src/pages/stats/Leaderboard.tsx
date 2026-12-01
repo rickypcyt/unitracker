@@ -24,56 +24,66 @@ const RankBadge = ({ rank }: { rank: number }) => {
   return <span className="text-sm font-semibold tabular-nums text-(--text-secondary)">{rank}</span>;
 };
 
-// Avatar with a retry before falling back. The old version swapped the DOM src
-// to the default on the first error, and since React never re-applies an
-// unchanged prop, one transient failure (slow network, rate-limited Google
-// photo) left that user on the default image until a full remount.
-const MAX_RETRIES = 2;
+// Avatar: the initial is drawn first and the photo fades in over it once
+// decoded, so a slow (or broken) image never leaves an empty circle. One quick
+// retry covers transient failures (rate-limited Google photos); a second
+// failure falls back to the initial for good.
+const MAX_RETRIES = 1;
 
 const Avatar = ({ url, name }: { url: string | null; name: string }) => {
   const [attempt, setAttempt] = useState(0);
   const [failed, setFailed] = useState(false);
+  const [loaded, setLoaded] = useState(false);
 
   // Start over whenever the URL changes (new data from a refetch)
   useEffect(() => {
     setAttempt(0);
     setFailed(false);
+    setLoaded(false);
   }, [url]);
 
+  const initial = name.trim().charAt(0).toUpperCase();
+  const placeholder = initial ? (
+    <span
+      aria-hidden="true"
+      className="absolute inset-0 flex items-center justify-center rounded-full bg-(--bg-primary) text-sm font-bold text-(--text-secondary)"
+    >
+      {initial}
+    </span>
+  ) : (
+    <img src={DEFAULT_AVATAR} alt="" className="absolute inset-0 h-9 w-9 rounded-full object-cover" />
+  );
+
   if (!url || failed) {
-    const initial = name.trim().charAt(0).toUpperCase();
-    return initial ? (
-      <span
-        aria-hidden="true"
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-(--bg-primary) text-sm font-bold text-(--text-secondary)"
-      >
-        {initial}
-      </span>
-    ) : (
-      <img src={DEFAULT_AVATAR} alt="" className="h-9 w-9 shrink-0 rounded-full object-cover" />
-    );
+    return <span className="relative h-9 w-9 shrink-0">{placeholder}</span>;
   }
 
-  // Cache-busting param on retries so the browser doesn't reuse the failed response
+  // Cache-busting param on the retry so the browser doesn't reuse the failed response
   const src = attempt === 0 ? url : `${url}${url.includes('?') ? '&' : '?'}retry=${attempt}`;
 
   return (
-    <img
-      key={src}
-      src={src}
-      alt=""
-      className="h-9 w-9 shrink-0 rounded-full bg-(--bg-primary) object-cover"
-      decoding="async"
-      // Google profile photos often reject requests that carry a Referer
-      referrerPolicy="no-referrer"
-      onError={() => {
-        if (attempt < MAX_RETRIES) {
-          setTimeout(() => setAttempt((a) => a + 1), 800 * (attempt + 1));
-        } else {
-          setFailed(true);
-        }
-      }}
-    />
+    <span className="relative h-9 w-9 shrink-0">
+      {!loaded && placeholder}
+      <img
+        key={src}
+        src={src}
+        alt=""
+        width={36}
+        height={36}
+        className={`absolute inset-0 h-9 w-9 rounded-full object-cover transition-opacity duration-200 ${loaded ? 'opacity-100' : 'opacity-0'}`}
+        decoding="async"
+        // Google profile photos often reject requests that carry a Referer
+        referrerPolicy="no-referrer"
+        onLoad={() => setLoaded(true)}
+        onError={() => {
+          if (attempt < MAX_RETRIES) {
+            setTimeout(() => setAttempt((a) => a + 1), 300);
+          } else {
+            setFailed(true);
+          }
+        }}
+      />
+    </span>
   );
 };
 

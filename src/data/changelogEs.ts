@@ -2,6 +2,92 @@ import type { ChangelogEntry } from './changelog';
 
 // Spanish translations keyed by version. Entries missing here fall back to English.
 export const changelogEs: Record<string, Pick<ChangelogEntry, 'date' | 'changes'>> = {
+  "4.0.0": {
+    date: "1 de diciembre de 2026",
+    changes: {
+      added: [
+        "Enlaces de invitación: comparte un workspace con un enlace que cualquiera puede abrir — ve quién le invita y se une con un clic, aunque todavía tenga que registrarse (después entra directamente al workspace)",
+        "Botón de compartir junto al workspace activo en la barra flotante, con los avatares de todos sus miembros",
+        "Modal de compartir: elige qué workspace compartir, o crea uno nuevo ahí mismo y obtén su enlace al instante",
+        "Miembros de workspace con roles (dueño, editor, lector): mira quién está en un workspace, quita miembros o sal de uno compartido contigo",
+        "Los workspaces a los que te unes aparecen en tu lista como los tuyos",
+        "Perfil y amigos en un solo sitio, desde tu avatar junto a Ajustes en la barra superior: tu foto y nombre de usuario, las solicitudes de amistad (con un punto cuando hay nuevas), tus amigos, añadir nuevos y cerrar sesión",
+        "Unirte con el enlace de invitación de alguien también os hace amigos automáticamente"
+      ],
+      improved: [
+        "Los workspaces compartidos son colaborativos de verdad: todos ven todas sus tareas, también las que crean otros miembros, y los editores pueden modificarlas",
+        "Solicitudes de amistad: el nombre de usuario ya no distingue mayúsculas, se bloquean las solicitudes duplicadas y, si esa persona ya te había enviado una, os hacéis amigos directamente",
+        "Aceptar una solicitud de amistad es ahora un único paso atómico, así que no puede quedarse a medias",
+        "Los workspaces compartidos siempre muestran su nombre e icono actuales en lugar de los que tenían al compartirse"
+      ],
+      fixed: [
+        "El dueño de un workspace no veía las tareas que sus amigos añadían al workspace compartido",
+        "Compartir un workspace desde el perfil de un amigo mostraba un mensaje de éxito sin compartir nada",
+        "Varios problemas de permisos en la base de datos que podían exponer o modificar datos de otros usuarios"
+      ]
+    }
+  },
+  "3.3.0": {
+    date: "30 de noviembre de 2026",
+    changes: {
+      added: [
+        "Clasificación (leaderboard)",
+        "Nueva landing page con demos de temporizadores que funcionan y estadísticas de uso en vivo",
+        "Nueva página de inicio de sesión, nuevos fondos, nueva tipografía y tamaños de texto refinados",
+        "El scratchpad ahora se sincroniza con tu cuenta entre dispositivos y tiene botón de papelera",
+        "Botón para unirse al Discord en la barra flotante",
+        "Nueva imagen de vista previa al compartir enlaces de UniTracker",
+        "El fondo ahora reacciona al cursor"
+      ],
+      improved: [
+        "Los sonidos de lluvia, ruido marrón y olas rehechos para sonar más naturales",
+        "Barra de navegación fija",
+        "Todos los modales comparten el mismo diseño base, con nuevas animaciones",
+        "Botones del temporizador de estudio rediseñados, y las nuevas sesiones de estudio reciben un nombre numerado por defecto",
+        "El '+' de Tareas pendientes abre el mismo formulario de tarea que la barra flotante",
+        "Arranque más rápido para usuarios nuevos",
+        "El modo demo muestra mejores estadísticas"
+      ],
+      fixed: [
+        "Errores al iniciar sesión",
+        "Los botones del temporizador de estudio y el botón Continuar",
+        "El sonido de las olas",
+        "Los iconos de la clasificación",
+        "Fallo visual del generador de ruido"
+      ],
+      removed: [
+        "Las fechas y la etiqueta de workspace en los elementos de Tareas pendientes"
+      ]
+    }
+  },
+  "3.2.0": {
+    date: "19 de noviembre de 2026",
+    changes: {
+      added: [
+        "Temporizador unificado: temporizador de estudio, Pomodoro y cuenta regresiva juntos, con un nuevo diseño de la página de Sesión y mejores ajustes de Pomodoro",
+        "Temporizadores extra flotantes: los Pomodoro y cuentas regresivas no sincronizados pueden abrirse por separado",
+        "Página de Notas al estilo Obsidian con Markdown mejorado",
+        "Paneles inferiores (bottom sheets) en móvil"
+      ],
+      improved: [
+        "Las tareas aparecen al instante desde la caché mientras se cargan los datos nuevos",
+        "El calendario y el selector de fecha empiezan en lunes",
+        "Elementos de Tareas pendientes más compactos y con límite de scroll",
+        "Pantallas de carga más rápidas en todas las páginas",
+        "Mejor experiencia para usuarios nuevos",
+        "Pulido visual en todas las páginas, el formulario de tareas y el diseño móvil"
+      ],
+      fixed: [
+        "Añadir una tarea ahora funciona automáticamente sin pasos extra",
+        "Pausar el temporizador podía dar error",
+        "Problemas de diseño en la página de Sesión y el calendario"
+      ],
+      removed: [
+        "Los botones de reinicio del Pomodoro y la cuenta regresiva",
+        "La vista 'ver todas las tareas'"
+      ]
+    }
+  },
   "3.1.0": {
     date: "12 de noviembre de 2026",
     changes: {

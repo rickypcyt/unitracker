@@ -173,7 +173,7 @@ const SessionPage = memo(() => {
   return (
     <>
       <Helmet>
-        <title>Focus Timer & Session Tracking | UniTracker 2026</title>
+        <title>Focus Timer and Session Tracking | UniTracker 2026</title>
         <meta
           name="description"
           content="Pomodoro timer and focus session tracker. Track your time across any area, manage breaks, and boost productivity."
@@ -182,14 +182,14 @@ const SessionPage = memo(() => {
           name="keywords"
           content="pomodoro timer, focus timer, productivity timer, time tracker, focus sessions, break timer, time management, work tracker"
         />
-        <meta property="og:title" content="Focus Timer & Session Tracking | UniTracker 2026" />
+        <meta property="og:title" content="Focus Timer and Session Tracking | UniTracker 2026" />
         <meta
           property="og:description"
           content="Pomodoro timer and focus session tracker. Track your time across any area, manage breaks, and boost productivity."
         />
         <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://unitracker.me/session" />
-        <link rel="canonical" href="https://unitracker.me/session" />
+        <meta property="og:url" content="https://www.unitracker.me/session" />
+        <link rel="canonical" href="https://www.unitracker.me/session" />
       </Helmet>
       <div className="w-full session-page pb-24 sm:pb-4" style={{ fontSize: 'clamp(0.875rem, 0.85rem + 0.15vw, 1rem)' }}>
         <div
