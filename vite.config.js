@@ -351,7 +351,7 @@ export default defineConfig(({ command, mode }) => {
       extensions: ['.mjs', '.js', '.ts', '.jsx', '.tsx', '.json']
     },
     server: {
-      host: '0.0.0.0',
+      host: true, // all interfaces incl. IPv6 (browsers resolve localhost to ::1 first)
       port: 5173,
       strictPort: true,
       allowedHosts: ['.ngrok-free.app'],
@@ -360,9 +360,9 @@ export default defineConfig(({ command, mode }) => {
         interval: 50,
         ignored: ['**/node_modules/**', '**/dist/**']
       },
+      // No hmr.port/host: pinning them makes Vite spawn a WebSocket-only server on 5173 whenever the
+      // HTTP server isn't on exactly that port/interface, and that server answers every GET with 426.
       hmr: {
-        port: 5173,
-        host: 'localhost',
         overlay: false,
       },
       fs: {

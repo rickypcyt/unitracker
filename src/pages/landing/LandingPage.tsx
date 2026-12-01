@@ -335,19 +335,12 @@ const LandingPage = () => {
                     className="pointer-events-none absolute -top-24 -left-16 h-64 w-64 rounded-full bg-(--accent-primary)/25 blur-3xl"
                   />
                   <div className="relative rounded-xl border border-white/8 bg-black/60 p-6 sm:p-7">
-                    <div className="flex items-center justify-between">
-                      <span className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.14em] text-white/50">
-                        <span className="relative flex h-2 w-2">
-                          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400/70 motion-reduce:hidden" />
-                          <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-                        </span>
-                        {t('landing.stats.eyebrow')}
-                      </span>
-                      <Clock className="h-5 w-5 text-(--accent-primary)" strokeWidth={1.75} />
+                    <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.14em] text-white/50">
+                      <Clock className="h-4.5 w-4.5 text-(--accent-primary)" strokeWidth={1.75} />
+                      {t('landing.stats.eyebrow')}
                     </div>
                     <div className="mt-8 font-heading text-5xl sm:text-6xl font-semibold tabular-nums tracking-[-0.05em] text-white">
                       <CountUp value={Math.round(stats.hours)} format={nf.format} />
-                      <span className="ml-1 text-2xl sm:text-3xl text-(--accent-primary)">h</span>
                     </div>
                     <div className="mt-2 text-[15px] font-medium text-white/60">{t('landing.stats.hours')}</div>
                   </div>
