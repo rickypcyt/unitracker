@@ -101,7 +101,8 @@ class AudioEngine {
     if (this.contextCreated) return;
     // Large output buffer — ambient noise doesn't need ~10ms latency, and
     // bigger render chunks survive CPU spikes that would otherwise underrun.
-    // Must happen before any Tone.context access creates the default context.
+    // Tone.context is bound to the import-time context, so after this always
+    // use Tone.getContext().
     Tone.setContext(new Tone.Context({ latencyHint: "playback" }));
     this.contextCreated = true;
   }
@@ -154,7 +155,7 @@ class AudioEngine {
       this.unlock();
       await this.waitUntilRunning();
 
-      if (Tone.context.state !== "running") {
+      if (Tone.getContext().state !== "running") {
         return false;
       }
 
@@ -191,7 +192,7 @@ class AudioEngine {
   }
 
   isReady(): boolean {
-    return this.initialized && Tone.context?.state === "running";
+    return this.initialized && Tone.getContext().state === "running";
   }
 
   dispose(): void {
