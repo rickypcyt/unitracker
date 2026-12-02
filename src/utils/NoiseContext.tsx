@@ -154,7 +154,7 @@ class AudioEngine {
       this.unlock();
       await this.waitUntilRunning();
 
-      if (Tone.context.state !== "running") {
+      if (Tone.getContext().state !== "running") {
         return false;
       }
 
@@ -191,7 +191,7 @@ class AudioEngine {
   }
 
   isReady(): boolean {
-    return this.initialized && Tone.context?.state === "running";
+    return this.initialized && Tone.getContext().state === "running";
   }
 
   dispose(): void {
