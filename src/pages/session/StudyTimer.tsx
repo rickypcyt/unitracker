@@ -12,7 +12,6 @@ import EditSessionModal from "@/modals/session/EditSessionModal";
 import ExitSessionChoiceModal from "@/modals/session/ExitSessionChoiceModal";
 import FinishSessionModal from "@/modals/session/FinishSessionModal";
 import LoginPromptModal from "@/modals/auth/LoginPromptModal";
-import SessionSummaryModal from "@/modals/session/SessionSummaryModal";
 import SessionsModal from "@/modals/session/TodaysSessionsModal";
 import StartSessionModal from "@/modals/session/StartSessionModal";
 import { supabase } from "@/utils/supabaseClient";
@@ -138,7 +137,6 @@ const useModalStates = () => {
     isSessionsModalOpen: false,
     isFinishModalOpen: false,
     isLoginPromptOpen: false,
-    isSummaryOpen: false,
     isEditModalOpen: false,
     isDeleteModalOpen: false
   });
@@ -878,7 +876,6 @@ const StudyTimer = ({
           tasksCompleted: completedTasks?.length ?? 0
         }
       }));
-      updateModal("isSummaryOpen", true);
       window.dispatchEvent(new CustomEvent(SYNC_EVENTS.REFRESH_STATS));
       window.dispatchEvent(new CustomEvent(SYNC_EVENTS.FINISH_SESSION));
 
@@ -1377,8 +1374,6 @@ const StudyTimer = ({
       <DeleteSessionModal isOpen={modalStates.isDeleteModalOpen} onClose={() => updateModal("isDeleteModalOpen", false)} onConfirm={handleConfirmDelete} />
 
       <ExitSessionChoiceModal isOpen={isExitChoiceOpen} onClose={() => setExitChoiceOpen(false)} onJustExit={handleJustExit} onExitAndDelete={handleExitAndDelete} />
-
-      <SessionSummaryModal isOpen={modalStates.isSummaryOpen} onClose={() => updateModal("isSummaryOpen", false)} durationFormatted={summaryData.duration} completedTasksCount={summaryData.tasksCount} pomodorosCompleted={summaryData.pomodoros} />
     </div>;
 };
 export default StudyTimer;
