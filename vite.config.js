@@ -65,76 +65,25 @@ export default defineConfig(({ command, mode }) => {
   // Load env vars from .env files for server-side use (dev middleware)
   const env = loadEnv(mode, process.cwd(), '');
 
-  // Dev-only middleware that proxies /api/openrouter to OpenRouter
-  const openRouterDevPlugin = {
-    name: 'openrouter-dev-api',
+  // Dev-only middleware that runs a Vercel function from api/ locally
+  const vercelDevPlugin = (route, modulePath) => ({
+    name: `vercel-dev-api:${route}`,
     configureServer(server) {
-      server.middlewares.use('/api/openrouter', (req, res) => {
-        if (req.method !== 'POST') {
-          res.statusCode = 405;
-          res.setHeader('Content-Type', 'application/json');
-          res.end(JSON.stringify({ error: 'Method not allowed' }));
-          return;
-        }
-        let body = '';
-        req.on('data', chunk => { body += chunk; });
-        req.on('end', async () => {
-          try {
-            const parsed = JSON.parse(body);
-            const apiKey = env.OPENROUTER_API_KEY;
-            if (!apiKey) {
-              res.statusCode = 500;
-              res.setHeader('Content-Type', 'application/json');
-              res.end(JSON.stringify({ error: 'OPENROUTER_API_KEY not set in .env.local' }));
-              return;
-            }
-            const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${apiKey}`,
-                'HTTP-Referer': 'http://localhost:5173',
-              },
-              body: JSON.stringify({
-                model: parsed.model,
-                messages: parsed.messages,
-                temperature: parsed.temperature ?? 0.0,
-                stream: parsed.stream ?? false,
-              }),
-            });
-            const data = await response.text();
-            res.statusCode = response.status;
-            res.setHeader('Content-Type', 'application/json');
-            res.end(data);
-          } catch (err) {
-            res.statusCode = 500;
-            res.setHeader('Content-Type', 'application/json');
-            res.end(JSON.stringify({ error: err.message }));
-          }
-        });
-      });
-    },
-  };
-
-  // Dev-only middleware that runs api/send-email.ts (Vercel function) locally
-  const sendEmailDevPlugin = {
-    name: 'send-email-dev-api',
-    configureServer(server) {
-      server.middlewares.use('/api/send-email', (req, res) => {
+      server.middlewares.use(route, (req, res) => {
         const sendJson = (status, data) => {
           res.statusCode = status;
-          res.setHeader('Content-Type', 'application/json');
+          res.setHeader("Content-Type", "application/json");
           res.end(JSON.stringify(data));
         };
-        let raw = '';
-        req.on('data', (chunk) => { raw += chunk; });
-        req.on('end', async () => {
+        let raw = "";
+        req.on("data", (chunk) => { raw += chunk; });
+        req.on("end", async () => {
           try {
-            // Expose .env.local values (RESEND_API_KEY, SUPABASE_*, ADMIN_EMAIL...) to the handler
+            // Expose .env.local values (API keys, SUPABASE_*...) to the handler
             for (const [k, v] of Object.entries(env)) {
               if (process.env[k] === undefined) process.env[k] = v;
             }
-            const mod = await server.ssrLoadModule('/api/send-email.ts');
+            const mod = await server.ssrLoadModule(modulePath);
             const vercelRes = {
               status(code) { res.statusCode = code; return vercelRes; },
               json: (data) => sendJson(res.statusCode || 200, data),
@@ -145,12 +94,14 @@ export default defineConfig(({ command, mode }) => {
               vercelRes,
             );
           } catch (err) {
-            sendJson(500, { error: err instanceof Error ? err.message : 'Internal error' });
+            sendJson(500, { error: err instanceof Error ? err.message : "Internal error" });
           }
         });
       });
     },
-  };
+  });
+  const aiTasksDevPlugin = vercelDevPlugin("/api/ai-tasks", "/api/ai-tasks.ts");
+  const sendEmailDevPlugin = vercelDevPlugin("/api/send-email", "/api/send-email.ts");
 
   // Disable compression for mobile builds
   const shouldDisableCompression = process.env.DISABLE_COMPRESSION === 'true' ||
@@ -163,7 +114,7 @@ export default defineConfig(({ command, mode }) => {
   
   return {
     plugins: [
-      ...(command === 'serve' ? [openRouterDevPlugin, sendEmailDevPlugin] : []),
+      ...(command === 'serve' ? [aiTasksDevPlugin, sendEmailDevPlugin] : []),
       react(),
       tailwindcss(),
       seoPrerenderPlugin,

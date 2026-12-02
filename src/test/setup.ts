@@ -5,6 +5,8 @@ import { afterEach, vi } from 'vitest';
 
 afterEach(() => {
   cleanup();
+  // Persisted UI state (open modals) must not leak between tests
+  sessionStorage.clear();
 });
 
 // Mock localStorage

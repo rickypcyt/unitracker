@@ -94,7 +94,7 @@ UniTracker is built as a single-page application with lazy-loaded routes for opt
 - **`src/modals/`** — Reusable modal components built on a shared `BaseModal` pattern.
 - **`src/utils/`** — Supabase client, noise context, and utility functions.
 - **`src/navigation/`** — Navigation system with context-based routing.
-- **`api/`** — Serverless API routes (OpenRouter for AI, email sending via Resend).
+- **`api/`** — Serverless API routes (AI task generator via the Gemini API, email sending via Resend).
 
 The app uses a **CSS custom property theming system** defined in `src/index.css` that supports light/dark modes through `--bg-primary`, `--bg-secondary`, `--text-primary`, `--accent-primary`, and more — ensuring consistent styling across all components.
 

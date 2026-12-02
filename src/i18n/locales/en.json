@@ -1024,5 +1024,32 @@
     "restoreNothingNew": "Everything in this backup is already in your account.",
     "restorePartial": "{{message}} {{failed}} items couldn't be restored ({{reason}}).",
     "restoreError": "Restore failed: {{reason}}"
+  },
+  "aiPreview": {
+    "title": "Review AI suggestions",
+    "empty": "No tasks found in your text.",
+    "badgeUpdate": "Update",
+    "alreadyInTasks": "Already added",
+    "before": "Before",
+    "fieldTitle": "Title",
+    "fieldDescription": "Description",
+    "fieldSubject": "Subject",
+    "fieldDate": "Date",
+    "fieldDifficulty": "Difficulty",
+    "easy": "Easy",
+    "medium": "Medium",
+    "hard": "Hard",
+    "apply_one": "Apply {{count}} change",
+    "apply_other": "Apply {{count}} changes",
+    "nothing": "Nothing to apply",
+    "saving": "Saving…",
+    "addAnyway": "Add",
+    "willAdd": "Will be added",
+    "applied": "Changes applied",
+    "applyFailed_one": "{{count}} change could not be saved. Try again.",
+    "applyFailed_other": "{{count}} changes could not be saved. Try again.",
+    "sectionNew": "New",
+    "ignore": "Ignore",
+    "undo": "Undo"
   }
 }

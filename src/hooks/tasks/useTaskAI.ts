@@ -1,13 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-type AiParsedTask = {
-  task?: string;
-  description?: string;
-  date?: string | null;
-  subject?: string;
-  difficulty?: 'easy' | 'medium' | 'hard';
-};
-
 export function useTaskAI(initialTab: 'manual' | 'ai' = 'ai') {
   const AI_DEBUG = import.meta.env['VITE_AI_DEBUG'] === 'true';
   const [activeTab, setActiveTab] = useState<'manual' | 'ai'>(initialTab);
@@ -15,8 +7,6 @@ export function useTaskAI(initialTab: 'manual' | 'ai' = 'ai') {
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState('');
   const [aiSuccess, setAiSuccess] = useState('');
-  const [showAIPreview, setShowAIPreview] = useState(false);
-  const [aiParsedTasks, setAiParsedTasks] = useState<AiParsedTask[] | null>(null);
   const aiTextareaRef = useRef<HTMLTextAreaElement | null>(null);
   const [aiAbortController, setAiAbortController] = useState<AbortController | null>(null);
   const aiCancelledRef = useRef(false);
@@ -53,10 +43,6 @@ export function useTaskAI(initialTab: 'manual' | 'ai' = 'ai') {
     setAiError,
     aiSuccess,
     setAiSuccess,
-    showAIPreview,
-    setShowAIPreview,
-    aiParsedTasks,
-    setAiParsedTasks,
     aiTextareaRef,
     setAiAbortController,
     aiCancelledRef,

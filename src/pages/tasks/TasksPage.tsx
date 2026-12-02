@@ -1,3 +1,4 @@
+import { usePersistentState } from '@/hooks/common/usePersistentState';
 import { Plus, Search, Settings as SettingsIcon, X } from 'lucide-react';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFetchTasks, useTasksOnly, useWorkspace, useWorkspaceActions } from '@/store/appStore';
@@ -17,7 +18,7 @@ import { useNavigation } from '@/navigation/NavigationContext';
 const TasksPage = memo(() => {
   const { activePage } = useNavigation();
   const isVisible = activePage === 'tasks';
-  const [showTaskForm, setShowTaskForm] = useState(false);
+  const [showTaskForm, setShowTaskForm] = usePersistentState('tasksPage:taskForm', false);
   const [showSettings, setShowSettings] = useState(false);
   const [columnCount, setColumnCount] = useState<ColumnCount>(() => {
     const saved = localStorage.getItem('taskPageColumnCount');
@@ -31,7 +32,7 @@ const TasksPage = memo(() => {
   });
   const { isLoggedIn } = useAuth();
   const [isLoginPromptOpen, setIsLoginPromptOpen] = useState(false);
-  const [showWorkspaceModal, setShowWorkspaceModal] = useState(false);
+  const [showWorkspaceModal, setShowWorkspaceModal] = usePersistentState('tasksPage:workspaceModal', false);
   const [showDemoTask, setShowDemoTask] = useState(false);
 
   // Use Zustand selectors
@@ -108,7 +109,7 @@ const TasksPage = memo(() => {
     const handleOpenWorkspaceModal = () => setShowWorkspaceModal(true);
     window.addEventListener('openWorkspaceModal', handleOpenWorkspaceModal);
     return () => window.removeEventListener('openWorkspaceModal', handleOpenWorkspaceModal);
-  }, []);
+  }, [setShowWorkspaceModal]);
 
   // Arriving from the session page's "+" button: open the new-task flow right away
   const addTaskRef = useRef(handleAddTask);

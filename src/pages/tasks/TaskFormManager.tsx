@@ -1,6 +1,6 @@
 import AITaskForm from './AITaskForm';
 import TaskForm from './TaskForm';
-import { useState } from 'react';
+import { usePersistentState } from '@/hooks/common/usePersistentState';
 type TaskFormManagerProps = {
   initialWorkspaceId?: string | null;
   initialAssignment?: string | null;
@@ -21,12 +21,18 @@ const TaskFormManager = ({
   onClose,
   onTaskCreated
 }: TaskFormManagerProps) => {
-  const [activeMode, setActiveMode] = useState<'ai' | 'manual'>(initialTask ? 'manual' : initialActiveTab);
+  // The Manual/AI tab survives a refresh; editing an existing task is always manual
+  const [savedMode, setSavedMode] = usePersistentState<'ai' | 'manual'>('taskForm:mode', initialActiveTab);
+  const activeMode = initialTask ? 'manual' : savedMode;
+  const handleClose = () => {
+    setSavedMode(initialActiveTab);
+    onClose();
+  };
   if (activeMode === 'ai') {
-    return <AITaskForm onClose={onClose} onSwitchToManual={() => setActiveMode('manual')} />;
+    return <AITaskForm onClose={handleClose} onSwitchToManual={() => setSavedMode('manual')} />;
   }
-  return <TaskForm initialWorkspaceId={initialWorkspaceId} initialAssignment={initialAssignment} initialTask={initialTask} initialDeadline={initialDeadline} focusOnDate={focusOnDate} onClose={onClose} onTaskCreated={onTaskCreated || (() => {})} onSwitchToAI={() => {
-    setActiveMode('ai');
+  return <TaskForm initialWorkspaceId={initialWorkspaceId} initialAssignment={initialAssignment} initialTask={initialTask} initialDeadline={initialDeadline} focusOnDate={focusOnDate} onClose={handleClose} onTaskCreated={onTaskCreated || (() => {})} onSwitchToAI={() => {
+    setSavedMode('ai');
   }} />;
 };
 export default TaskFormManager;

@@ -1024,5 +1024,32 @@
     "restoreNothingNew": "Todo lo de esta copia ya está en tu cuenta.",
     "restorePartial": "{{message}} {{failed}} elementos no se pudieron restaurar ({{reason}}).",
     "restoreError": "No se pudo restaurar: {{reason}}"
+  },
+  "aiPreview": {
+    "title": "Revisa las sugerencias de la IA",
+    "empty": "No se encontraron tareas en tu texto.",
+    "badgeUpdate": "Actualizar",
+    "alreadyInTasks": "Ya añadidas",
+    "before": "Antes",
+    "fieldTitle": "Título",
+    "fieldDescription": "Descripción",
+    "fieldSubject": "Asignatura",
+    "fieldDate": "Fecha",
+    "fieldDifficulty": "Dificultad",
+    "easy": "Fácil",
+    "medium": "Media",
+    "hard": "Difícil",
+    "apply_one": "Aplicar {{count}} cambio",
+    "apply_other": "Aplicar {{count}} cambios",
+    "nothing": "Nada que aplicar",
+    "saving": "Guardando…",
+    "addAnyway": "Añadir",
+    "willAdd": "Se añadirá",
+    "applied": "Cambios aplicados",
+    "applyFailed_one": "No se pudo guardar {{count}} cambio. Inténtalo de nuevo.",
+    "applyFailed_other": "No se pudieron guardar {{count}} cambios. Inténtalo de nuevo.",
+    "sectionNew": "Nuevas",
+    "ignore": "Ignorar",
+    "undo": "Deshacer"
   }
 }

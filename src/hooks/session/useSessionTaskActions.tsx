@@ -1,3 +1,4 @@
+import { usePersistentState } from '@/hooks/common/usePersistentState';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { track } from '@vercel/analytics';
@@ -12,7 +13,13 @@ import type { Task } from '@/schemas/task';
 export const useSessionTaskActions = (source: 'calendar' | 'pending' | 'floating', onOpen?: () => void) => {
   const { isLoggedIn } = useAuth();
   const fetchTasks = useFetchTasks();
-  const [editing, setEditing] = useState<{ task: Task | null; date: string | null } | null>(null);
+  const [editing, setEditing] = usePersistentState<{ task: Task | null; date: string | null } | null>(
+    `session:${source}:taskEditor`,
+    null,
+    // Calendar popovers close themselves when the editor opens (and several can
+    // be mounted), so a restored editor there would pop up unexpectedly
+    source !== 'calendar',
+  );
   const [deleting, setDeleting] = useState<Task | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [loginPrompt, setLoginPrompt] = useState(false);

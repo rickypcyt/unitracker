@@ -1,3 +1,4 @@
+import { usePersistentState } from '@/hooks/common/usePersistentState';
 import { BookOpen, ChevronRight, Loader2, Plus } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFetchTasks, useTasksOnly, useTasksLoading, useWorkspace } from '@/store/appStore';
@@ -25,9 +26,9 @@ const AssignmentsOverview = () => {
   const { isLoggedIn } = useAuth();
   const { navigateTo } = useNavigation();
 
-  const [showAddModal, setShowAddModal] = useState(false);
-  const [showTaskForm, setShowTaskForm] = useState(false);
-  const [pendingAssignment, setPendingAssignment] = useState<string | null>(null);
+  const [showAddModal, setShowAddModal] = usePersistentState('assignments:addModal', false);
+  const [showTaskForm, setShowTaskForm] = usePersistentState('assignments:taskForm', false);
+  const [pendingAssignment, setPendingAssignment] = usePersistentState<string | null>('assignments:taskForm:assignment', null);
   const [isLoginPromptOpen, setIsLoginPromptOpen] = useState(false);
   const [showWorkspaceModal, setShowWorkspaceModal] = useState(false);
   const hasFetchedRef = useRef(false);

@@ -335,6 +335,30 @@ export const updateTaskAction = async (task: any) => {
   }
 };
 
+// Partial update by id (used by the AI generator, which may update tasks that
+// are not loaded in the current workspace view)
+export const patchTaskAction = async (id: string, updates: Record<string, any>) => {
+  const { updateTask, tasks: taskState } = useAppStore.getState();
+  try {
+    if (isOffline()) {
+      updateTask(id, updates);
+      enqueue({ type: 'update', id, update: updates });
+      saveTasksToLocalStorage(taskState.tasks.map(t => t.id === id ? { ...t, ...updates } : t));
+      return;
+    }
+    const data = await TaskService.updateTask(id, updates);
+    invalidateTasksCache();
+    updateTask(id, data);
+    saveTasksToLocalStorage(taskState.tasks.map(t => t.id === data.id ? data : t));
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+    useAppStore.setState(state => ({
+      tasks: { ...state.tasks, error: errorMessage }
+    }));
+    throw error;
+  }
+};
+
 // Acción para forzar una actualización de las tareas
 export const forceTaskRefresh = async (workspaceId?: string) => {
   useAppStore.setState(state => ({

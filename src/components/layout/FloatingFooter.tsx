@@ -1,3 +1,4 @@
+import { usePersistentState } from '@/hooks/common/usePersistentState';
 import { BookOpen, Briefcase, Check, ChevronDown, Coffee, FolderOpen, Gamepad2, Heart, Home, Moon, Music, Plane, Plus, Settings2, ShoppingBag, Smartphone, Star, Target, Trophy, Umbrella, User, UserPlus, Users, Wifi, Workflow, Zap } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -60,7 +61,7 @@ const FloatingFooter: React.FC<FloatingFooterProps> = ({
   friends = [],
   currentUserId,
 }) => {
-  const [showWorkspaceModal, setShowWorkspaceModal] = useState(false);
+  const [showWorkspaceModal, setShowWorkspaceModal] = usePersistentState('footer:workspaceModal', false);
   const [showWorkspaceMenu, setShowWorkspaceMenu] = useState(false);
   const { currentTheme, toggleTheme } = useTheme();
   const { navigateTo } = useNavigation();
@@ -68,7 +69,7 @@ const FloatingFooter: React.FC<FloatingFooterProps> = ({
   const studyState = useStudyState();
   const [studyTime, setStudyTime] = useState(0);
   const { t } = useTranslation();
-  const [showMembersModal, setShowMembersModal] = useState(false);
+  const [showMembersModal, setShowMembersModal] = usePersistentState('footer:membersModal', false);
   const [members, setMembers] = useState<WorkspaceMember[]>([]);
 
   // Sharing only applies to a real workspace (not the synthetic "All") of a signed-in user.

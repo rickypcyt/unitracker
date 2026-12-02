@@ -208,7 +208,7 @@ export const LEGAL_CONTENT: Record<LegalDoc, Record<LegalLang, LegalContent>> = 
             'Vercel — hosting, plus Vercel Analytics and Speed Insights.',
             'PostHog — product analytics.',
             'Resend — email delivery.',
-            'OpenRouter and the AI models it routes to — only when you use AI features; the text you submit is sent to generate a response.',
+            'Google (Gemini API) — only when you use AI features; the text you submit and the titles, subjects and dates of your pending tasks are sent to generate a response.',
           ],
         },
         {
@@ -302,7 +302,7 @@ export const LEGAL_CONTENT: Record<LegalDoc, Record<LegalLang, LegalContent>> = 
             'Vercel — alojamiento, además de Vercel Analytics y Speed Insights.',
             'PostHog — analítica de producto.',
             'Resend — envío de correos.',
-            'OpenRouter y los modelos de IA a los que enruta — solo cuando usas funciones de IA; el texto que envías se manda para generar una respuesta.',
+            'Google (API de Gemini) — solo cuando usas funciones de IA; el texto que envías y los títulos, asignaturas y fechas de tus tareas pendientes se mandan para generar una respuesta.',
           ],
         },
         {

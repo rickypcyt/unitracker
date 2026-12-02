@@ -43,6 +43,7 @@ import TasksPage from "@/pages/tasks/TasksPage";
 import AdminDashboard from "@/pages/admin/AdminDashboard";import FloatingTimerPlayer from "@/pages/session/components/FloatingTimerPlayer";
 import DemoBanner from "@/components/layout/DemoBanner";
 import Navbar from "@/components/layout/Sidebar";
+import AIPendingPreview from "@/components/ai/AIPendingPreview";
 
 // Preload map: import functions for each page to enable hover-based preloading
 const preloadMap: Record<string, () => Promise<unknown>> = {
@@ -438,6 +439,7 @@ const App: FC = () => {
 
   return (
     <>
+      <AIPendingPreview />
       <Toaster
         position="top-right"
         duration={3000}

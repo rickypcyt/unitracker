@@ -1,3 +1,4 @@
+import { usePersistentState } from '@/hooks/common/usePersistentState';
 import { isDemoExplore } from '@/utils/demoExplore';
 import { ALL_WORKSPACE_ID, useTaskBoard } from '@/hooks/tasks/useTaskBoard';
 import { ClipboardCheck, Plus } from 'lucide-react';
@@ -162,15 +163,15 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ columnCount = 1, viewM
     return sections;
   }, [activeWorkspace?.id, visibleIncompletedTasks, workspaces]);
 
-  const [showTaskForm, setShowTaskForm] = useState(false);
-  const [selectedAssignment, setSelectedAssignment] = useState<string | null>(null);
-  const [selectedWorkspaceId, setSelectedWorkspaceId] = useState<string | null>(null);
+  const [showTaskForm, setShowTaskForm] = usePersistentState('kanban:taskForm', false);
+  const [selectedAssignment, setSelectedAssignment] = usePersistentState<string | null>('kanban:taskForm:assignment', null);
+  const [selectedWorkspaceId, setSelectedWorkspaceId] = usePersistentState<string | null>('kanban:taskForm:workspace', null);
   const [showDeleteCompletedModal, setShowDeleteCompletedModal] = useState(false);
-  const [editingTask, setEditingTask] = useState<any>(null);
+  const [editingTask, setEditingTask] = usePersistentState<any>('kanban:taskForm:task', null);
 
   const [showDeleteTaskConfirmation, setShowDeleteTaskConfirmation] = useState(false);
   const [taskToDelete, setTaskToDelete] = useState<any>(null);
-  const [focusOnDate, setFocusOnDate] = useState(false);
+  const [focusOnDate, setFocusOnDate] = usePersistentState('kanban:taskForm:focusDate', false);
   const [quickDateTask, setQuickDateTask] = useState<any>(null);
   const [showDeleteAssignmentModal, setShowDeleteAssignmentModal] = useState(false);
   const [assignmentToDelete, setAssignmentToDelete] = useState<string | null>(null);
