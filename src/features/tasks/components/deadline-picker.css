@@ -1,6 +1,14 @@
 /* Scoped look for the always-visible deadline calendar in the task form.
    Uses .deadline-cal prefix so it beats the global datepicker overrides. */
 
+/* Same frame as the form inputs next to it */
+.deadline-cal {
+  border: 2px solid var(--border-primary);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem 0.75rem;
+  background: var(--bg-primary);
+}
+
 .deadline-cal .react-datepicker {
   width: 100% !important;
   border: none !important;
@@ -76,9 +84,10 @@
 
 .deadline-cal .react-datepicker__day--selected,
 .deadline-cal .react-datepicker__day--selected:hover {
-  background: var(--accent-primary) !important;
-  color: #fff !important;
-  font-weight: 600 !important;
+  background: transparent !important;
+  box-shadow: inset 0 0 0 2px var(--accent-primary);
+  color: var(--accent-primary) !important;
+  font-weight: 700 !important;
 }
 
 .deadline-cal .react-datepicker__day--outside-month {
@@ -106,5 +115,5 @@
 }
 
 .deadline-cal .react-datepicker__day--selected .deadline-cal__dot {
-  background: #fff;
+  background: var(--accent-primary);
 }

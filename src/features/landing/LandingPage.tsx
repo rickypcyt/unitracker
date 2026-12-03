@@ -191,7 +191,7 @@ const LandingPage = () => {
         <meta property="og:url" content={canonicalUrl} />
         <meta property="og:title" content={metaTitle} />
         <meta property="og:description" content={metaDescription} />
-        <meta property="og:image" content="https://www.unitracker.me/assets/og-image.png?v=4" />
+        <meta property="og:image" content="https://www.unitracker.me/assets/og-image.png?v=5" />
         <meta property="og:site_name" content="UniTracker" />
         <meta property="og:locale" content={ogLocale} />
 
@@ -200,7 +200,7 @@ const LandingPage = () => {
         <meta name="twitter:url" content={canonicalUrl} />
         <meta name="twitter:title" content={metaTitle} />
         <meta name="twitter:description" content={metaDescription} />
-        <meta name="twitter:image" content="https://www.unitracker.me/assets/og-image.png?v=4" />
+        <meta name="twitter:image" content="https://www.unitracker.me/assets/og-image.png?v=5" />
         <meta name="twitter:site" content="@UniTrackerApp" />
 
         {/* Structured data — rich result eligibility */}
