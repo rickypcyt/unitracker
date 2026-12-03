@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080">
+  <defs>
+    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="210" y1="350" x2="870" y2="750">
+      <stop offset="0" stop-color="#1a8cff"/>
+      <stop offset="0.55" stop-color="#1fa8f5"/>
+      <stop offset="1" stop-color="#22d3ee"/>
+    </linearGradient>
+    <radialGradient id="bg" cx="0.5" cy="0.45" r="0.7">
+      <stop offset="0" stop-color="#0b1424"/>
+      <stop offset="1" stop-color="#000000"/>
+    </radialGradient>
+    <clipPath id="letters">
+      <path id="U" d="M210 350 H310 V600 A50 50 0 0 0 410 600 V350 H510 V600 A150 150 0 0 1 210 600 Z"/>
+      <path id="T" d="M560 350 H870 V450 H765 V750 H665 V450 H560 Z"/>
+    </clipPath>
+  </defs>
+  <rect width="1080" height="1080" fill="url(#bg)"/>
+  <g transform="translate(540 540) scale(1.2) translate(-521.2 -531.6)">
+    <!-- diamonds peeking from behind, like the original -->
+    <g fill="#1e4fd1">
+      <rect x="-28" y="-28" width="56" height="56" transform="translate(212 470) rotate(45)"/>
+      <rect x="-30" y="-30" width="60" height="60" transform="translate(667 600) rotate(45)"/>
+      <rect x="-28" y="-28" width="56" height="56" transform="translate(763 600) rotate(45)"/>
+      <rect x="-26" y="-26" width="52" height="52" transform="translate(715 350) rotate(45)"/>
+    </g>
+    <!-- letters -->
+    <g clip-path="url(#letters)">
+      <rect x="200" y="340" width="680" height="420" fill="url(#g)"/>
+      <!-- facets -->
+      <polygon points="210,350 310,350 210,450" fill="#ffffff" opacity="0.16"/>
+      <polygon points="410,350 510,350 510,450" fill="#000000" opacity="0.12"/>
+      <polygon points="770,350 870,350 870,450" fill="#000000" opacity="0.14"/>
+      <polygon points="560,350 650,350 560,440" fill="#ffffff" opacity="0.14"/>
+      <polygon points="665,450 765,450 665,750" fill="#ffffff" opacity="0.07"/>
+    </g>
+  </g>
+</svg>
