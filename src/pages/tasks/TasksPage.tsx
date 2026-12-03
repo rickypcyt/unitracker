@@ -1,5 +1,5 @@
 import { usePersistentState } from '@/hooks/common/usePersistentState';
-import { Plus, Search, Settings as SettingsIcon, X } from 'lucide-react';
+import { Plus, Search, X } from 'lucide-react';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFetchTasks, useTasksOnly, useWorkspace, useWorkspaceActions } from '@/store/appStore';
 
@@ -9,7 +9,7 @@ import DemoTaskModal from '@/modals/tasks/DemoTaskModal';
 import { isDemoExplore } from '@/utils/demoExplore';
 import LoginPromptModal from '@/modals/auth/LoginPromptModal';
 import TaskFormManager from '@/pages/tasks/TaskFormManager';
-import TaskPageSettingsModal, { type ColumnCount, type FabPosition } from '@/modals/tasks/TaskPageSettingsModal';
+import ColumnCountSelect, { type ColumnCount } from '@/pages/tasks/ColumnCountSelect';
 import WorkspaceCreateModal from '@/modals/workspaces/WorkspaceCreateModal';
 import WorkspaceSelector from '@/pages/calendar/WorkspaceSelector';
 import { useAuth } from '@/hooks/auth/useAuth';
@@ -19,13 +19,9 @@ const TasksPage = memo(() => {
   const { activePage } = useNavigation();
   const isVisible = activePage === 'tasks';
   const [showTaskForm, setShowTaskForm] = usePersistentState('tasksPage:taskForm', false);
-  const [showSettings, setShowSettings] = useState(false);
   const [columnCount, setColumnCount] = useState<ColumnCount>(() => {
     const saved = localStorage.getItem('taskPageColumnCount');
     return (Number(saved) as ColumnCount) || 4;
-  });
-  const [fabPosition, setFabPosition] = useState<FabPosition>(() => {
-    return (localStorage.getItem('taskPageFabPosition') as FabPosition) || 'bottom-right';
   });
   const { isLoggedIn } = useAuth();
   const [isLoginPromptOpen, setIsLoginPromptOpen] = useState(false);
@@ -126,18 +122,6 @@ const TasksPage = memo(() => {
   const handleColumnCountChange = (count: ColumnCount) => {
     setColumnCount(count);
     localStorage.setItem('taskPageColumnCount', String(count));
-  };
-
-  const handleFabPositionChange = (pos: FabPosition) => {
-    setFabPosition(pos);
-    localStorage.setItem('taskPageFabPosition', pos);
-  };
-
-  const fabPositionClass: Record<FabPosition, string> = {
-    'bottom-right': 'bottom-20 right-6 sm:bottom-6',
-    'bottom-left': 'bottom-20 left-6 sm:bottom-6',
-    'top-right': 'top-20 right-6',
-    'top-left': 'top-20 left-6',
   };
 
   const handleCloseTaskForm = () => {
@@ -263,7 +247,9 @@ const TasksPage = memo(() => {
             {summary.overdue > 0 && <span className="rounded-full bg-red-500/15 px-3 py-1.5 text-red-400">{summary.overdue} overdue</span>}
           </div>
         </div>
-        <div className="flex h-10 w-full items-center gap-2 rounded-xl border border-(--border-primary) bg-(--bg-secondary) px-3 transition-colors focus-within:border-(--accent-primary) sm:w-72 2xl:w-80">
+        <div className="flex w-full items-center gap-2 sm:w-auto">
+        <ColumnCountSelect value={columnCount} onChange={handleColumnCountChange} />
+        <div className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-xl border border-(--border-primary) bg-(--bg-secondary) px-3 transition-colors focus-within:border-(--accent-primary) sm:w-72 sm:flex-none 2xl:w-80">
           <Search size={15} className="shrink-0 text-(--text-secondary)" aria-hidden="true" />
           <input
             type="text"
@@ -280,19 +266,12 @@ const TasksPage = memo(() => {
             </button>
           )}
         </div>
+        </div>
       </div>
 
       <KanbanBoard columnCount={columnCount} query={query} />
-      {/* Floating buttons: settings + add task */}
-      <div className={`fixed ${fabPositionClass[fabPosition]} z-50 flex flex-row items-center gap-2`}>
-        <button
-          onClick={() => setShowSettings(true)}
-          className="w-12 h-12 sm:w-14 sm:h-14 rounded-full border-2 border-(--border-primary) text-(--text-secondary) bg-(--bg-primary) shadow-lg transition-all duration-300 flex items-center justify-center hover:scale-110 hover:border-(--accent-primary) hover:text-(--text-primary) active:scale-95"
-          aria-label="Task page settings"
-          title="Task page settings"
-        >
-          <SettingsIcon className="w-5 h-5 sm:w-6 sm:h-6" />
-        </button>
+      {/* Floating add task button */}
+      <div className="fixed bottom-20 right-6 sm:bottom-6 z-50 flex flex-row items-center gap-2">
         <button
           data-tour="add-task"
           onClick={handleAddTask}
@@ -302,15 +281,6 @@ const TasksPage = memo(() => {
           <Plus className="w-6 h-6 sm:w-7 sm:h-7 transition-transform duration-300" />
         </button>
       </div>
-      {/* Task Page Settings Modal */}
-      <TaskPageSettingsModal
-        isOpen={showSettings}
-        onClose={() => setShowSettings(false)}
-        columnCount={columnCount}
-        fabPosition={fabPosition}
-        onColumnCountChange={handleColumnCountChange}
-        onFabPositionChange={handleFabPositionChange}
-      />
       {/* Task Form Modal */}
       {showTaskForm && (
         <TaskFormManager

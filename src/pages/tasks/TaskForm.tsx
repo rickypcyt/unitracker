@@ -1,4 +1,5 @@
-import { Sparkles, Wand2 } from 'lucide-react';
+import { CalendarOff, Repeat, Sparkles, Wand2 } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { parseDateForDB, to12Hour, to24Hour } from '@/utils/timeUtils';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -6,6 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 
 import AutocompleteInput from '@/modals/shared/AutocompleteInput';
 import DeadlinePicker, { type DeadlineValue } from '@/pages/tasks/DeadlinePicker';
+import WorkspaceDropdown from '@/pages/tasks/WorkspaceDropdown';
 import BaseModal from '@/modals/shared/BaseModal';
 import MarkdownWysiwyg from '@/components/editor/MarkdownWysiwyg';
 import { useAuth } from '@/hooks/auth/useAuth';
@@ -370,25 +372,27 @@ const TaskForm = ({
       setTimeout(() => setIsManualTimeUpdate(false), 100);
     }
   };
-  const renderDeadlinePicker = () => <DeadlinePicker deadline={formData.deadline || ''} time={formData.end_at || null} noDeadline={!!formData.noDeadline} error={displayErrors.deadline} autoOpen={focusOnDate || !initialTask} onChange={handleDeadlineChange} />;
+  const renderDeadlinePicker = () => <DeadlinePicker deadline={formData.deadline || ''} time={formData.end_at || null} noDeadline={!!formData.noDeadline} error={displayErrors.deadline} autoOpen={focusOnDate} excludeTaskId={initialTask?.id} onChange={handleDeadlineChange} />;
   const WEEKDAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const WEEKDAY_VALUES = [1, 2, 3, 4, 5, 6, 0]; // Mon=1 ... Sun=0 (JS getDay())
 
-  const renderRecurrenceToggle = () => <label className="flex items-center gap-3 cursor-pointer group sm:self-end sm:mb-2.5">
-      <div className="relative">
-        <input type="checkbox" checked={formData.isRecurring} onChange={e => {
-        form.clearErrors('recurrence' as keyof TaskFormValues);
-        handleChange('isRecurring', e.target.checked);
-      }} className="opacity-0 absolute h-6 w-6" />
-        <div className={`w-6 h-6 border-2 rounded flex items-center justify-center transition-colors duration-200
-          ${formData.isRecurring ? 'bg-transparent border-(--accent-primary)' : 'bg-transparent border-(--border-primary)'}`}>
-          {formData.isRecurring && <svg className="w-4 h-4 text-(--accent-primary)" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-            </svg>}
-        </div>
-      </div>
-      <span className="text-(--text-primary) font-medium text-base whitespace-nowrap">Repeat weekly</span>
-    </label>;
+  const renderToggleChip = (active: boolean, icon: ReactNode, label: string, onToggle: () => void) => <button type="button" aria-pressed={active} onClick={onToggle} className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border-2 text-sm font-medium whitespace-nowrap transition-colors ${active ? 'border-(--accent-primary) text-(--accent-primary) bg-(--accent-primary)/10' : 'border-(--border-primary) text-(--text-secondary) hover:text-(--text-primary) hover:bg-(--bg-secondary)'}`}>
+      {icon}
+      {label}
+    </button>;
+
+  // "Repeat weekly" and "No deadline" share the same chip style and sit together
+  const renderScheduleToggles = () => <div className="flex flex-wrap items-center gap-2">
+      {renderToggleChip(!!formData.isRecurring, <Repeat size={16} />, 'Repeat weekly', () => {
+      form.clearErrors('recurrence' as keyof TaskFormValues);
+      handleChange('isRecurring', !formData.isRecurring);
+    })}
+      {!formData.isRecurring && renderToggleChip(!!formData.noDeadline && !formData.deadline, <CalendarOff size={16} />, 'No deadline', () => handleDeadlineChange({
+      deadline: '',
+      time: null,
+      noDeadline: !(formData.noDeadline && !formData.deadline)
+    }))}
+    </div>;
 
   const renderRecurrenceSection = () => <div>
       {formData.isRecurring && <div>
@@ -469,7 +473,8 @@ const TaskForm = ({
     const el = titleRef.current;
     if (!el) return;
     el.style.height = 'auto';
-    el.style.height = `${el.scrollHeight}px`;
+    // scrollHeight excludes borders; add them back so border-box doesn't squeeze the text
+    el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`;
   }, [formData.title]);
 
   const renderStartTimeInput = () => {
@@ -548,12 +553,7 @@ const TaskForm = ({
               <label htmlFor="workspace" className="block text-sm font-medium text-(--text-secondary) mb-1">
                 Workspace:
               </label>
-              <select id="workspace" value={selectedWorkspace?.id ?? ''} onChange={e => {
-            const ws = selectableWorkspaces.find((w: any) => w.id === e.target.value);
-            if (ws) setSelectedWorkspace(ws);
-          }} className="w-full px-3 py-2 bg-(--bg-primary) border-2 border-(--border-primary) rounded-lg text-(--text-primary) focus:outline-none focus:border-(--accent-primary) transition-all leading-6">
-                {selectableWorkspaces.map((w: any) => <option key={w.id} value={w.id}>{w.name}</option>)}
-              </select>
+              <WorkspaceDropdown id="workspace" workspaces={selectableWorkspaces} value={selectedWorkspace?.id} onChange={setSelectedWorkspace} />
             </div>}
 
           {/* Difficulty and Date */}
@@ -562,15 +562,19 @@ const TaskForm = ({
                 <div>
                   {renderDifficultySelector()}
                 </div>
-                <div className="flex flex-col sm:flex-row gap-4">
-                  <div className="sm:flex-1">
-                    <label className="block text-sm font-medium text-(--text-secondary) mb-1">Deadline</label>
-                    {renderDeadlinePicker()}
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <label className="block text-sm font-medium text-(--text-secondary)">Deadline</label>
+                    {renderScheduleToggles()}
                   </div>
-                  {renderRecurrenceToggle()}
+                  {renderDeadlinePicker()}
                 </div>
               </div> : <div className="space-y-4">
                 {renderDifficultySelector()}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="block text-sm font-medium text-(--text-secondary)">Schedule</span>
+                  {renderScheduleToggles()}
+                </div>
                 {/* Recurring tasks always show start/end time */}
                 <div className="flex flex-col sm:flex-row gap-4">
                   <div className="sm:flex-1">
@@ -579,7 +583,6 @@ const TaskForm = ({
                   <div className="sm:flex-1">
                     {renderEndTimeInput()}
                   </div>
-                  {renderRecurrenceToggle()}
                 </div>
                 {/* Weekday selector — full width, right below the time fields */}
                 <div className="w-full">

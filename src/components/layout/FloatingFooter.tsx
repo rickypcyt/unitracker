@@ -248,10 +248,11 @@ const FloatingFooter: React.FC<FloatingFooterProps> = ({
           {/* Quick Add Task */}
           <button
             onClick={handleQuickAddTask}
-            className="flex items-center justify-center w-7 h-7 rounded-full hover:bg-(--bg-secondary) hover:text-(--accent-primary) transition-colors"
-            aria-label="Quick add task"
-            title="Quick add task"
+            className="flex items-center gap-1 h-7 px-2.5 rounded-full text-sm font-medium whitespace-nowrap hover:bg-(--bg-secondary) hover:text-(--accent-primary) transition-colors"
+            aria-label="Add task"
+            title="Add task"
           >
+            Add task
             <Plus className="w-4 h-4" />
           </button>
         </div>

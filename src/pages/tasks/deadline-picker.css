@@ -1,0 +1,110 @@
+/* Scoped look for the always-visible deadline calendar in the task form.
+   Uses .deadline-cal prefix so it beats the global datepicker overrides. */
+
+.deadline-cal .react-datepicker {
+  width: 100% !important;
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  z-index: auto !important;
+}
+
+.deadline-cal .react-datepicker__month-container {
+  width: 100% !important;
+}
+
+.deadline-cal .react-datepicker__header {
+  background: transparent !important;
+  border-bottom: none !important;
+  padding-top: 0.25rem !important;
+}
+
+.deadline-cal .react-datepicker__current-month {
+  font-size: 0.95rem !important;
+  text-transform: capitalize;
+}
+
+.deadline-cal .react-datepicker__month {
+  margin: 0.25rem 0 0 !important;
+}
+
+.deadline-cal .react-datepicker__day-names,
+.deadline-cal .react-datepicker__week {
+  display: grid !important;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+
+.deadline-cal .react-datepicker__week + .react-datepicker__week {
+  margin-top: 0.25rem;
+}
+
+.deadline-cal .react-datepicker__day-name {
+  width: auto !important;
+  margin: 0 !important;
+  text-transform: capitalize;
+}
+
+.deadline-cal .react-datepicker__day {
+  width: auto !important;
+  height: 2.5rem !important;
+  line-height: 1 !important;
+  margin: 0 !important;
+  border: none !important;
+  border-radius: 0.5rem !important;
+  background: transparent !important;
+  color: var(--text-primary) !important;
+  font-weight: 400 !important;
+  position: relative;
+}
+
+.deadline-cal .react-datepicker__day:hover {
+  background: var(--bg-secondary) !important;
+}
+
+/* Keyboard focus must not look like a selection (react-datepicker marks today by default) */
+.deadline-cal .react-datepicker__day--keyboard-selected:not(.react-datepicker__day--selected) {
+  background: transparent !important;
+  color: var(--text-primary) !important;
+  font-weight: 400 !important;
+}
+
+.deadline-cal .react-datepicker__day--today:not(.react-datepicker__day--selected) {
+  color: var(--accent-primary) !important;
+  font-weight: 700 !important;
+}
+
+.deadline-cal .react-datepicker__day--selected,
+.deadline-cal .react-datepicker__day--selected:hover {
+  background: var(--accent-primary) !important;
+  color: #fff !important;
+  font-weight: 600 !important;
+}
+
+.deadline-cal .react-datepicker__day--outside-month {
+  opacity: 0.35 !important;
+}
+
+.deadline-cal .deadline-cal__past:not(.react-datepicker__day--selected) {
+  color: var(--text-secondary) !important;
+}
+
+.deadline-cal .deadline-cal__dots {
+  position: absolute;
+  left: 50%;
+  bottom: 0.3rem;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 2px;
+}
+
+.deadline-cal .deadline-cal__dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--text-secondary);
+}
+
+.deadline-cal .react-datepicker__day--selected .deadline-cal__dot {
+  background: #fff;
+}

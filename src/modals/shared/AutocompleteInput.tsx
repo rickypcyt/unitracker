@@ -45,7 +45,8 @@ const AutocompleteInput: React.FC<AutocompleteInputProps> = ({
 
   const resizeToContent = (el: HTMLTextAreaElement) => {
     el.style.height = 'auto';
-    el.style.height = `${el.scrollHeight}px`;
+    // scrollHeight excludes borders; add them back so border-box doesn't squeeze the text
+    el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`;
   };
 
   useEffect(() => {

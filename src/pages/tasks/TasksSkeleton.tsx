@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 
-import type { ColumnCount } from '@/modals/tasks/TaskPageSettingsModal';
+import type { ColumnCount } from '@/pages/tasks/ColumnCountSelect';
 
 /** Task rows per ghost column: uneven on purpose, like a real board. */
 const GHOST_COLUMNS = [3, 2, 4, 2];

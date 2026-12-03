@@ -23,7 +23,7 @@ describe('FloatingFooter quick add', () => {
 
   it('opens the task creation modal without navigating', () => {
     render(<FloatingFooter />);
-    fireEvent.click(screen.getByRole('button', { name: 'Quick add task' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add task' }));
     expect(screen.getByRole('dialog')).toHaveTextContent('New task form');
     expect(mocks.navigateTo).not.toHaveBeenCalled();
   });
@@ -31,7 +31,7 @@ describe('FloatingFooter quick add', () => {
   it('prompts demo users to log in without navigating', () => {
     mocks.isLoggedIn = false;
     render(<FloatingFooter />);
-    fireEvent.click(screen.getByRole('button', { name: 'Quick add task' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add task' }));
     expect(screen.getByRole('dialog')).toHaveTextContent('Login required');
     expect(mocks.navigateTo).not.toHaveBeenCalled();
   });

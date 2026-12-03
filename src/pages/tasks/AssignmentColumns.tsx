@@ -3,7 +3,7 @@ import type { TaskSortConfig } from '@/pages/tasks/sortTasks';
 import { useState } from 'react';
 
 import { AssignmentCard } from './AssignmentCard';
-import type { ColumnCount } from '@/modals/tasks/TaskPageSettingsModal';
+import type { ColumnCount } from '@/pages/tasks/ColumnCountSelect';
 import { getWorkspaceIconComponent } from '@/utils/workspaceIcons';
 import React from 'react';
 
@@ -123,10 +123,10 @@ export const AssignmentColumns: React.FC<AssignmentColumnsProps & { children?: R
 
   // Masonry: cards keep their natural height and flow into columns (no more square cards)
   const columnsClass = {
-    1: 'columns-1',
-    2: 'columns-1 md:columns-2',
-    3: 'columns-1 md:columns-2 xl:columns-3',
-    4: 'columns-1 md:columns-2 xl:columns-3 2xl:columns-4',
+    1: 'grid grid-cols-1 auto-rows-fr',
+    2: 'grid grid-cols-1 md:grid-cols-2 auto-rows-fr',
+    3: 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 auto-rows-fr',
+    4: 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 auto-rows-fr',
   }[columnCount];
 
   // Sort one workspace's assignments the same way as the flat view (pinned first, then by task count)
@@ -147,7 +147,7 @@ export const AssignmentColumns: React.FC<AssignmentColumnsProps & { children?: R
   const renderColumn = (column: { id: string; title: string; tasks: any[]; assignmentName: string }) => (
           <div
             key={column.id}
-            className="task-column group/column mb-3 w-full break-inside-avoid overflow-hidden rounded-2xl border-2 border-(--border-primary) bg-(--bg-secondary)"
+            className="task-column group/column w-full h-full overflow-hidden rounded-2xl border-2 border-(--border-primary) bg-(--bg-secondary)"
             onDoubleClick={() => onAssignmentDoubleClick?.(column.assignmentName)}
           >
             <AssignmentCard

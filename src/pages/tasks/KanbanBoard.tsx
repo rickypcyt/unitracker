@@ -5,7 +5,7 @@ import { ClipboardCheck, Plus } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 
 import { AssignmentColumns, type WorkspaceSection } from '@/pages/tasks/AssignmentColumns';
-import type { ColumnCount } from '@/modals/tasks/TaskPageSettingsModal';
+import type { ColumnCount } from '@/pages/tasks/ColumnCountSelect';
 import { CompletedTasksSection } from '@/pages/tasks/CompletedTasksSection';
 // @ts-nocheck - Temporalmente deshabilitado para evitar errores de tipo masivos
 import DeleteCompletedModal from '@/modals/tasks/DeleteTasksPop';

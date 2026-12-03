@@ -2782,7 +2782,8 @@ input.no-spinners {
 
 @media (min-width: 1024px) {
   :root {
-    --navbar-h: 4rem;
+    /* Grows with the viewport like the page type scale: 64 → 76px */
+    --navbar-h: clamp(4rem, 3.2rem + 1vw, 4.75rem);
   }
 }
 
@@ -2827,6 +2828,14 @@ input.no-spinners {
   --t-title: clamp(0.9375rem, 0.75rem + 0.26vw, 1.1875rem);   /* task titles, search: 15 → 19px */
   --t-head: clamp(0.84rem, 0.69rem + 0.21vw, 1.0625rem);       /* column / section headers: 13.5 → 17px */
   --t-meta: clamp(0.8125rem, 0.69rem + 0.19vw, 1rem);          /* chips, pills, counts: 13 → 16px */
+}
+
+/* ─── Navbar: fluid type scale (matches the page scales above) ─── */
+:root {
+  --nav-label: clamp(0.9375rem, 0.78rem + 0.3vw, 1.25rem);   /* nav labels: 15 → 20px */
+  --nav-brand: clamp(1.25rem, 1rem + 0.45vw, 1.75rem);       /* logo: 20 → 28px */
+  --nav-icon: clamp(1.25rem, 1.05rem + 0.3vw, 1.5rem);       /* icons: 20 → 24px */
+  --nav-btn: clamp(2.75rem, 2.4rem + 0.5vw, 3.25rem);        /* square buttons: 44 → 52px */
 }
 
 /* Scratchpad is the one place that stays monospace (Arial everywhere else) */

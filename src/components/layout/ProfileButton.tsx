@@ -62,7 +62,7 @@ const ProfileButton = () => {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="relative shrink-0 flex h-11 w-11 items-center justify-center rounded-xl bg-(--bg-secondary) text-(--text-secondary) hover:bg-(--bg-primary) hover:text-(--text-primary) transition-colors"
+        className="relative shrink-0 flex size-(--nav-btn) items-center justify-center rounded-xl bg-(--bg-secondary) text-(--text-secondary) hover:bg-(--bg-primary) hover:text-(--text-primary) transition-colors"
         title={label}
         aria-label={label}
       >
@@ -70,11 +70,11 @@ const ProfileButton = () => {
           <img
             src={profile.avatarUrl}
             alt=""
-            className="h-7 w-7 rounded-full object-cover border-2 border-(--accent-primary)"
+            className="h-8 w-8 rounded-full object-cover border-2 border-(--accent-primary)"
             onError={() => setBrokenUrl(profile.avatarUrl)}
           />
         ) : userId && initial ? (
-          <span className="h-7 w-7 rounded-full border-2 border-(--accent-primary) text-(--accent-primary) text-sm font-semibold flex items-center justify-center">
+          <span className="h-8 w-8 rounded-full border-2 border-(--accent-primary) text-(--accent-primary) text-sm font-semibold flex items-center justify-center">
             {initial}
           </span>
         ) : (

@@ -113,8 +113,8 @@ export const AssignmentCard = ({
   return (
     <div
       onDoubleClick={handleColumnDoubleClick}
-      // Square card (1:1) with a floor so narrow layouts still fit a few tasks; the list scrolls inside.
-      className="relative flex aspect-square min-h-72 cursor-pointer flex-col"
+      // Fills the grid cell; every row is as tall as the tallest card (auto-rows-fr in AssignmentColumns).
+      className="relative flex h-full min-h-72 cursor-pointer flex-col"
       data-column-id={assignment}
       data-testid={`column-${assignment}`}
     >
