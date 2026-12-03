@@ -3,18 +3,28 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { toPng } from 'html-to-image';
 import { toast } from 'sonner';
 
-import StreakCard, { STREAK_CARD_HEIGHT, STREAK_CARD_WIDTH } from '@/components/share/StreakCard';
+import SessionShareCard, {
+  SESSION_CARD_HEIGHT,
+  SESSION_CARD_WIDTH,
+  formatShareDuration,
+} from '@/components/share/SessionShareCard';
 import WhatsAppIcon from '@/components/share/WhatsAppIcon';
 import BaseModal from '@/modals/shared/BaseModal';
 import { useLaps, useTasksOnly } from '@/store/appStore';
-import { durationToSeconds, formatHours, getStreakStats } from '@/utils/streak';
+import { getStreakStats } from '@/utils/streak';
 
-interface ShareStreakModalProps {
+interface ShareSessionModalProps {
   isOpen: boolean;
   onClose: () => void;
+  sessionTitle: string;
+  /** Session length in seconds */
+  durationSeconds: number;
+  pomodoros: number;
+  tasksDone: number;
 }
 
-const ShareStreakModal = ({ isOpen, onClose }: ShareStreakModalProps) => {
+/** Share a finished session as an image (session stats + current study streak). */
+const ShareSessionModal = ({ isOpen, onClose, sessionTitle, durationSeconds, pomodoros, tasksDone }: ShareSessionModalProps) => {
   const { laps } = useLaps();
   const tasks = useTasksOnly();
   const cardRef = useRef<HTMLDivElement>(null);
@@ -26,13 +36,10 @@ const ShareStreakModal = ({ isOpen, onClose }: ShareStreakModalProps) => {
       ...laps.map(l => l.created_at),
       ...tasks.filter(t => t.completed).map(t => t.completed_at),
     ];
-    const totalSeconds = laps.reduce((acc, lap) => acc + durationToSeconds(lap.duration), 0);
+    // The session being finished counts as activity today even if the store hasn't caught up yet
+    activity.push(new Date().toISOString());
     const { current, best } = getStreakStats(activity);
-    return {
-      streak: current,
-      best: Math.max(best, current),
-      totalFocusLabel: formatHours(totalSeconds),
-    };
+    return { streak: current, best: Math.max(best, current) };
   }, [laps, tasks]);
 
   const canShareFiles = useMemo(() => {
@@ -62,15 +69,15 @@ const ShareStreakModal = ({ isOpen, onClose }: ShareStreakModalProps) => {
         if (!node || cancelled) return;
         const url = await toPng(node, {
           pixelRatio: 2,
-          width: STREAK_CARD_WIDTH,
-          height: STREAK_CARD_HEIGHT,
+          width: SESSION_CARD_WIDTH,
+          height: SESSION_CARD_HEIGHT,
           cacheBust: false,
         });
         if (cancelled) return;
         const blob = await (await fetch(url)).blob();
-        setPng({ url, file: new File([blob], 'unitracker-streak.png', { type: 'image/png' }) });
+        setPng({ url, file: new File([blob], 'unitracker-session.png', { type: 'image/png' }) });
       } catch (err) {
-        console.error('Failed to generate streak image', err);
+        console.error('Failed to generate session image', err);
         toast.error('Could not generate the image. Try again.');
       } finally {
         if (!cancelled) setGenerating(false);
@@ -80,7 +87,7 @@ const ShareStreakModal = ({ isOpen, onClose }: ShareStreakModalProps) => {
     return () => {
       cancelled = true;
     };
-  }, [isOpen, stats.streak, stats.best, stats.totalFocusLabel]);
+  }, [isOpen, stats.streak, stats.best, sessionTitle, durationSeconds, pomodoros, tasksDone]);
 
   const copyImage = async () => {
     if (!png) return;
@@ -100,8 +107,8 @@ const ShareStreakModal = ({ isOpen, onClose }: ShareStreakModalProps) => {
     try {
       await navigator.share({
         files: [png.file],
-        title: 'My UniTracker study streak',
-        text: `${stats.streak}-day study streak on UniTracker — track yours at unitracker.me`,
+        title: 'My UniTracker study session',
+        text: shareText,
       });
     } catch {
       // user dismissed the share sheet
@@ -112,29 +119,37 @@ const ShareStreakModal = ({ isOpen, onClose }: ShareStreakModalProps) => {
     if (!png) return;
     const a = document.createElement('a');
     a.href = png.url;
-    a.download = `unitracker-streak-${stats.streak}days.png`;
+    a.download = 'unitracker-session.png';
     a.click();
   };
+
+  const shareText =
+    `Just finished a ${formatShareDuration(durationSeconds)} study session on UniTracker` +
+    (stats.streak > 1 ? ` (${stats.streak}-day streak 🔥)` : '') +
+    ' — track yours at https://unitracker.me';
 
   const buttonClass =
     'flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors';
 
   return (
-    <BaseModal isOpen={isOpen} onClose={onClose} title="Share your streak" maxWidth="max-w-lg">
+    <BaseModal isOpen={isOpen} onClose={onClose} title="Share your session" maxWidth="max-w-lg">
       {/* offscreen render target — rasterized at native size */}
       <div style={{ position: 'fixed', left: -20000, top: 0, pointerEvents: 'none' }}>
         <div ref={cardRef}>
-          <StreakCard
+          <SessionShareCard
+            sessionTitle={sessionTitle}
+            durationSeconds={durationSeconds}
+            pomodoros={pomodoros}
+            tasksDone={tasksDone}
             streakDays={stats.streak}
             bestStreak={stats.best}
-            totalFocusLabel={stats.totalFocusLabel}
           />
         </div>
       </div>
 
       <div className="rounded-lg border border-[var(--border-primary)] overflow-hidden bg-black/30 flex items-center justify-center min-h-[140px]">
         {png ? (
-          <img src={png.url} alt="Your study streak card" className="w-full h-auto block" />
+          <img src={png.url} alt="Your study session card" className="w-full h-auto block" />
         ) : (
           <div className="flex items-center gap-2 text-[var(--text-secondary)] py-16">
             <Loader2 size={18} className="animate-spin" />
@@ -176,9 +191,7 @@ const ShareStreakModal = ({ isOpen, onClose }: ShareStreakModalProps) => {
       </div>
 
       <a
-        href={`https://wa.me/?text=${encodeURIComponent(
-          `${stats.streak}-day study streak on UniTracker! Track your study time at https://unitracker.me`,
-        )}`}
+        href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
         target="_blank"
         rel="noopener"
         className={`${buttonClass} mt-2 w-full bg-[#25D366] text-white hover:opacity-90`}
@@ -188,10 +201,10 @@ const ShareStreakModal = ({ isOpen, onClose }: ShareStreakModalProps) => {
       </a>
 
       <p className="text-xs text-[var(--text-secondary)] mt-3 text-center">
-        Tip: copy the image above too — paste it into the WhatsApp chat to show your streak card.
+        Tip: copy the image above too — paste it into the WhatsApp chat to show your session card.
       </p>
     </BaseModal>
   );
 };
 
-export default ShareStreakModal;
+export default ShareSessionModal;

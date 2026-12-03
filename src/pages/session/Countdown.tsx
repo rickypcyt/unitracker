@@ -1,7 +1,7 @@
-import { Bell, BellOff, Check, Pause, Pencil, Play, RefreshCw, RefreshCwOff, RotateCcw } from 'lucide-react';
+import { Bell, BellOff, Check, Pause, Play, RefreshCw, RefreshCwOff, RotateCcw, Watch } from 'lucide-react';
+import TimerPanelHeader, { timerHeaderBtn } from "@/pages/session/components/TimerPanelHeader";
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 
-import SectionTitle from '@/components/ui/SectionTitle';
 import { requestDesktopPermission, showDesktopNotification } from '@/utils/desktopNotifications';
 import { useAppStore } from '@/store/appStore';
 import useEventListener from '@/hooks/common/useEventListener';
@@ -832,20 +832,40 @@ const Countdown: React.FC<CountdownProps> = ({
       }
     }
   };
+  // Reset sits to the left of the ring (same spot as the study timer's side buttons).
+  // When synced it also resets the study timer and pomodoro.
+  const resetButton = hideControls ? null : (
+    <button
+      onClick={() => {
+        handleReset();
+        if (isSynced || syncCountdownWithTimer) {
+          window.dispatchEvent(new CustomEvent('resetTimerSync', { detail: { baseTimestamp: Date.now() } }));
+        }
+      }}
+      className="timer-ctrl-btn absolute right-full top-0 bottom-0 my-auto mr-3"
+      aria-label="Reset countdown"
+      title="Reset"
+    >
+      <RotateCcw size={18} />
+    </button>
+  );
+
   return <div className="flex flex-col h-full w-full">
-      {hideHeader ? null : <div className="section-title justify-center relative w-full px-4 py-3">
-        <button type="button" onClick={() => setSyncCountdownWithTimer(!syncCountdownWithTimer)} className="absolute left-0 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-(--accent-primary)/10 focus:bg-(--accent-primary)/20" aria-label={syncCountdownWithTimer ? 'Disable Countdown sync' : 'Enable Countdown sync'} title={syncCountdownWithTimer ? 'Sync ON (click to turn OFF)' : 'Sync OFF (click to turn ON)'}>
-          {syncCountdownWithTimer ? <RefreshCw size={20} className="icon" style={{
-          color: 'var(--accent-primary)'
-        }} /> : <RefreshCwOff size={20} className="icon" style={{
-          color: 'var(--accent-primary)'
-        }} />}
-        </button>
-        <SectionTitle title="Countdown" tooltip="A countdown timer that counts down from a set time. Perfect for timed exams, presentations, or any activity with a specific duration limit." size="sm" />
-        <button onClick={toggleAlarm} className="absolute right-0 top-1/2 -translate-y-1/2 p-1 rounded-full text-(--text-secondary) hover:text-(--text-primary) transition-colors" title={alarmEnabled ? 'Disable alarm sound' : 'Enable alarm sound'} aria-label="Toggle alarm sound">
-          {alarmEnabled ? <Bell size={20} className="text-(--text-secondary)" /> : <BellOff size={20} className="text-(--text-secondary)" />}
-        </button>
-      </div>}
+      {hideHeader ? null : (
+        <TimerPanelHeader
+          kind="countdown"
+          icon={Watch}
+          title="Countdown"
+          tooltip="A countdown timer that counts down from a set time. Perfect for timed exams, presentations, or any activity with a specific duration limit."
+        >
+          <button onClick={toggleAlarm} className={timerHeaderBtn} title={alarmEnabled ? 'Disable alarm sound' : 'Enable alarm sound'} aria-label="Toggle alarm sound">
+            {alarmEnabled ? <Bell size={18} /> : <BellOff size={18} />}
+          </button>
+          <button type="button" onClick={() => setSyncCountdownWithTimer(!syncCountdownWithTimer)} className="p-1.5 rounded-full hover:bg-green-500/10 transition-colors" aria-label={syncCountdownWithTimer ? 'Disable Countdown sync' : 'Enable Countdown sync'} title={syncCountdownWithTimer ? 'Sync ON (click to turn OFF)' : 'Sync OFF (click to turn ON)'}>
+            {syncCountdownWithTimer ? <RefreshCw size={18} className="text-green-500" /> : <RefreshCwOff size={18} className="text-(--text-secondary)" />}
+          </button>
+        </TimerPanelHeader>
+      )}
 
       {/* Timer display - circular ring when running or paused, editable inputs when stopped or editing */}
       <div className="flex-1 flex items-center justify-center py-2">
@@ -862,11 +882,7 @@ const Countdown: React.FC<CountdownProps> = ({
             const ringColor = '#22c55e';
             return (
               <div className="timer-ring relative w-32 h-32">
-                {!(isSynced || syncCountdownWithTimer) && (
-                  <button onClick={handleEditTime} className="timer-ctrl-btn absolute left-full top-0 bottom-0 my-auto ml-3" aria-label="Edit countdown time" title="Edit time">
-                    <Pencil size={18} />
-                  </button>
-                )}
+                {resetButton}
                 <svg className="w-full h-full -rotate-90" viewBox="0 0 120 120">
                   <circle cx="60" cy="60" r={radius} fill="none" stroke="var(--border-primary)" strokeWidth="5" opacity="0.5" />
                   <circle
@@ -902,6 +918,7 @@ const Countdown: React.FC<CountdownProps> = ({
           })()
         ) : (
           <div className="timer-ring relative w-32 h-32">
+            {resetButton}
             {isEditingTime && (
               <button onClick={() => setIsEditingTime(false)} className="timer-ctrl-btn absolute left-full top-0 bottom-0 my-auto ml-3" aria-label="Done editing time" title="Done">
                 <Check size={18} />
@@ -978,27 +995,12 @@ const Countdown: React.FC<CountdownProps> = ({
               </button> : <button onClick={() => handlePlayPause()} disabled={calculateSeconds(baselineTimeRef.current) === 0} className="timer-ctrl-btn timer-ctrl-btn-countdown" aria-label="Start countdown">
                 <Play size={18} />
               </button>}
-            <button onClick={() => handleReset()} className="timer-ctrl-btn" aria-label="Reset countdown" title="Reset">
-              <RotateCcw size={18} />
-            </button>
           </div>
           <div className="flex gap-1 shrink-0">
             <button onClick={() => handleTimeAdjustment(900)} className="timer-adjust-btn" aria-label="Add 15 minutes">+15</button>
             <button onClick={() => handleTimeAdjustment(1800)} className="timer-adjust-btn" aria-label="Add 30 minutes">+30</button>
           </div>
         </>}
-        {(isSynced || syncCountdownWithTimer) && <button
-          onClick={() => {
-            handleReset();
-            // Synced: tell the study timer and pomodoro to reset as well
-            window.dispatchEvent(new CustomEvent('resetTimerSync', { detail: { baseTimestamp: Date.now() } }));
-          }}
-          className="timer-ctrl-btn"
-          aria-label="Reset countdown"
-          title="Reset"
-        >
-          <RotateCcw size={18} />
-        </button>}
       </div>}
     </div>;
 };

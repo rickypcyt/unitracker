@@ -1,5 +1,5 @@
-import { BarChart3, ChevronLeft, ChevronRight } from 'lucide-react';
-import { memo, useMemo, useState } from 'react';
+import { ArrowDownRight, ArrowUpRight, BarChart3, ChevronLeft, ChevronRight, Minus } from 'lucide-react';
+import { memo, type ReactNode, useMemo, useState } from 'react';
 
 import ChartCard from './ChartCard';
 import StatsChart from './StatsChart';
@@ -108,19 +108,43 @@ const PeriodSelector = ({
   </div>
 );
 
-const fmtHM = (minutes: number) => `${Math.floor(minutes / 60)}h ${String(Math.round(minutes % 60)).padStart(2, '0')}m`;
+/** 216 → "3h 36m", 54 → "54m", 0 → "0m" */
+const fmtDuration = (minutes: number) => {
+  const total = Math.max(0, Math.round(minutes));
+  const h = Math.floor(total / 60);
+  const m = total % 60;
+  return h > 0 ? `${h}h ${String(m).padStart(2, '0')}m` : `${m}m`;
+};
 
-const SummaryStat = ({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: 'up' | 'down' }) => (
-  <div className="min-w-0 rounded-xl border border-(--border-primary) bg-(--bg-secondary) px-3 py-2.5">
-    <div className="truncate text-[11px] font-semibold uppercase tracking-wider text-(--text-secondary)">{label}</div>
-    <div className={`mt-0.5 truncate text-lg font-bold tabular-nums leading-tight sm:text-xl ${
-      tone === 'up' ? 'text-green-500' : tone === 'down' ? 'text-red-500' : 'text-(--text-primary)'
-    }`}>
+/** One KPI: small label, large value, muted context line. Cells sit in a divider grid. */
+const SummaryStat = ({ label, value, sub }: { label: string; value: ReactNode; sub?: ReactNode }) => (
+  <div className="flex min-w-0 flex-col gap-1 bg-(--bg-primary) px-4 py-3">
+    <span className="truncate text-xs font-medium text-(--text-secondary)">{label}</span>
+    <span className="truncate text-2xl font-semibold leading-tight tracking-tight tabular-nums text-(--text-primary)">
       {value}
-    </div>
-    {sub && <div className="truncate text-xs text-(--text-secondary)">{sub}</div>}
+    </span>
+    {sub && <span className="truncate text-xs tabular-nums text-(--text-secondary)">{sub}</span>}
   </div>
 );
+
+/** "+12%" / "−24%" pill with an arrow; neutral when there is nothing to compare. */
+const DeltaBadge = ({ delta }: { delta: number | null }) => {
+  if (delta === null) return <span className="text-(--text-secondary)">—</span>;
+  const tone =
+    delta > 0
+      ? 'text-green-600 dark:text-green-400 bg-green-500/10'
+      : delta < 0
+      ? 'text-red-600 dark:text-red-400 bg-red-500/10'
+      : 'text-(--text-secondary) bg-(--bg-secondary)';
+  const Icon = delta > 0 ? ArrowUpRight : delta < 0 ? ArrowDownRight : Minus;
+  return (
+    <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xl font-semibold ${tone}`}>
+      <Icon size={18} strokeWidth={2.5} />
+      {delta > 0 ? '+' : delta < 0 ? '−' : ''}
+      {Math.abs(delta)}%
+    </span>
+  );
+};
 
 const StatsChartsPanel = memo(() => {
   const { laps: userLaps } = useLaps();
@@ -282,13 +306,21 @@ const StatsChartsPanel = memo(() => {
       return d >= from && d < to ? sum + Math.round(durationToSeconds(lap.duration) / 60) : sum;
     }, 0);
     const delta = prevTotal && prevTotal > 0 ? Math.round(((total - prevTotal) / prevTotal) * 100) : null;
-    return { total, avg, best, activeUnits, delta };
+    return { total, avg, best, activeUnits, delta, prevTotal, elapsed };
   }, [chartData, period, laps, shownWeekMonday, shownMonthDate, shownYear]);
 
   const unitLabel = period === 'year' ? 'month' : 'day';
-  const bestLabel = summary.best && summary.best.minutes > 0
-    ? (period === 'month' ? `${monthLabels[Number(summary.best.date.slice(5, 7)) - 1] ?? ''} ${(summary.best as any).realDay}` : summary.best.dayName)
-    : '—';
+  const periodWord = period === 'week' ? 'week' : period === 'month' ? 'month' : 'year';
+  const hasBest = !!summary.best && summary.best.minutes > 0;
+  // Full name of the best day / month: "Wednesday", "Dec 3", "March"
+  const bestLabel = (() => {
+    if (!hasBest || !summary.best) return 'No study time yet';
+    const d = new Date(`${summary.best.date.slice(0, 10)}T00:00:00`);
+    if (Number.isNaN(d.getTime())) return summary.best.dayName;
+    if (period === 'week') return d.toLocaleDateString('en', { weekday: 'long' });
+    if (period === 'month') return d.toLocaleDateString('en', { month: 'short', day: 'numeric' });
+    return d.toLocaleDateString('en', { month: 'long' });
+  })();
 
   return (
     <div className="w-full">
@@ -313,15 +345,27 @@ const StatsChartsPanel = memo(() => {
           </div>
         }
       >
-        {/* Summary row */}
-        <div className="mb-4 grid grid-cols-2 gap-2 lg:grid-cols-4">
-          <SummaryStat label="Total" value={fmtHM(summary.total)} sub={`${summary.activeUnits} active ${unitLabel}${summary.activeUnits === 1 ? '' : 's'}`} />
-          <SummaryStat label={`Avg / ${unitLabel}`} value={fmtHM(summary.avg)} />
-          <SummaryStat label="Best" value={bestLabel} sub={summary.best && summary.best.minutes > 0 ? fmtHM(summary.best.minutes) : 'No data yet'} />
+        {/* Summary: KPI strip with hairline dividers (same language as the Study time card) */}
+        <div className="mb-4 grid grid-cols-2 gap-0.5 overflow-hidden rounded-xl border-2 border-(--border-primary) bg-(--border-primary) bg-clip-padding lg:grid-cols-4">
           <SummaryStat
-            label={`vs previous ${period}`}
-            value={summary.delta === null ? '—' : `${summary.delta > 0 ? '+' : ''}${summary.delta}%`}
-            {...(summary.delta !== null && summary.delta !== 0 ? { tone: summary.delta > 0 ? 'up' as const : 'down' as const } : {})}
+            label="Total focus"
+            value={fmtDuration(summary.total)}
+            sub={`${summary.activeUnits} active ${unitLabel}${summary.activeUnits === 1 ? '' : 's'}`}
+          />
+          <SummaryStat
+            label={period === 'year' ? 'Monthly average' : 'Daily average'}
+            value={fmtDuration(summary.avg)}
+            sub={`across ${summary.elapsed} ${unitLabel}${summary.elapsed === 1 ? '' : 's'}`}
+          />
+          <SummaryStat
+            label={`Best ${unitLabel}`}
+            value={hasBest && summary.best ? fmtDuration(summary.best.minutes) : '—'}
+            sub={bestLabel}
+          />
+          <SummaryStat
+            label={`vs last ${periodWord}`}
+            value={<DeltaBadge delta={summary.delta} />}
+            sub={summary.prevTotal > 0 ? `${fmtDuration(summary.prevTotal)} last ${periodWord}` : `No data last ${periodWord}`}
           />
         </div>
         <StatsChart

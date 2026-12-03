@@ -1,4 +1,5 @@
-import { Bell, BellOff, MoreVertical, Pause, Play, RefreshCw, RefreshCwOff, RotateCcw } from 'lucide-react';
+import { Bell, BellOff, MoreVertical, Pause, Play, RefreshCw, RefreshCwOff, RotateCcw, Timer as TimerIcon } from 'lucide-react';
+import TimerPanelHeader, { timerHeaderBtn } from "@/pages/session/components/TimerPanelHeader";
 // Pomodoro.tsx - Refactored
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useAppStore, usePomodoroModes, useUiActions } from '@/store/appStore';
@@ -8,7 +9,6 @@ import { POMODORO_SOUNDS } from '../../constants/pomodoro';
 import type { PomodoroModeType } from '../../types/pomodoro';
 import PomodoroSettingsModal from '@/modals/session/PomodoroSettingsModal';
 // import { SYNC_EVENTS } from '@/hooks/study-timer/useStudySync'; // Not used
-import SectionTitle from '@/components/ui/SectionTitle';
 import { getLocalDateString } from '@/utils/dateUtils';
 import { requestDesktopPermission, showDesktopNotification } from '@/utils/desktopNotifications';
 import { supabase } from '@/utils/supabaseClient';
@@ -1289,25 +1289,24 @@ const Pomodoro: React.FC<PomodoroProps> = ({ hideHeader = false, hideControls = 
 
   return <div className="flex flex-col h-full w-full">
       {/* Header */}
-      {hideHeader ? null : <div className="section-title justify-center relative w-full px-4 py-3">
-        <button type="button" onClick={() => setSyncPomodoroWithTimer(!syncPomodoroWithTimer)} className="absolute left-0 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-(--accent-primary)/10 focus:bg-(--accent-primary)/20" aria-label={syncPomodoroWithTimer ? 'Disable Pomodoro sync' : 'Enable Pomodoro sync'} title={syncPomodoroWithTimer ? 'Sync ON (click to turn OFF)' : 'Sync OFF (click to turn ON)'}>
-          {syncPomodoroWithTimer ? <RefreshCw size={20} className="icon" style={{
-          color: 'var(--accent-primary)'
-        }} /> : <RefreshCwOff size={20} className="icon" style={{
-          color: 'var(--accent-primary)'
-        }} />}
-        </button>
-
-        <SectionTitle title="Pomodoro" tooltip="The Pomodoro Technique is a time management method that uses focused work sessions (typically 25 minutes) followed by short breaks." size="sm" />
-
-        <button onClick={() => setIsSettingsModalOpen(true)} className="absolute right-6 top-1/2 -translate-y-1/2 p-1 rounded-full text-(--text-secondary) hover:text-(--text-primary) transition-colors" aria-label="Configure pomodoro">
-          <MoreVertical size={20} />
-        </button>
-
-        <button onClick={toggleAlarm} className="absolute right-0 top-1/2 -translate-y-1/2 p-1 rounded-full text-(--text-secondary) hover:text-(--text-primary) transition-colors" title={alarmEnabled ? 'Disable alarm sound' : 'Enable alarm sound'} aria-label="Toggle alarm sound">
-          {alarmEnabled ? <Bell size={20} className="text-(--text-secondary)" /> : <BellOff size={20} className="text-(--text-secondary)" />}
-        </button>
-      </div>}
+      {hideHeader ? null : (
+        <TimerPanelHeader
+          kind="pomodoro"
+          icon={TimerIcon}
+          title="Pomodoro"
+          tooltip="The Pomodoro Technique is a time management method that uses focused work sessions (typically 25 minutes) followed by short breaks."
+        >
+          <button onClick={() => setIsSettingsModalOpen(true)} className={timerHeaderBtn} aria-label="Configure pomodoro" title="Options">
+            <MoreVertical size={18} />
+          </button>
+          <button onClick={toggleAlarm} className={timerHeaderBtn} title={alarmEnabled ? 'Disable alarm sound' : 'Enable alarm sound'} aria-label="Toggle alarm sound">
+            {alarmEnabled ? <Bell size={18} /> : <BellOff size={18} />}
+          </button>
+          <button type="button" onClick={() => setSyncPomodoroWithTimer(!syncPomodoroWithTimer)} className="p-1.5 rounded-full hover:bg-red-500/10 transition-colors" aria-label={syncPomodoroWithTimer ? 'Disable Pomodoro sync' : 'Enable Pomodoro sync'} title={syncPomodoroWithTimer ? 'Sync ON (click to turn OFF)' : 'Sync OFF (click to turn ON)'}>
+            {syncPomodoroWithTimer ? <RefreshCw size={18} className="text-red-500" /> : <RefreshCwOff size={18} className="text-(--text-secondary)" />}
+          </button>
+        </TimerPanelHeader>
+      )}
 
       {/* Timer Display - circular progress ring */}
       <div className="relative w-full flex-1 flex flex-col items-center justify-center py-2" role="timer" aria-label="Current pomodoro time">
@@ -1325,6 +1324,12 @@ const Pomodoro: React.FC<PomodoroProps> = ({ hideHeader = false, hideControls = 
           const circumference = 2 * Math.PI * radius;
           return (
             <div className="timer-ring relative w-32 h-32">
+              {/* Reset sits to the left of the ring (same spot as the study timer's side buttons) */}
+              {!hideControls && (
+                <button onClick={() => handleReset()} className="timer-ctrl-btn absolute right-full top-0 bottom-0 my-auto mr-3" aria-label="Reset timer" title="Reset">
+                  <RotateCcw size={18} />
+                </button>
+              )}
               <svg className="w-full h-full -rotate-90" viewBox="0 0 120 120">
                 <circle cx="60" cy="60" r={radius} fill="none" stroke="var(--border-primary)" strokeWidth="5" opacity="0.5" />
                 <circle
@@ -1356,7 +1361,8 @@ const Pomodoro: React.FC<PomodoroProps> = ({ hideHeader = false, hideControls = 
         })()}
       </div>
 
-      {/* Timer Controls with side adjustment buttons — h-16 + mb-3 match StudyTimer so all three clocks align */}
+      {/* Timer Controls with side adjustment buttons — h-16 + mb-3 match StudyTimer so all three clocks align
+          (stays as an empty spacer when synced; reset lives next to the ring) */}
       {!hideControls && <div className="flex flex-nowrap justify-center items-center gap-x-2 mt-auto shrink-0 h-16 pt-2 pb-2 mb-3">
         {!syncPomodoroWithTimer && <>
             <div className="flex gap-1 shrink-0">
@@ -1370,9 +1376,6 @@ const Pomodoro: React.FC<PomodoroProps> = ({ hideHeader = false, hideControls = 
                 </button> : <button onClick={() => handleStop()} className="timer-ctrl-btn timer-ctrl-btn-pomo" aria-label="Pause timer">
                   <Pause size={18} />
                 </button>}
-              <button onClick={() => handleReset()} className="timer-ctrl-btn" aria-label="Reset timer" title="Reset">
-                <RotateCcw size={18} />
-              </button>
             </div>
             <div className="flex gap-1 shrink-0">
               {[300, 600].map(adj => <button key={adj} onClick={() => handleTimeAdjustment(adj)} className="timer-adjust-btn" aria-label={`Add ${adj / 60} minutes`}>
@@ -1380,9 +1383,6 @@ const Pomodoro: React.FC<PomodoroProps> = ({ hideHeader = false, hideControls = 
                 </button>)}
             </div>
           </>}
-        {syncPomodoroWithTimer && <button onClick={() => handleReset()} className="timer-ctrl-btn" aria-label="Reset timer" title="Reset">
-            <RotateCcw size={18} />
-          </button>}
       </div>}
 
       

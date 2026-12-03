@@ -4,6 +4,9 @@ const STORAGE_KEYS = {
   ACTIVE_SESSION_ID: "activeSessionId",
 };
 
+/** Same-tab notification: the `storage` event only fires in *other* tabs. */
+const SESSION_ID_CHANGED_EVENT = "activeSessionIdChanged";
+
 const saveToLocalStorage = (key: string, value: any) => {
   try {
     localStorage.setItem(key, typeof value === "string" ? value : JSON.stringify(value));
@@ -22,8 +25,15 @@ export function useSessionId(): [string | null, (id: string | null) => void] {
         setCurrentSessionId(e.newValue);
       }
     };
+    const onLocalChange = (e: Event) => {
+      setCurrentSessionId((e as CustomEvent<string | null>).detail);
+    };
     window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
+    window.addEventListener(SESSION_ID_CHANGED_EVENT, onLocalChange);
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener(SESSION_ID_CHANGED_EVENT, onLocalChange);
+    };
   }, []);
 
   const updateSessionId = useCallback((id: string | null) => {
@@ -33,6 +43,8 @@ export function useSessionId(): [string | null, (id: string | null) => void] {
     } else {
       try { localStorage.removeItem(STORAGE_KEYS.ACTIVE_SESSION_ID); } catch {}
     }
+    // Keep every other useSessionId() in this tab (e.g. SessionPage) in step
+    window.dispatchEvent(new CustomEvent(SESSION_ID_CHANGED_EVENT, { detail: id }));
   }, []);
 
   return [currentSessionId, updateSessionId];

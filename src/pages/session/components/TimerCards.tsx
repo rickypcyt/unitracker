@@ -7,8 +7,8 @@ import Pomodoro from "@/pages/session/Pomodoro";
 import StudyTimer from "@/pages/session/StudyTimer";
 import DemoStudyTimer from "@/pages/landing/DemoStudyTimer";
 
-const card =
-  "timer-card relative min-w-0 flex flex-col rounded-2xl border border-(--border-primary) bg-(--bg-primary) p-3 sm:p-4 2xl:aspect-square";
+// Card look borrowed from the old UnifiedTimer panels (.timer-panel + coloured label bar per timer)
+const card = "timer-card timer-panel relative min-w-0 2xl:aspect-square";
 
 const TOGGLES_KEY = "mobileTimerToggles";
 
@@ -106,7 +106,7 @@ const MobileTimer = ({ isSynced, isRunning, fresh }: Omit<Props, "className">) =
         />
       </div>
 
-      <div className={`${card} 2xl:aspect-auto`}>
+      <div className={`${card} timer-panel-study 2xl:aspect-auto`}>
         {fresh ? <DemoStudyTimer /> : <StudyTimer {...syncProps} showMiniPlayerButton />}
       </div>
 
@@ -143,15 +143,15 @@ const TimerCards = ({ isSynced, isRunning, className = "", fresh = false }: Prop
 
   return (
     <div className={`grid md:grid-cols-3 gap-4 w-full 2xl:h-auto 2xl:items-start ${className}`}>
-      <div className={card}>
+      <div className={`${card} timer-panel-pomo`}>
         <Pomodoro fresh={fresh} />
       </div>
 
-      <div className={card}>
+      <div className={`${card} timer-panel-study`}>
         {fresh ? <DemoStudyTimer /> : <StudyTimer {...syncProps} showMiniPlayerButton />}
       </div>
 
-      <div className={card}>
+      <div className={`${card} timer-panel-countdown`}>
         <Countdown {...syncProps} {...(isRunning !== undefined ? { isRunning } : {})} />
       </div>
     </div>

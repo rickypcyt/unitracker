@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp, Edit2, ListOrdered, MoreVertical, Move, Pin, PinOff, Trash2 } from 'lucide-react';
+import { Edit2, ListOrdered, MoreVertical, Move, Pin, PinOff, Trash2 } from 'lucide-react';
 
 import { Dropdown, Separator } from '@heroui/react';
 import { useRef } from 'react';
@@ -11,8 +11,6 @@ interface ColumnDropdownMenuProps {
   onDeleteAssignment?: (assignment: string) => void;
   onEditAssignment?: () => void;
   onSortClick?: (assignmentId: string, position: { x: number; y: number }) => void;
-  isMinimized?: boolean;
-  onToggleMinimize?: () => void;
   isPinned?: boolean;
   onTogglePin?: () => void;
 }
@@ -25,8 +23,6 @@ const ColumnDropdownMenu = ({
   onDeleteAssignment,
   onEditAssignment,
   onSortClick,
-  isMinimized = false,
-  onToggleMinimize,
   isPinned = false,
   onTogglePin,
 }: ColumnDropdownMenuProps) => {
@@ -39,26 +35,17 @@ const ColumnDropdownMenu = ({
 
   return (
     <Dropdown>
+      {/* Static trigger (no scale/rotate) — same size and style as the column's "+" button */}
       <Dropdown.Trigger
           ref={triggerRef}
-          className={`p-2 rounded-lg transition-all duration-200 relative group hover:scale-105 active:scale-95 ${
-            columnMenu 
-              ? 'text-(--accent-primary) bg-transparent shadow-lg scale-105' 
-              : 'bg-(--bg-secondary) hover:bg-(--bg-primary) text-(--text-secondary) hover:text-(--text-primary)'
+          className={`flex h-7 w-7 items-center justify-center rounded-md transition-colors ${
+            columnMenu
+              ? 'bg-(--accent-primary)/10 text-(--accent-primary)'
+              : 'text-(--text-secondary) hover:bg-(--accent-primary)/10 hover:text-(--accent-primary)'
           }`}
           aria-label="More options"
         >
-          <MoreVertical 
-            size={22} 
-            className={`transition-all duration-200 group-hover:rotate-90 ${columnMenu ? 'rotate-90' : ''}`}
-          />
-          {/* Ripple effect */}
-          <span className="absolute inset-0 rounded-lg bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"></span>
-          
-          {/* Active indicator */}
-          {columnMenu && (
-            <span className="absolute -top-1 -right-1 w-3 h-3 bg-(--accent-primary) rounded-full animate-pulse"></span>
-          )}
+          <MoreVertical size={18} />
         </Dropdown.Trigger>
 
       <Dropdown.Popover
@@ -99,18 +86,6 @@ const ColumnDropdownMenu = ({
             >
               {isPinned ? <PinOff size={16} className="text-(--text-secondary)" /> : <Pin size={16} className="text-(--text-secondary)" />}
               {isPinned ? 'Unpin column' : 'Pin column'}
-            </Dropdown.Item>
-          )}
-
-          {onToggleMinimize && (
-            <Dropdown.Item
-              id="minimize"
-              textValue="Collapse tasks"
-              onAction={onToggleMinimize}
-              className="flex items-center gap-2 px-3 py-2 text-sm text-(--text-primary) hover:bg-(--bg-primary) rounded-md cursor-pointer outline-none transition-colors focus:bg-(--bg-primary) focus:text-(--text-primary)"
-            >
-              {isMinimized ? <ChevronUp size={16} className="text-(--text-secondary)" /> : <ChevronDown size={16} className="text-(--text-secondary)" />}
-              {isMinimized ? 'Expand tasks' : 'Collapse tasks'}
             </Dropdown.Item>
           )}
 

@@ -1,10 +1,10 @@
-import { Pin, PinOff, Plus, Save, X } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowUpDown, Check, Pencil, Pin, Plus, X } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
 
 import { AssignmentTask } from '@/pages/tasks/AssignmentTask';
 import ColumnDropdownMenu from '@/pages/tasks/components/ColumnDropdownMenu';
 import { ColumnMenu } from '@/modals/tasks/ColumnMenu';
-import { parseDateFromString } from '@/utils/dateUtils';
+import { DEFAULT_TASK_SORT, sortTasks, type TaskSortConfig } from '@/pages/tasks/sortTasks';
 
 interface AssignmentCardProps {
   id?: string;
@@ -24,6 +24,8 @@ interface AssignmentCardProps {
   onDeleteAssignment: () => void;
   onUpdateAssignment: (oldName: string, newName: string) => void;
   completedCount?: number;
+  /** The column's "Sort by" choice (defaults to deadline, earliest first) */
+  sort?: TaskSortConfig;
 }
 
 export const AssignmentCard = ({
@@ -42,65 +44,44 @@ export const AssignmentCard = ({
   onMoveToWorkspace,
   onDeleteAssignment,
   onUpdateAssignment,
+  completedCount = 0,
+  sort = DEFAULT_TASK_SORT,
 }: AssignmentCardProps) => {
   const [isEditing, setIsEditing] = useState(false);
   const [editedName, setEditedName] = useState(assignment);
-  const [isMinimized, setIsMinimized] = useState(false);
 
-  // Show at most 4 tasks, then scroll. Task heights vary (description, deadline, ...),
-  // so the limit is measured from the real 4th item instead of using a fixed number.
-  const VISIBLE_TASKS = 4;
-  const MIN_LIST_HEIGHT = '15rem';
-  const listRef = useRef<HTMLDivElement | null>(null);
-  const [listMaxHeight, setListMaxHeight] = useState<number | undefined>(undefined);
+  const sortedTasks = useMemo(() => sortTasks(tasks, sort), [tasks, sort]);
+  const isCustomSort = sort.type !== DEFAULT_TASK_SORT.type || sort.direction !== DEFAULT_TASK_SORT.direction;
 
-  useEffect(() => {
-    const list = listRef.current;
-    if (!list) return;
-    const measure = () => {
-      const items = Array.from(list.children) as HTMLElement[];
-      if (items.length <= VISIBLE_TASKS) {
-        setListMaxHeight(undefined);
-        return;
-      }
-      const first = items[0];
-      const last = items[VISIBLE_TASKS - 1];
-      if (!first || !last) return;
-      // +8: the bottom margin (mb-2) of the last visible task
-      setListMaxHeight(last.offsetTop + last.offsetHeight - first.offsetTop + 8);
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(list);
-    Array.from(list.children).forEach((child) => observer.observe(child));
-    return () => observer.disconnect();
-  }, [tasks, isMinimized]);
+  const openSortMenu = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    onSortClick(assignment, { x: rect.left, y: rect.bottom + 4 });
+  };
 
-  // Ordenar tareas por deadline (atrasadas primero, futuras después)
-  const sortedTasks = useMemo(() => {
-    return [...tasks].sort((a, b) => {
-      // Si no tienen deadline, ponerlas al final
-      if (!a.deadline && !b.deadline) return 0;
-      if (!a.deadline) return 1; // a va al final
-      if (!b.deadline) return -1; // b va al final
-      
-      // Convertir deadlines a Date para comparar
-      const dateA = parseDateFromString(a.deadline);
-      const dateB = parseDateFromString(b.deadline);
-      if (!dateA || !dateB) return 0;
+  const totalCount = tasks.length + completedCount;
+  const progress = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
 
-      // Ordenar de más antiguo (atrasado) a más nuevo (futuro)
-      return dateA.getTime() - dateB.getTime();
-    });
-  }, [tasks]);
+  // Set once a rename is saved or cancelled, so a trailing blur can't save it again
+  const renameDoneRef = useRef(false);
 
-  const handleToggleMinimize = () => {
-    setIsMinimized(!isMinimized);
+  const startEditing = () => {
+    renameDoneRef.current = false;
+    setEditedName(assignment);
+    setIsEditing(true);
+  };
+
+  const cancelEditing = () => {
+    renameDoneRef.current = true;
+    setEditedName(assignment);
+    setIsEditing(false);
   };
 
   const handleSave = () => {
-    if (editedName.trim() && editedName !== assignment) {
-      onUpdateAssignment(assignment, editedName);
+    if (renameDoneRef.current) return;
+    renameDoneRef.current = true;
+    const name = editedName.trim();
+    if (name && name !== assignment) {
+      onUpdateAssignment(assignment, name);
     }
     setIsEditing(false);
   };
@@ -109,8 +90,7 @@ export const AssignmentCard = ({
     if (e.key === 'Enter') {
       handleSave();
     } else if (e.key === 'Escape') {
-      setEditedName(assignment);
-      setIsEditing(false);
+      cancelEditing();
     }
   };
 
@@ -133,74 +113,102 @@ export const AssignmentCard = ({
   return (
     <div
       onDoubleClick={handleColumnDoubleClick}
-      className={`flex flex-col transition-all duration-200 relative cursor-pointer ${isMinimized ? 'h-fit minimized-column' : 'h-full'}`}
-      style={{
-        minHeight: isMinimized ? 'auto' : '100px',
-        padding: '0rem',
-      }}
+      // Square card (1:1) with a floor so narrow layouts still fit a few tasks; the list scrolls inside.
+      className="relative flex aspect-square min-h-72 cursor-pointer flex-col"
       data-column-id={assignment}
       data-testid={`column-${assignment}`}
     >
-      <div className="flex items-center justify-between w-full mb-2">
+      {/* Header: pin · name | add · menu, then a thin progress line */}
+      <div className="relative border-b border-(--border-primary)">
+        <div className="flex items-center justify-between gap-2 w-full px-3 py-2.5">
           <div className="flex items-center gap-2 min-w-0 flex-1">
             <button
               onClick={onTogglePin}
-              className="flex items-center justify-center p-0.5 rounded-md shrink-0"
+              className={`flex h-6 w-6 items-center justify-center rounded-md shrink-0 transition-colors ${
+                pinned
+                  ? 'text-(--accent-primary) hover:bg-(--accent-primary)/10'
+                  : 'text-(--text-secondary) hover:bg-(--accent-primary)/10 hover:text-(--accent-primary)'
+              }`}
               title={pinned ? "Unpin column" : "Pin column"}
+              aria-label={pinned ? "Unpin column" : "Pin column"}
+              aria-pressed={pinned}
             >
-              {pinned ? (
-                <Pin size={14} className="text-(--accent-primary) fill-(--accent-primary)" />
-              ) : (
-                <PinOff size={14} className="text-(--text-secondary)" />
-              )}
+              <Pin size={14} strokeWidth={pinned ? 2.5 : 2} />
             </button>
             {isEditing ? (
-              <div className="flex items-center gap-1 bg-(--bg-primary) rounded-md px-2 py-1">
+              // Rename: full-width field styled like the title; Enter/blur saves, Esc cancels
+              <div className="flex min-w-0 flex-1 items-center gap-1">
                 <input
                   type="text"
-                  className="bg-transparent border-b border-(--accent-primary) text-(--text-primary) focus:outline-none w-full min-w-[100px]"
                   value={editedName}
                   onChange={(e) => setEditedName(e.target.value)}
                   onKeyDown={handleKeyDown}
+                  onBlur={handleSave}
+                  onFocus={(e) => e.currentTarget.select()}
+                  maxLength={60}
                   autoFocus
+                  aria-label="Assignment name"
+                  className="min-w-0 flex-1 rounded-md border-2 border-(--accent-primary) bg-(--bg-primary) px-2 py-1 text-(length:--t-head,14px) font-bold uppercase tracking-wider text-(--text-primary) outline-none ring-0 focus:ring-0"
                 />
                 <button
-                  onClick={handleSave}
-                  className="text-green-500 hover:text-green-400 p-1"
-                  title="Save changes"
+                  type="button"
+                  // mousedown + preventDefault keeps the input from blurring (which would save) first
+                  onMouseDown={(e) => { e.preventDefault(); handleSave(); }}
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-green-500 hover:bg-green-500/10"
+                  title="Save (Enter)"
+                  aria-label="Save name"
                 >
-                  <Save size={16} />
+                  <Check size={16} strokeWidth={2.5} />
                 </button>
                 <button
-                  onClick={() => {
-                    setEditedName(assignment);
-                    setIsEditing(false);
-                  }}
-                  className="text-red-500 hover:text-red-400 p-1"
-                  title="Cancel"
+                  type="button"
+                  onMouseDown={(e) => { e.preventDefault(); cancelEditing(); }}
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-(--text-secondary) hover:bg-(--bg-primary) hover:text-(--text-primary)"
+                  title="Cancel (Esc)"
+                  aria-label="Cancel rename"
                 >
-                  <X size={16} />
+                  <X size={16} strokeWidth={2.5} />
                 </button>
               </div>
             ) : (
-              <div className="flex items-center gap-2 min-w-0">
-                <h3 className="font-bold text-(length:--t-head,13px) uppercase tracking-wider text-(--text-primary) truncate">
+              <div className="flex items-center gap-1 min-w-0">
+                <h3
+                  className="font-bold text-(length:--t-head,14px) uppercase tracking-wider text-(--text-primary) truncate"
+                  title={assignment}
+                >
                   {assignment}
                 </h3>
-                <span className="shrink-0 px-1.5 py-0.5 rounded-full text-(length:--t-meta,12px) font-semibold leading-none tabular-nums bg-(--accent-primary)/15 text-(--accent-primary)" title={`${tasks.length} pending`}>
-                  {tasks.length}
-                </span>
+                <button
+                  type="button"
+                  onClick={startEditing}
+                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-(--text-secondary) transition-opacity hover:bg-(--accent-primary)/10 hover:text-(--accent-primary) md:opacity-0 md:group-hover/column:opacity-100 md:focus-visible:opacity-100"
+                  title="Rename assignment"
+                  aria-label="Rename assignment"
+                >
+                  <Pencil size={14} />
+                </button>
               </div>
             )}
           </div>
-          <div className="flex items-center gap-1 shrink-0 ml-2">
+          <div className="flex items-center gap-0.5 shrink-0">
+            <button
+              type="button"
+              onClick={openSortMenu}
+              className={`flex h-7 w-7 items-center justify-center rounded-md transition-colors hover:bg-(--accent-primary)/10 hover:text-(--accent-primary) ${
+                isCustomSort ? 'text-(--accent-primary)' : 'text-(--text-secondary)'
+              }`}
+              title="Sort by"
+              aria-label="Sort tasks"
+            >
+              <ArrowUpDown size={16} />
+            </button>
             <button
               onClick={onAddTask}
-              className="p-2 rounded-lg transition-all duration-200 hover:scale-105 active:scale-95 bg-(--bg-secondary) hover:bg-(--bg-primary) text-(--text-secondary) hover:text-(--text-primary)"
+              className="flex h-7 w-7 items-center justify-center rounded-md text-(--text-secondary) transition-colors hover:bg-(--accent-primary)/10 hover:text-(--accent-primary) active:scale-95"
               title="Add task"
               aria-label="Add task"
             >
-              <Plus size={22} strokeWidth={2} />
+              <Plus size={18} strokeWidth={2.2} />
             </button>
             <ColumnDropdownMenu
               assignment={assignment}
@@ -208,39 +216,48 @@ export const AssignmentCard = ({
               onMoveToWorkspace={onMoveToWorkspace}
               columnMenu={columnMenu}
               onDeleteAssignment={onDeleteAssignment}
-              onEditAssignment={() => setIsEditing(true)}
+              onEditAssignment={startEditing}
               onSortClick={onSortClick}
-              isMinimized={isMinimized}
-              onToggleMinimize={handleToggleMinimize}
               isPinned={pinned}
               onTogglePin={onTogglePin}
             />
           </div>
+        </div>
+        {/* Progress: share of this assignment's tasks already completed */}
+        {totalCount > 0 && (
+          <div
+            className="absolute inset-x-0 -bottom-px h-0.5 bg-transparent"
+            role="progressbar"
+            aria-label={`${completedCount} of ${totalCount} tasks done`}
+            aria-valuenow={progress}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            title={`${completedCount} of ${totalCount} done`}
+          >
+            <div
+              className="h-full bg-(--accent-primary) transition-[width] duration-500 ease-out"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+        )}
       </div>
 
       <div
-        className={`relative flex-1 min-h-0 space-y-1.5 transition-all duration-200 hide-scrollbar pb-2 ${isMinimized ? 'hidden' : ''}`}
-        style={{
-          overflowY: 'auto',
-          maxHeight: listMaxHeight,
-          // Room for ~4 tasks even when there are fewer, so all cards look uniform
-          minHeight: isMinimized ? undefined : MIN_LIST_HEIGHT,
-          padding: '0 0 0.5rem 0',
-          position: 'relative',
-          zIndex: 1,
-        }}
+        className={`relative flex-1 min-h-0 space-y-1.5 transition-all duration-200 hide-scrollbar px-2 pt-2`}
+        style={{ overflowY: 'auto', position: 'relative', zIndex: 1 }}
       >
-        <div ref={listRef} className="task-list flex-1 min-h-0 h-full flex flex-col">
+        <div className="task-list flex-1 min-h-0 h-full flex flex-col">
           {sortedTasks.length === 0 ? (
-            <div
+            <button
+              type="button"
               onClick={onAddTask}
-              className="flex flex-1 flex-col items-center justify-center rounded-lg border-2 border-dashed border-(--border-primary) hover:border-(--accent-primary) hover:bg-(--bg-primary)/30 transition-all cursor-pointer group"
+              className="mb-2 flex flex-1 flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-(--border-primary) text-(--text-secondary) transition-colors hover:border-(--accent-primary) hover:text-(--accent-primary)"
             >
-              <Plus size={20} className="text-(--text-secondary) group-hover:text-(--accent-primary) mb-1 transition-colors" />
-              <span className="text-sm text-(--text-secondary) group-hover:text-(--text-primary) transition-colors">
-                No tasks yet — click to add
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-(--bg-primary)">
+                <Plus size={16} />
               </span>
-            </div>
+              <span className="text-sm">No tasks yet</span>
+            </button>
           ) : (
             sortedTasks.map((task) => (
               <AssignmentTask

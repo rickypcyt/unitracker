@@ -1,5 +1,6 @@
-import { Clock } from 'lucide-react';
-import { ReactElement } from 'react';
+import { Activity } from 'lucide-react';
+import { ReactElement, ReactNode } from 'react';
+import AllTimeStats from '@/pages/stats/AllTimeStats';
 import { useLaps } from '@/store/appStore';
 
 import useDemoMode from '@/utils/useDemoMode';
@@ -130,32 +131,28 @@ const PERIOD_COLORS: Record<string, string> = {
   'Last Year': '#14b8a6',
 };
 
-export const StatisticsGrid = ({ statsData }: { statsData: StatData }) => {
-  const maxMinutes = Math.max(1, ...periods.map(({ timeKey }) => statsData[timeKey] || 0));
+export const StatisticsGrid = ({ statsData, leading }: { statsData: StatData; leading?: ReactNode }) => {
   return (
     <section
-      aria-label="Study time by period"
+      aria-label="Overview"
       className="overflow-hidden rounded-2xl border-2 border-(--border-primary) bg-(--bg-secondary)"
     >
-      {/* Card header */}
-      <div className="flex items-center justify-between gap-3 border-b border-(--border-primary) px-4 py-3">
-        <div className="flex items-center gap-2">
-          <Clock size={16} className="text-(--accent-primary)" />
-          <h3 className="text-sm font-bold uppercase tracking-wider text-(--text-secondary)">Study time</h3>
-        </div>
-        <span className="text-xs tabular-nums text-(--text-secondary)">
-          {statsData.sessionsYear} sessions this year
-        </span>
+      {/* Card header — same style as the "Charts" card */}
+      <div className="flex items-center gap-2 border-b border-(--border-primary) px-4 py-3">
+        <Activity size={16} className="text-(--accent-primary)" />
+        <h3 className="text-sm font-bold uppercase tracking-wider text-(--text-secondary)">Overview</h3>
       </div>
 
-      {/* Cells separated by 1px dividers (gap reveals the border colour behind) */}
-      <div className="grid grid-cols-2 gap-px bg-(--border-primary) sm:grid-cols-3 lg:grid-cols-6">
+      {/* Cells separated by 1px dividers (gap reveals the border colour behind).
+          Lifetime cells (streak, pomodoros, tasks) come first, then the periods.
+          9 cells: 3 per row up to 2xl, a single row on very wide screens. */}
+      <div className="grid grid-cols-2 gap-px bg-(--border-primary) sm:grid-cols-3 2xl:grid-cols-9">
+        {leading}
         {periods.map(({ label, timeKey, sessionKey }) => {
           const color = PERIOD_COLORS[label] ?? 'var(--accent-primary)';
           const minutes = statsData[timeKey] || 0;
           const sessions = statsData[sessionKey] || 0;
           const active = minutes > 0;
-          const pct = Math.round((minutes / maxMinutes) * 100);
           return (
             <div key={label} className="flex flex-col gap-1.5 bg-(--bg-secondary) px-4 py-4">
               <div className="flex items-center gap-2">
@@ -175,15 +172,6 @@ export const StatisticsGrid = ({ statsData }: { statsData: StatData }) => {
               <span className="text-xs tabular-nums text-(--text-secondary)">
                 {sessions} {sessions === 1 ? 'session' : 'sessions'}
               </span>
-              <div
-                className="mt-1 h-1 w-full overflow-hidden rounded-full"
-                style={{ backgroundColor: `color-mix(in srgb, ${color} 15%, transparent)` }}
-              >
-                <div
-                  className="h-full rounded-full transition-all duration-500 ease-out"
-                  style={{ width: `${pct}%`, backgroundColor: color }}
-                />
-              </div>
             </div>
           );
         })}
@@ -199,7 +187,7 @@ const Statistics = (): ReactElement => {
   const statsData = useLapStats(isDemo ? demoLaps : laps);
 
   return (
-    <StatisticsGrid statsData={statsData} />
+    <StatisticsGrid statsData={statsData} leading={<AllTimeStats />} />
   );
 };
 

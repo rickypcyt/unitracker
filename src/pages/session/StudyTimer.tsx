@@ -1,5 +1,5 @@
-import SectionTitle from "@/components/ui/SectionTitle";
-import { Check, Flag, Pause, PictureInPicture, Play, RotateCcw, X } from "lucide-react";
+import { Check, Clock, Flag, Pause, PictureInPicture, Play, RotateCcw, X } from "lucide-react";
+import TimerPanelHeader, { timerHeaderBtnAccent } from "@/pages/session/components/TimerPanelHeader";
 import { MINI_PLAYER_OPEN_EVENT } from "@/utils/studyTimerRemote";
 import { createPortal } from "react-dom";
 import { SYNC_EVENTS, useEmitSyncEvents } from "@/hooks/session/useStudySync";
@@ -1096,12 +1096,20 @@ const StudyTimer = ({
   }];
   return <div className="flex flex-col h-full w-full">
       {/* Header */}
-      {hideHeader ? null : <div className="section-title justify-center relative w-full px-4 py-3">
-        <SectionTitle title={t("session.studyTimer.title")} tooltip="Tracks the time of your study session. Start a session, add lap notes and finish it to save it to your stats." size="sm" />
-        {showMiniPlayerButton && <button type="button" onClick={() => window.dispatchEvent(new CustomEvent(MINI_PLAYER_OPEN_EVENT))} className="absolute right-0 top-1/2 -translate-y-1/2 p-1 rounded-full text-(--text-secondary) hover:text-(--text-primary) transition-colors" aria-label={t("session.miniPlayer.openAria")} title={t("session.miniPlayer.openTitle")}>
-          <PictureInPicture size={20} />
-        </button>}
-      </div>}
+      {hideHeader ? null : (
+        <TimerPanelHeader
+          kind="study"
+          icon={Clock}
+          title={t("session.studyTimer.title")}
+          tooltip="Tracks the time of your study session. Start a session, add lap notes and finish it to save it to your stats."
+        >
+          {showMiniPlayerButton && (
+            <button type="button" onClick={() => window.dispatchEvent(new CustomEvent(MINI_PLAYER_OPEN_EVENT))} className={timerHeaderBtnAccent} aria-label={t("session.miniPlayer.openAria")} title={t("session.miniPlayer.openTitle")}>
+              <PictureInPicture size={18} />
+            </button>
+          )}
+        </TimerPanelHeader>
+      )}
 
       {/* Timer display - circular progress ring */}
       <div
@@ -1169,7 +1177,7 @@ const StudyTimer = ({
                 <circle cx="60" cy="60" r={radius} fill="none" stroke="var(--border-primary)" strokeWidth="5" opacity="0.5" />
                 <circle
                   cx="60" cy="60" r={radius} fill="none"
-                  stroke="#0A84FF" strokeWidth="5" strokeLinecap="round"
+                  stroke="var(--accent-primary)" strokeWidth="5" strokeLinecap="round"
                   strokeDasharray={isPaused ? circumference * 0.25 : circumference}
                   strokeDashoffset={isPaused ? circumference * 0.5 : circumference * (1 - hourProgress)}
                   className={`transition-all duration-300 ${isPaused ? 'animate-spin origin-center' : ''}`}
@@ -1179,23 +1187,23 @@ const StudyTimer = ({
               <div className="absolute inset-0 flex flex-col items-center justify-center">
                 <div className="flex items-center gap-0.5">
                   <span className={`text-lg font-mono font-bold tabular-nums leading-none ${
-                    isStudyRunningRedux ? 'text-accent-primary' : 'text-(--text-primary)'
+                    'text-(--accent-primary)'
                   }`}>
                     {h.toString().padStart(2, '0')}
                   </span>
                   <span className={`text-base font-mono font-bold leading-none ${
-                    isStudyRunningRedux ? 'text-accent-primary' : 'text-(--text-secondary)'
+                    'text-(--accent-primary)/60'
                   }`}>:</span>
                   <span className={`text-lg font-mono font-bold tabular-nums leading-none ${
-                    isStudyRunningRedux ? 'text-accent-primary' : 'text-(--text-primary)'
+                    'text-(--accent-primary)'
                   }`}>
                     {m.toString().padStart(2, '0')}
                   </span>
                   <span className={`text-base font-mono font-bold leading-none ${
-                    isStudyRunningRedux ? 'text-accent-primary' : 'text-(--text-secondary)'
+                    'text-(--accent-primary)/60'
                   }`}>:</span>
                   <span className={`text-lg font-mono font-bold tabular-nums leading-none ${
-                    isStudyRunningRedux ? 'text-accent-primary' : 'text-(--text-primary)'
+                    'text-(--accent-primary)'
                   }`}>
                     {s.toString().padStart(2, '0')}
                   </span>

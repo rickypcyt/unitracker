@@ -10,6 +10,8 @@ import ScratchPad from "@/pages/session/ScratchPad";
 import PendingTasks from "@/pages/session/PendingTasks";
 import MonthView from "@/pages/session/MonthView";
 import TimerCards from "@/pages/session/components/TimerCards";
+import SessionIdleCard from "@/pages/session/components/SessionIdleCard";
+import { useSessionId } from "@/hooks/session/useSessionId";
 import {
   getSessionLayout,
   SESSION_LAYOUT_EVENT,
@@ -25,6 +27,8 @@ const SessionPage = memo(() => {
   const resetKey = ui.resetKey;
 
   const [layout, setLayout] = useState<SessionLayoutId>(getSessionLayout);
+  // No active session → "Ready to focus?" card; once a session exists → the three timer cards.
+  const [activeSessionId] = useSessionId();
 
   useEffect(() => {
     const handler = () => setLayout(getSessionLayout());
@@ -79,7 +83,16 @@ const SessionPage = memo(() => {
           {t("session.loginToSync")}
         </button>
       )}
-      <TimerCards isSynced={isSynced} isRunning={isRunning} className={flat ? "2xl:contents" : ""} />
+      {/* No active session → "Ready to focus?" card. The timer cards stay mounted (just hidden) so
+          StudyTimer keeps handling the start/resume events and never remounts mid-start. */}
+      {!activeSessionId && (
+        <div className={`min-w-0 h-full ${flat ? "2xl:col-start-2 2xl:col-span-3 2xl:row-start-1" : ""}`}>
+          <SessionIdleCard />
+        </div>
+      )}
+      <div className={activeSessionId ? (flat ? "2xl:contents" : "") : "hidden"}>
+        <TimerCards isSynced={isSynced} isRunning={isRunning} className={flat ? "2xl:contents" : ""} />
+      </div>
     </div>
   );
   const timersSection = renderTimers();

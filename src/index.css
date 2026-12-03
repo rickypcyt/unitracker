@@ -30,7 +30,8 @@
   --color-bg-tertiary: #2c2c2e;
   --color-bg-surface: #3a3a3c;
   --color-bg-highlight: #48484a;
-  --color-accent-primary: #0a84ff;
+  /* follows the user's accent color (set at runtime on :root); blue fallback */
+  --color-accent-primary: var(--accent-primary, #0a84ff);
   --color-accent-secondary: #0071e3;
   --color-accent-tertiary: #0077ed;
   --color-accent-deep: #004aad;
@@ -486,15 +487,6 @@
   .df-time-label { 
     font-size: 12px; 
   }
-}
-
-/* CSS for minimized columns */
-.minimized-column {
-  height: fit-content !important;
-}
-
-.minimized-column > div {
-  height: fit-content !important;
 }
 
 /* #1793d1 archlinux color */
@@ -1220,24 +1212,19 @@
 .timer-ctrl-btn-primary {
   width: 3rem;
   height: 3rem;
-  color: #0A84FF;
-  border: 2px solid #0A84FF;
+  color: var(--accent-primary);
+  border: 2px solid var(--accent-primary);
   border-radius: 9999px;
 }
 
 .timer-ctrl-btn-primary:hover:not(:disabled) {
-  color: #0A84FF;
-  border-color: #0A84FF;
-  background-color: rgba(10, 132, 255, 0.12);
-  box-shadow: 0 0 0 4px rgba(10, 132, 255, 0.15);
+  color: var(--accent-primary);
+  border-color: var(--accent-primary);
+  background-color: color-mix(in srgb, var(--accent-primary) 12%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-primary) 15%, transparent);
 }
 
-/* Study panel secondary controls (reset, flag, finish, cancel) - blue hover */
-.timer-panel-study .timer-ctrl-btn:hover:not(:disabled) {
-  color: #0A84FF;
-  border-color: #0A84FF;
-  background-color: rgba(10, 132, 255, 0.1);
-}
+
 
 /* Pomodoro-specific primary button - red */
 .timer-ctrl-btn-pomo {
@@ -1675,8 +1662,8 @@
 }
 
 .timer-panel-label-study {
-  color: #0A84FF;
-  background-color: rgba(10, 132, 255, 0.08);
+  color: var(--accent-primary);
+  background-color: color-mix(in srgb, var(--accent-primary) 8%, transparent);
 }
 
 .timer-panel-label-pomo {
@@ -2837,9 +2824,9 @@ input.no-spinners {
    so small text never gets tiny on a large screen. */
 .tasks-ui {
   --t-page-title: clamp(1.5rem, 1.2rem + 0.5vw, 2rem);        /* 24 → 32px */
-  --t-title: clamp(0.875rem, 0.692rem + 0.251vw, 1.125rem);   /* task titles, search: 14 → 18px */
-  --t-head: clamp(0.78rem, 0.634rem + 0.209vw, 1rem);         /* column / section headers: 12.5 → 16px */
-  --t-meta: clamp(0.75rem, 0.636rem + 0.188vw, 0.97rem);      /* chips, pills, counts: 12 → 15.5px */
+  --t-title: clamp(0.9375rem, 0.75rem + 0.26vw, 1.1875rem);   /* task titles, search: 15 → 19px */
+  --t-head: clamp(0.84rem, 0.69rem + 0.21vw, 1.0625rem);       /* column / section headers: 13.5 → 17px */
+  --t-meta: clamp(0.8125rem, 0.69rem + 0.19vw, 1rem);          /* chips, pills, counts: 13 → 16px */
 }
 
 /* Scratchpad is the one place that stays monospace (Arial everywhere else) */

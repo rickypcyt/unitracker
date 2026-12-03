@@ -107,15 +107,15 @@ export const TaskItem: React.FC<TaskItemProps> = ({
             case 'easy':
                 if (type === 'bg') return 'bg-green-500/15';
                 if (type === 'border') return 'border-green-500';
-                return 'text-[#00FF41]';
+                return 'text-green-500';
             case 'medium':
                 if (type === 'bg') return 'bg-blue-500/15';
                 if (type === 'border') return 'border-blue-500';
-                return 'text-[#00BFFF]';
+                return 'text-blue-500';
             case 'hard':
                 if (type === 'bg') return 'bg-red-500/15';
                 if (type === 'border') return 'border-red-500';
-                return 'text-[#FF003C]';
+                return 'text-red-500';
             default:
                 if (type === 'bg') return 'bg-(--bg-secondary)';
                 if (type === 'border') return 'border-(--border-primary)';
@@ -159,14 +159,19 @@ export const TaskItem: React.FC<TaskItemProps> = ({
     };
 
     
-    const chip = "inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-(length:--t-meta,12px) font-medium leading-none whitespace-nowrap";
+    const hasMeta =
+        (task.recurrence_type === 'weekly' && !!task.recurrence_weekdays?.length) ||
+        (!!task.deadline && task.deadline !== '') ||
+        (!task.completed && !!task.activetask);
+
+    const chip = "inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-(length:--t-meta,13px) font-medium leading-none whitespace-nowrap";
     const deadlineColor = task.deadline && task.deadline !== ''
         ? (isTaskForToday(task.deadline) ? 'text-green-500' : getDeadlineColor(task.deadline))
         : 'text-(--text-secondary)';
 
     return (
         <div
-            className={`group relative grid grid-cols-[auto_minmax(0,1fr)] pl-1 pr-2 py-1.5 rounded-lg cursor-pointer gap-2 items-center overflow-hidden
+            className={`group relative grid grid-cols-[auto_minmax(0,1fr)] pl-2 pr-3 py-2.5 rounded-xl cursor-pointer gap-2.5 items-center overflow-hidden
                 bg-(--bg-primary) border border-(--border-primary)
                 focus:outline-none
                 ${task.completed ? 'opacity-50' : ''}
@@ -182,30 +187,29 @@ export const TaskItem: React.FC<TaskItemProps> = ({
                     onClick={handleToggleClick}
                     onMouseDown={(e) => e.stopPropagation()}
                     onTouchStart={(e) => e.stopPropagation()}
-                    className="bg-transparent border-none cursor-pointer flex items-center justify-start focus:outline-none rounded-full h-6 w-6"
+                    className="bg-transparent border-none cursor-pointer flex items-center justify-center focus:outline-none rounded-full h-7 w-7"
                     aria-label={task.completed ? "Mark as incomplete" : "Mark as complete"}
                 >
                     {task.completed ? (
-                        <CheckCircle2 className="text-(--accent-primary)" size={18} strokeWidth={2.2} />
+                        <CheckCircle2 className="text-(--accent-primary)" size={20} strokeWidth={2.2} />
                     ) : (
-                        <Circle className={getDifficultyColor(task.difficulty || 'medium')} size={18} strokeWidth={2.2} />
+                        <Circle className={getDifficultyColor(task.difficulty || 'medium')} size={20} strokeWidth={2.2} />
                     )}
                 </button>
             </div>
 
             {/* Contenido principal */}
-            <div className="col-start-2 row-start-1 min-w-0 flex flex-col justify-center gap-1">
-                {/* Row 1: Assignment + Title, with the actions right after the end of the title
-                    (not pinned to the far right, so they're easy to spot and hard to hit by accident) */}
-                <div className="w-full flex items-center gap-2">
-                    <div className="flex min-w-0 items-center gap-2">
+            <div className="col-start-2 row-start-1 min-w-0 flex flex-col justify-center gap-1.5">
+                {/* Row 1: Assignment + Title on the left, edit / delete pinned to the right */}
+                <div className="w-full flex items-center justify-between gap-2">
+                    <div className="flex min-w-0 flex-1 items-center gap-2">
                         {showAssignment && task.assignment && (
-                            <span className="shrink-0 truncate text-(--accent-primary) text-(length:--t-meta,12px) font-semibold uppercase tracking-wide max-w-[40%]">
+                            <span className="shrink-0 truncate text-(--accent-primary) text-(length:--t-meta,13px) font-semibold uppercase tracking-wide max-w-[40%]">
                                 {task.assignment}
                             </span>
                         )}
                         <span
-                            className={`min-w-0 font-medium text-(length:--t-title,14px) leading-snug overflow-hidden text-ellipsis line-clamp-2 ${
+                            className={`min-w-0 font-medium text-(length:--t-title,15px) leading-snug overflow-hidden text-ellipsis line-clamp-2 ${
                                 task.completed
                                     ? "line-through text-(--text-secondary)"
                                     : "text-(--text-primary)"
@@ -215,36 +219,36 @@ export const TaskItem: React.FC<TaskItemProps> = ({
                             {task.title}
                         </span>
                     </div>
-                    <div className="flex items-center gap-0.5 shrink-0 opacity-70">
+                    <div className="ml-auto flex items-center gap-0.5 shrink-0">
                         <button
                             onClick={(e) => { e.stopPropagation(); e.preventDefault(); onEditTask(task); }}
                             onMouseDown={(e) => e.stopPropagation()}
-                            className="p-0.5 rounded-md text-(--text-secondary)"
+                            className="p-1 rounded-md text-(--text-secondary) hover:text-(--text-primary) hover:bg-(--bg-secondary) transition-colors"
                             title="Edit task"
                             aria-label="Edit task"
                         >
-                            <Pencil size={13} />
+                            <Pencil size={15} />
                         </button>
                         {onDelete && (
                             <button
                                 onClick={(e) => { e.stopPropagation(); e.preventDefault(); onDelete(task.id); }}
                                 onMouseDown={(e) => e.stopPropagation()}
-                                className="p-0.5 rounded-md text-(--text-secondary)"
+                                className="p-1 rounded-md text-(--text-secondary) hover:text-red-500 hover:bg-red-500/10 transition-colors"
                                 title="Delete task"
                                 aria-label="Delete task"
                             >
-                                <Trash2 size={13} />
+                                <Trash2 size={15} />
                             </button>
                         )}
                     </div>
                 </div>
 
-                {/* Row 2: meta chips — deadline / recurrence / time */}
-                <div className="flex flex-wrap items-center gap-x-1 gap-y-1 min-w-0">
+                {/* Row 2: meta chips — deadline / recurrence / time (hidden when the task has none) */}
+                {hasMeta && <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 min-w-0">
                 {task.recurrence_type === 'weekly' && task.recurrence_weekdays && task.recurrence_weekdays.length > 0 ? (
                     <>
                         <span className={`${chip} text-(--accent-primary)`} style={{ backgroundColor: 'color-mix(in srgb, currentColor 10%, transparent)' }}>
-                            <Zap size={11} className="shrink-0" />
+                            <Zap size={13} className="shrink-0" />
                             <span className="truncate max-w-48">{formatRecurrenceText(task.recurrence_weekdays)}</span>
                         </span>
                         {task.start_at && (
@@ -265,16 +269,14 @@ export const TaskItem: React.FC<TaskItemProps> = ({
                             </span>
                         )}
                     </>
-                ) : (
-                    <span className={`${chip} text-(--text-secondary) opacity-50`}>No deadline</span>
-                )}
+                ) : null}
                 {/* Only the "Working on this" flag is shown; there are no other statuses */}
                 {!task.completed && task.activetask && (
                     <span className="ml-auto">
                         <ActiveTaskPill task={task} />
                     </span>
                 )}
-                </div>
+                </div>}
 
             </div>
 

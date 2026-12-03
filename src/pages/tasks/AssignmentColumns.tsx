@@ -1,4 +1,5 @@
 import { ChevronDown, ChevronRight, Plus } from 'lucide-react';
+import type { TaskSortConfig } from '@/pages/tasks/sortTasks';
 import { useState } from 'react';
 
 import { AssignmentCard } from './AssignmentCard';
@@ -29,6 +30,8 @@ interface AssignmentColumnsProps {
   onEditTask: (task: any) => void;
   onTaskContextMenu: (e: React.MouseEvent, task: any) => void;
   onSortClick: (assignmentId: string, position: { x: number; y: number }) => void;
+  /** Per-assignment "Sort by" choice, keyed by assignment name */
+  sortConfig?: Record<string, TaskSortConfig>;
   columnMenu: any;
   onCloseColumnMenu: () => void;
   onMoveToWorkspace: (assignment: string) => void;
@@ -50,6 +53,7 @@ export const AssignmentColumns: React.FC<AssignmentColumnsProps & { children?: R
   onEditTask,
   onTaskContextMenu,
   onSortClick,
+  sortConfig = {},
   columnMenu,
   onCloseColumnMenu,
   onMoveToWorkspace,
@@ -143,7 +147,7 @@ export const AssignmentColumns: React.FC<AssignmentColumnsProps & { children?: R
   const renderColumn = (column: { id: string; title: string; tasks: any[]; assignmentName: string }) => (
           <div
             key={column.id}
-            className="task-column mb-3 w-full break-inside-avoid rounded-2xl border border-(--border-primary) bg-(--bg-secondary)/40 p-2.5"
+            className="task-column group/column mb-3 w-full break-inside-avoid overflow-hidden rounded-2xl border-2 border-(--border-primary) bg-(--bg-secondary)"
             onDoubleClick={() => onAssignmentDoubleClick?.(column.assignmentName)}
           >
             <AssignmentCard
@@ -158,6 +162,7 @@ export const AssignmentColumns: React.FC<AssignmentColumnsProps & { children?: R
               onEditTask={onEditTask}
               onTaskContextMenu={onTaskContextMenu}
               onSortClick={onSortClick}
+              {...(sortConfig[column.assignmentName] ? { sort: sortConfig[column.assignmentName] } : {})}
               columnMenu={columnMenu?.assignmentId === column.assignmentName ? columnMenu : null}
               onCloseColumnMenu={onCloseColumnMenu}
               onMoveToWorkspace={() => onMoveToWorkspace(column.assignmentName)}

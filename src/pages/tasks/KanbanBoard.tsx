@@ -173,10 +173,6 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ columnCount = 1, query
   const [showDeleteAssignmentModal, setShowDeleteAssignmentModal] = useState(false);
   const [assignmentToDelete, setAssignmentToDelete] = useState<string | null>(null);
 
-  const [taskOrder, setTaskOrder] = useState<Record<string, string[]>>(() => {
-    const savedTaskOrder = localStorage.getItem('kanbanTaskOrder');
-    return savedTaskOrder ? JSON.parse(savedTaskOrder) : {};
-  });
 
   const [sortMenu, setSortMenu] = useState<SortMenuState | null>(null);
   const [columnMenu, setColumnMenu] = useState<ColumnMenuState | null>(null);
@@ -214,81 +210,17 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ columnCount = 1, query
     setColumnMenu(null);
   };
 
+  // Save the column's "Sort by" choice; AssignmentCard applies it (see sortTasks)
   const handleSelectSort = useCallback((assignmentId: string, sortType: string, sortDirection: string = 'asc') => {
-    const currentConfig = assignmentSortConfig[assignmentId];
-    let direction = sortDirection;
-
-    // If same sort type is selected, toggle direction
-    if (currentConfig?.type === sortType) {
-      direction = currentConfig.direction === 'asc' ? 'desc' : 'asc';
-    }
-
-    const newAssignmentSortConfig = {
-        ...assignmentSortConfig,
-        [assignmentId]: { type: sortType, direction: direction }
-    };
-    setAssignmentSortConfig(newAssignmentSortConfig);
-    localStorage.setItem('kanbanAssignmentSortConfig', JSON.stringify(newAssignmentSortConfig));
-
-    const tasksInAssignment = incompletedByAssignment[assignmentId] || [];
-    const sortedTasks = [...tasksInAssignment];
-
-    switch (sortType) {
-      case 'alphabetical': {
-        sortedTasks.sort((a: any, b: any) => a.title.localeCompare(b.title));
-        if (direction === 'desc') {
-          sortedTasks.reverse();
-        }
-        break;
-      }
-      case 'deadline': {
-        sortedTasks.sort((a: any, b: any) => {
-          if (!a.deadline && !b.deadline) return 0;
-          if (!a.deadline) return 1;
-          if (!b.deadline) return -1;
-          return new Date(a.deadline).getTime() - new Date(b.deadline).getTime();
-        });
-        if (direction === 'desc') {
-          sortedTasks.reverse();
-        }
-        break;
-      }
-      case 'difficulty': {
-        const difficultyOrder: Record<string, number> = { 'easy': 1, 'medium': 2, 'hard': 3 };
-        sortedTasks.sort((a: any, b: any) => {
-          const aDifficulty = difficultyOrder[a.difficulty?.toLowerCase()] || 4;
-          const bDifficulty = difficultyOrder[b.difficulty?.toLowerCase()] || 4;
-          return aDifficulty - bDifficulty;
-        });
-        if (direction === 'desc') {
-          sortedTasks.reverse();
-        }
-        break;
-      }
-      case 'dateAdded': {
-        sortedTasks.sort((a: any, b: any) => {
-          const dateA = new Date(a.created_at).getTime();
-          const dateB = new Date(b.created_at).getTime();
-          return dateA - dateB;
-        });
-        if (direction === 'desc') {
-          sortedTasks.reverse();
-        }
-        break;
-      }
-      default:
-        break;
-    }
-
-    setTaskOrder(prevOrder => ({
-      ...prevOrder,
-      [assignmentId]: sortedTasks.map((task: any) => task.id)
-    }));
-    localStorage.setItem('kanbanTaskOrder', JSON.stringify({
-      ...taskOrder,
-      [assignmentId]: sortedTasks.map((task: any) => task.id)
-    }));
-  }, [assignmentSortConfig, incompletedByAssignment, taskOrder]);
+    setAssignmentSortConfig(prev => {
+      const current = prev[assignmentId];
+      // Picking the same sort type again flips the direction
+      const direction = current?.type === sortType ? (current.direction === 'asc' ? 'desc' : 'asc') : sortDirection;
+      const next = { ...prev, [assignmentId]: { type: sortType, direction } };
+      localStorage.setItem('kanbanAssignmentSortConfig', JSON.stringify(next));
+      return next;
+    });
+  }, []);
 
   const handleTogglePin = (assignment: string) => {
     togglePin(assignment);
@@ -531,6 +463,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ columnCount = 1, query
             onEditTask={handleEditTask}
             onTaskContextMenu={handleTaskContextMenu}
             onSortClick={handleSortClick}
+            sortConfig={assignmentSortConfig}
             columnMenu={columnMenu}
             onCloseColumnMenu={handleCloseColumnMenu}
             onMoveToWorkspace={handleMoveToWorkspace}

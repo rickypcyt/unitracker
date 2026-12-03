@@ -369,26 +369,28 @@ const HabitsPage = memo(() => {
         </button>
       </div>
 
-      {/* Stat cards */}
+      {/* Stats strip — same look as the Stats page: hairline-divided cells, label · value · context */}
       {displayHabits.length > 0 && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mb-5">
+        <section
+          aria-label={t('habits.title')}
+          className="mb-5 grid grid-cols-2 gap-0.5 overflow-hidden rounded-2xl border-2 border-(--border-primary) bg-(--border-primary) bg-clip-padding sm:grid-cols-4"
+        >
           {[
-            { icon: Flame, value: stats.topStreak, label: t('habits.currentStreak') },
-            { icon: Trophy, value: stats.bestStreak, label: t('habits.bestStreak') },
-            { icon: Target, value: `${stats.weekCompletionRate}%`, label: t('habits.thisWeek') },
-            { icon: Check, value: stats.totalCompletions, label: t('habits.totalCompletions') },
-          ].map(({ icon: Icon, value, label }) => (
-            <div key={label} className="flex items-center gap-3 rounded-xl border border-(--border-primary) bg-(--bg-primary) px-3 py-2.5 sm:px-4 sm:py-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-(--accent-primary)/10 text-(--accent-primary)">
-                <Icon size={18} />
-              </span>
-              <div className="min-w-0">
-                <div className="text-xl font-bold leading-tight tabular-nums text-(--text-primary)">{value}</div>
-                <div className="truncate text-xs text-(--text-secondary)">{label}</div>
+            { icon: Flame, value: stats.topStreak, label: t('habits.currentStreak'), sub: t('habits.statDays', { count: stats.topStreak }) },
+            { icon: Trophy, value: stats.bestStreak, label: t('habits.bestStreak'), sub: t('habits.statDays', { count: stats.bestStreak }) },
+            { icon: Target, value: `${stats.weekCompletionRate}%`, label: t('habits.thisWeek'), sub: t('habits.statWeekDone', { done: stats.weekCompleted, total: stats.weekTotal }) },
+            { icon: Check, value: stats.totalCompletions, label: t('habits.totalCompletions'), sub: t('habits.statAllTime') },
+          ].map(({ icon: Icon, value, label, sub }) => (
+            <div key={label} className="flex min-w-0 flex-col gap-1.5 bg-(--bg-secondary) px-4 py-4">
+              <div className="flex min-w-0 items-center gap-2">
+                <Icon size={14} className="shrink-0 text-(--accent-primary)" />
+                <span className="truncate text-xs font-semibold uppercase tracking-wide text-(--text-secondary)">{label}</span>
               </div>
+              <span className="text-xl font-bold leading-tight tabular-nums text-(--text-primary) sm:text-2xl">{value}</span>
+              <span className="truncate text-xs tabular-nums text-(--text-secondary)">{sub}</span>
             </div>
           ))}
-        </div>
+        </section>
       )}
 
       {/* Weekly content */}

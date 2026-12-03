@@ -1,10 +1,11 @@
-import { AlertCircle, CheckCircle, CheckCircle2, Clock, Info, Loader2, Pause, Play, Plus, Search, Target, X } from 'lucide-react';
+import { AlertCircle, CheckCircle, CheckCircle2, Clock, Info, Loader2, Pause, Play, Plus, Search, Share2, Target, X } from 'lucide-react';
 import React, { useEffect, useMemo, useState } from 'react';
 import { format, isValid, parseISO } from 'date-fns';
 
 import BaseModal from '@/modals/shared/BaseModal';
+import ShareSessionModal from '@/modals/session/ShareSessionModal';
 import { Task } from '@/pages/tasks/task';
-import { formatHMS } from '@/utils/timeUtils';
+import { durationToSeconds, formatHMS } from '@/utils/timeUtils';
 import { getLocalDateString } from '@/utils/dateUtils';
 import { toast } from 'sonner';
 import { StudyService, SessionTaskService } from '@/services/StudyService';
@@ -64,6 +65,7 @@ const FinishSessionModal: React.FC<FinishSessionModalProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [showPicker, setShowPicker] = useState(false);
   const [pickerQuery, setPickerQuery] = useState('');
+  const [isShareOpen, setIsShareOpen] = useState(false);
 
   useEffect(() => {
     if (isOpen && sessionId) void loadAll();
@@ -330,11 +332,23 @@ const FinishSessionModal: React.FC<FinishSessionModalProps> = ({
         </div>}
 
       <div className="mt-6 flex justify-end gap-3">
+        <button onClick={() => setIsShareOpen(true)} disabled={isLoading || !sessionStats} className="mr-auto px-4 py-2 rounded-lg font-medium transition-colors flex items-center gap-2 border-2 border-(--border-primary) text-(--text-primary) hover:bg-(--bg-secondary) disabled:opacity-50 disabled:cursor-not-allowed" title="Share this session as an image">
+          <Share2 size={16} /> Share
+        </button>
         <button onClick={onClose} disabled={isFinishing} className="cancel-button border-2 disabled:opacity-50 disabled:cursor-not-allowed">Cancel</button>
         <button onClick={handleFinish} disabled={isFinishing || isLoading} className="px-4 py-2 rounded-lg font-medium transition-colors duration-200 flex items-center justify-center gap-2 border-2 border-(--accent-primary) bg-transparent text-(--accent-primary) hover:bg-(--accent-primary)/10 disabled:opacity-50 disabled:cursor-not-allowed">
           {isFinishing ? <><Loader2 size={16} className="animate-spin" /> Finishing...</> : <span>Finish Session</span>}
         </button>
       </div>
+
+      {isShareOpen && <ShareSessionModal
+          isOpen
+          onClose={() => setIsShareOpen(false)}
+          sessionTitle={sessionTitle.trim() || 'Untitled Session'}
+          durationSeconds={durationToSeconds(getDurationFromTimer())}
+          pomodoros={sessionStats?.pomodorosCompleted ?? 0}
+          tasksDone={doneCount}
+        />}
     </BaseModal>;
 };
 
