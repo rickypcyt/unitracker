@@ -26,14 +26,13 @@ UniTracker is an open-source, all-in-one app that combines a Pomodoro timer, tas
 - **Tags & Deadlines** — Flexible labeling and due date support.
 
 ### Calendar
-- **Unified View** — Tasks and focus sessions displayed together in a monthly, weekly, or daily calendar.
-- **Google Calendar Export** — Export your schedule in one click.
+- **Month View** — See your tasks laid out by day right on the session page, filtered by workspace.
 
 ### Analytics
 - **Time Stats** — Visualize tracked hours, pomodoros completed, and session frequency.
 - **Streaks** — Track daily consistency and build momentum.
 - **Shareable Streak Cards** — Export your study streak as a branded PNG and share it on Discord, WhatsApp, or anywhere.
-- **Productivity Trends** — Charts powered by Recharts and Chart.js.
+- **Productivity Trends** — Charts powered by Recharts.
 
 ### Notes & Habits
 - **Markdown Notes** — Rich text editor with live preview (powered by TipTap).
@@ -62,22 +61,24 @@ UniTracker is an open-source, all-in-one app that combines a Pomodoro timer, tas
 
 | Category | Technology |
 | --- | --- |
-| **Framework** | React 18 with TypeScript |
-| **Build Tool** | Vite (with SWC for fast compilation) |
-| **Styling** | Tailwind CSS 3.4 with CSS custom properties for theming |
-| **State Management** | Zustand |
-| **Routing** | React Router DOM v7 |
+| **Framework** | React 19 with TypeScript (strict) |
+| **Build Tool** | Vite 7 (SWC) |
+| **Styling** | Tailwind CSS 4 + HeroUI, CSS custom properties for theming |
+| **State** | Zustand (client state) + TanStack Query (server state) |
+| **Forms & Validation** | React Hook Form + Zod |
+| **Routing** | React Router v7 |
 | **Backend & Auth** | Supabase (PostgreSQL, Auth, Realtime) |
-| **Animations** | Framer Motion |
-| **Charts** | Recharts & Chart.js |
+| **Charts** | Recharts |
 | **Rich Text** | TipTap |
 | **Audio** | Tone.js (Web Audio API) |
-| **Drag & Drop** | dnd-kit |
-| **Email** | Resend + React Email |
+| **AI** | Google Gemini (`@google/genai`) |
+| **Email** | React Email + Resend API |
+| **i18n** | i18next (English, Spanish, Hindi) |
+| **Observability** | PostHog, Sentry, Vercel Analytics |
 | **PWA** | vite-plugin-pwa |
 | **Mobile** | Capacitor (Android) |
-| **Testing** | Vitest (unit) + Playwright (E2E) |
-| **Linting** | ESLint 9 + Husky + lint-staged |
+| **Testing** | Vitest + Testing Library (unit), Playwright (E2E) |
+| **Code Quality** | ESLint 9, knip, Husky + lint-staged |
 | **Icons** | Lucide React |
 | **Deployment** | Vercel |
 
@@ -85,20 +86,17 @@ UniTracker is an open-source, all-in-one app that combines a Pomodoro timer, tas
 
 ## Architecture
 
-UniTracker is built as a single-page application with lazy-loaded routes for optimal performance:
+The code in `src/` is organized **by feature**: everything a feature needs (its page, components, hooks and modals) lives together under `src/features/<feature>/`. Code used by several features lives in `src/shared/`, and the data layer (services, store, schemas) is shared app-wide.
 
-- **`src/pages/`** — Page-level components (Session, Tasks, Calendar, Stats, Habits, Notes, Landing).
-- **`src/components/`** — Shared UI components (TimerSettings, OnboardingGuide, tooltips, etc.).
-- **`src/store/`** — Zustand store managing global state (tasks, workspaces, UI state, sync settings).
-- **`src/hooks/`** — Custom hooks for auth, task board logic, and friend management.
-- **`src/modals/`** — Reusable modal components built on a shared `BaseModal` pattern.
-- **`src/utils/`** — Supabase client, noise context, and utility functions.
-- **`src/navigation/`** — Navigation system with context-based routing.
-- **`api/`** — Serverless API routes (AI task generator via the Gemini API, email sending via Resend).
+- **`src/features/`** — One folder per feature (`tasks`, `session`, `notes`, `habits`, `stats`, `workspaces`, `settings`, `profile`, `auth`, `landing`, …). Routes are lazy-loaded per feature.
+- **`src/shared/`** — Cross-feature building blocks: UI primitives, layout (sidebar, footer), the `BaseModal` system, the rich-text editor, generic hooks and utilities.
+- **`src/services/`** — Supabase data access, one service per domain (`TaskService`, `StudyService`, …).
+- **`src/store/`** — Zustand store with selective subscription hooks (`useTasks`, `useWorkspace`, `useUi`, …) to minimize re-renders.
+- **`src/schemas/`** — Zod schemas; the domain types in `src/types/` are inferred from them.
+- **`src/lib/`** — Infrastructure clients (Supabase, React Query).
+- **`api/`** — Vercel serverless functions (AI task generation via Gemini, transactional email).
 
-The app uses a **CSS custom property theming system** defined in `src/index.css` that supports light/dark modes through `--bg-primary`, `--bg-secondary`, `--text-primary`, `--accent-primary`, and more — ensuring consistent styling across all components.
-
-State is managed globally through **Zustand** with selective subscription hooks (e.g., `useTasks`, `useWorkspace`, `useUi`) to minimize re-renders. Data persistence is handled through **Supabase** for authenticated users, with localStorage fallback for offline/demo mode.
+Theming uses **CSS custom properties** defined in `src/index.css` (`--bg-primary`, `--text-primary`, `--accent-primary`, …) for light/dark modes and custom accent colors. Data is persisted in **Supabase** for signed-in users, with a localStorage fallback for offline and demo mode.
 
 ---
 
@@ -140,6 +138,7 @@ bun run dev
 | `type-check` | Run TypeScript compiler in check mode |
 | `lint` | Run ESLint |
 | `lint:fix` | Run ESLint with auto-fix |
+| `knip` | Find unused files, exports and dependencies |
 | `test` | Run unit tests (Vitest) |
 | `test:watch` | Run tests in watch mode |
 | `test:e2e` | Run Playwright E2E tests |
@@ -152,25 +151,45 @@ bun run dev
 ```
 unitracker/
 ├── src/
-│   ├── pages/           # Page components
-│   │   ├── session/     # Timer dashboard (Pomodoro, Study, Countdown, Noise)
-│   │   ├── tasks/       # Kanban board & task management
-│   │   ├── calendar/    # Calendar views (month, week, day)
-│   │   ├── stats/       # Analytics & charts
-│   │   ├── habits/      # Habit tracker
-│   │   ├── notes/       # Markdown notes
-│   │   └── landing/     # Marketing pages (home, pricing, compare, blog)
-│   ├── components/      # Shared components
-│   ├── store/           # Zustand global store
-│   ├── hooks/           # Custom React hooks
-│   ├── modals/          # Modal components
-│   ├── utils/           # Utilities (Supabase, noise, etc.)
-│   ├── navigation/      # Navigation system
-│   └── constants/       # App constants & config
-├── api/                 # Serverless functions (AI, email)
-├── e2e/                 # Playwright E2E tests
-├── public/              # Static assets (icons, sounds, robots.txt)
-└── ...config files
+│   ├── features/
+│   │   ├── session/      # Timers (Pomodoro, Study, Countdown), noise, scratchpad
+│   │   │   ├── components/
+│   │   │   ├── hooks/
+│   │   │   ├── modals/
+│   │   │   └── SessionPage.tsx
+│   │   ├── tasks/        # Kanban board, task forms, AI task creation (ai/)
+│   │   ├── notes/        # Markdown notes
+│   │   ├── habits/       # Habit tracker
+│   │   ├── stats/        # Analytics, charts, leaderboard
+│   │   ├── workspaces/   # Workspaces and members
+│   │   ├── settings/     # Settings, theming, changelog, data import/export
+│   │   ├── profile/      # Profile and friends
+│   │   ├── auth/         # Login, invites, referrals
+│   │   ├── landing/      # Marketing and SEO pages
+│   │   ├── demo/         # Demo mode (no account needed)
+│   │   ├── onboarding/   # Product tour
+│   │   ├── admin/        # Admin dashboard
+│   │   └── legal/        # Terms and privacy
+│   ├── shared/
+│   │   ├── components/   # ui/, layout/, modals/, editor/
+│   │   ├── context/      # Navigation context
+│   │   ├── hooks/        # Generic hooks (useLocalStorage, useMediaQuery, …)
+│   │   └── utils/        # Date/time helpers, notifications, haptics
+│   ├── services/         # Supabase data access per domain
+│   ├── store/            # Zustand global store
+│   ├── schemas/          # Zod schemas
+│   ├── types/            # Domain types
+│   ├── lib/              # Supabase and React Query clients
+│   ├── i18n/             # Translations (en, es, hi)
+│   ├── emails/           # React Email templates
+│   ├── App.tsx
+│   └── main.tsx
+├── api/                  # Vercel serverless functions (AI, email)
+├── e2e/                  # Playwright E2E tests
+├── supabase/             # Database migrations
+├── scripts/              # Maintenance scripts (OG image, screenshots)
+├── public/               # Static assets (icons, sounds)
+└── docs/                 # README screenshots
 ```
 
 ---
