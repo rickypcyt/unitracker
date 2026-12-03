@@ -219,6 +219,8 @@ const FinishSessionModal: React.FC<FinishSessionModalProps> = ({
       await StudyService.updateLap(sessionId, {
         duration: currentDuration,
         ended_at: endTime.toISOString(),
+        // Empty title falls back to the default name
+        name: sessionTitle.trim() || 'Untitled Session',
         description: sessionDescription.trim() || null,
         tasks_completed: selectedTasks.length,
         pomodoros_completed: finalDailyPomos
@@ -308,7 +310,7 @@ const FinishSessionModal: React.FC<FinishSessionModalProps> = ({
               <label htmlFor="sessionTitle" className="block text-base font-medium text-(--text-secondary) mb-2">
                 Session Title
               </label>
-              <input type="text" id="sessionTitle" value={sessionTitle} onChange={e => setSessionTitle(e.target.value)} className="w-full px-3 py-2 bg-(--bg-secondary) border-2 border-(--border-primary) rounded-lg text-(--text-primary) focus:outline-none" placeholder="Session title" disabled />
+              <input type="text" id="sessionTitle" value={sessionTitle} onChange={e => setSessionTitle(e.target.value)} className="w-full px-3 py-2 bg-(--bg-secondary) border-2 border-(--border-primary) rounded-lg text-(--text-primary) focus:outline-none focus:border-(--accent-primary) transition-colors" placeholder="Session title" maxLength={100} />
             </div>
 
             <div>

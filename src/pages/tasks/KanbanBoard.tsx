@@ -6,9 +6,7 @@ import { useCallback, useMemo, useState } from 'react';
 
 import { AssignmentColumns, type WorkspaceSection } from '@/pages/tasks/AssignmentColumns';
 import type { ColumnCount } from '@/modals/tasks/TaskPageSettingsModal';
-import type { ViewMode } from '@/modals/tasks/TaskPageSettingsModal';
 import { CompletedTasksSection } from '@/pages/tasks/CompletedTasksSection';
-import { StatusBoard } from '@/pages/tasks/StatusBoard';
 // @ts-nocheck - Temporalmente deshabilitado para evitar errores de tipo masivos
 import DeleteCompletedModal from '@/modals/tasks/DeleteTasksPop';
 import LoginPromptModal from '@/modals/auth/LoginPromptModal';
@@ -45,12 +43,11 @@ interface ContextMenuState {
 
 interface KanbanBoardProps {
   columnCount?: ColumnCount;
-  viewMode?: ViewMode;
   /** Free-text filter applied to titles, assignments and descriptions */
   query?: string;
 }
 
-export const KanbanBoard: React.FC<KanbanBoardProps> = ({ columnCount = 1, viewMode = 'assignment', query = '' }) => {
+export const KanbanBoard: React.FC<KanbanBoardProps> = ({ columnCount = 1, query = '' }) => {
   const { isLoggedIn } = useAuth();
   const {
     isDemo,
@@ -449,7 +446,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ columnCount = 1, viewM
   // Skeleton only while there is nothing to show: refetches keep the current board on screen
   const waitingForWorkspace = !activeWorkspace && !!workspaces && workspaces.length > 0;
   if (waitingForWorkspace || (tasksLoading && filteredTasks.length === 0)) {
-    return <TasksSkeleton columnCount={viewMode === 'status' ? 3 : columnCount} />;
+    return <TasksSkeleton columnCount={columnCount} />;
   }
 
   if (noTasks) {
@@ -521,17 +518,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ columnCount = 1, viewM
       <div className="flex flex-col kanban-board" data-tour="tasks-board">
         {/* Active Tasks */}
         {/* Keyed so the entrance replays when the workspace or view changes */}
-        <div key={`${activeWorkspace?.id}-${viewMode}`} className="tasks-reveal flex-1 min-h-0">
-          {viewMode === 'status' ? (
-            <StatusBoard
-              incompletedTasks={visibleIncompletedTasks}
-              onAddTask={handleAddTask}
-              onTaskToggle={handleToggleCompletion}
-              onTaskDelete={handleConfirmDeleteTask}
-              onEditTask={handleEditTask}
-              onTaskContextMenu={handleTaskContextMenu}
-            />
-          ) : (
+        <div key={activeWorkspace?.id ?? 'none'} className="tasks-reveal flex-1 min-h-0">
             <AssignmentColumns
             incompletedByAssignment={incompletedByAssignmentForAll}
             {...(workspaceSections ? { workspaceSections } : {})}
@@ -569,7 +556,6 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ columnCount = 1, viewM
               />
             )}
           </AssignmentColumns>
-          )}
         </div>
       </div>
 

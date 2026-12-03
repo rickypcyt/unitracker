@@ -9,7 +9,7 @@ import DemoTaskModal from '@/modals/tasks/DemoTaskModal';
 import { isDemoExplore } from '@/utils/demoExplore';
 import LoginPromptModal from '@/modals/auth/LoginPromptModal';
 import TaskFormManager from '@/pages/tasks/TaskFormManager';
-import TaskPageSettingsModal, { type ColumnCount, type FabPosition, type ViewMode } from '@/modals/tasks/TaskPageSettingsModal';
+import TaskPageSettingsModal, { type ColumnCount, type FabPosition } from '@/modals/tasks/TaskPageSettingsModal';
 import WorkspaceCreateModal from '@/modals/workspaces/WorkspaceCreateModal';
 import WorkspaceSelector from '@/pages/calendar/WorkspaceSelector';
 import { useAuth } from '@/hooks/auth/useAuth';
@@ -26,9 +26,6 @@ const TasksPage = memo(() => {
   });
   const [fabPosition, setFabPosition] = useState<FabPosition>(() => {
     return (localStorage.getItem('taskPageFabPosition') as FabPosition) || 'bottom-right';
-  });
-  const [viewMode, setViewMode] = useState<ViewMode>(() => {
-    return (localStorage.getItem('taskPageViewMode') as ViewMode) || 'assignment';
   });
   const { isLoggedIn } = useAuth();
   const [isLoginPromptOpen, setIsLoginPromptOpen] = useState(false);
@@ -134,11 +131,6 @@ const TasksPage = memo(() => {
   const handleFabPositionChange = (pos: FabPosition) => {
     setFabPosition(pos);
     localStorage.setItem('taskPageFabPosition', pos);
-  };
-
-  const handleViewModeChange = (mode: ViewMode) => {
-    setViewMode(mode);
-    localStorage.setItem('taskPageViewMode', mode);
   };
 
   const fabPositionClass: Record<FabPosition, string> = {
@@ -290,7 +282,7 @@ const TasksPage = memo(() => {
         </div>
       </div>
 
-      <KanbanBoard columnCount={columnCount} viewMode={viewMode} query={query} />
+      <KanbanBoard columnCount={columnCount} query={query} />
       {/* Floating buttons: settings + add task */}
       <div className={`fixed ${fabPositionClass[fabPosition]} z-50 flex flex-row items-center gap-2`}>
         <button
@@ -316,10 +308,8 @@ const TasksPage = memo(() => {
         onClose={() => setShowSettings(false)}
         columnCount={columnCount}
         fabPosition={fabPosition}
-        viewMode={viewMode}
         onColumnCountChange={handleColumnCountChange}
         onFabPositionChange={handleFabPositionChange}
-        onViewModeChange={handleViewModeChange}
       />
       {/* Task Form Modal */}
       {showTaskForm && (

@@ -11,7 +11,6 @@ import { useEffect, useMemo, useState } from "react";
 import LoginPromptModal from "@/modals/auth/LoginPromptModal";
 import { Task } from "./task";
 import { useAuth } from "@/hooks/auth/useAuth";
-import { getTaskStatusConfig } from "@/constants/taskStatus";
 
 interface TaskSelectionPanelProps {
   tasks?: Task[];
@@ -135,10 +134,8 @@ const TaskSelectionPanel = ({
         : "bg-(--bg-secondary) border-2 border-(--border-primary)"
     }`;
 
-    let borderColor = "";
-    // Use status-based border color instead of difficulty
-    const config = getTaskStatusConfig((task as any).status);
-    borderColor = config.borderColor;
+    // Highlight the task being worked on; the rest use the neutral border
+    const borderColor = task.activetask ? "border-(--accent-primary)" : "border-(--border-primary)";
 
     // Compacto y con assignment en active tasks
     if (isActive && mode === "move") {

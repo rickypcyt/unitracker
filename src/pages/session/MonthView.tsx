@@ -5,7 +5,7 @@ import { useTasks, useWorkspace } from '@/store/appStore';
 import { getDemoTasks } from '@/utils/demoData';
 import DayTasksPopover from './DayTasksPopover';
 import type { Task } from '@/schemas/task';
-import { addDays, addMonths, format, isBefore, isSameDay, isSameMonth, isToday, isValid, parseISO, startOfDay, startOfMonth, startOfWeek } from 'date-fns';
+import { addDays, addMonths, differenceInCalendarDays, endOfMonth, endOfWeek, format, isBefore, isSameDay, isSameMonth, isToday, isValid, parseISO, startOfDay, startOfMonth, startOfWeek } from 'date-fns';
 import { enUS, es, hi } from 'date-fns/locale';
 import type { Locale } from 'date-fns';
 import { useTranslation } from 'react-i18next';
@@ -59,7 +59,10 @@ const MonthView = ({ fillHeight = false }: { fillHeight?: boolean }) => {
     };
   }, []);
   const firstDay = startOfWeek(month, { weekStartsOn: 1 });
-  const days = Array.from({ length: 42 }, (_, index) => addDays(firstDay, index));
+  // Only the weeks the month actually spans (no trailing row from the next month)
+  const lastDay = endOfWeek(endOfMonth(month), { weekStartsOn: 1 });
+  const weekCount = Math.round((differenceInCalendarDays(lastDay, firstDay) + 1) / 7);
+  const days = Array.from({ length: weekCount * 7 }, (_, index) => addDays(firstDay, index));
 
   // Month summary (compact legend) + per-task dot colour
   const todayStart = startOfDay(new Date());
@@ -78,43 +81,35 @@ const MonthView = ({ fillHeight = false }: { fillHeight?: boolean }) => {
   const dotColor = (task: Task, day: Date) =>
     task.completed ? '#30d158' : isBefore(startOfDay(day), todayStart) ? '#ff453a' : 'var(--accent-primary)';
 
-  const navBtn = 'flex h-7 w-7 items-center justify-center rounded-full text-(--accent-primary)';
+  const navBtn = 'flex h-9 w-9 items-center justify-center rounded-lg text-(--text-secondary) transition-colors hover:bg-(--bg-secondary) hover:text-(--text-primary)';
 
   return (
-    <section ref={sectionRef} onMouseEnter={cancelClose} onMouseLeave={() => { closeTimer.current = setTimeout(() => setSelectedDay(null), 200); }} aria-labelledby="month-view-title" className={`relative w-full aspect-square xl:aspect-auto xl:h-full ${fillHeight ? '' : 'xl:max-h-[400px]'} flex flex-col rounded-2xl border border-(--border-primary) bg-(--bg-primary) px-3 pb-2.5 pt-3`}>
-      <h3 id="month-view-title" className="sr-only">{t('session.monthView.title')}</h3>
-
-      {/* Header: big month name left, Apple-style < Today > right */}
-      <div className="mb-2 flex items-center justify-between gap-2">
+    <section ref={sectionRef} onMouseEnter={cancelClose} onMouseLeave={() => { closeTimer.current = setTimeout(() => setSelectedDay(null), 200); }} aria-labelledby="month-view-title" className={`relative w-full aspect-square xl:aspect-auto xl:h-full ${fillHeight ? '' : 'xl:max-h-[400px]'} flex flex-col rounded-2xl border border-(--border-primary) bg-(--bg-primary) px-4 pb-2.5 pt-4`}>
+      {/* Header: same style as the other cards on the page (icon + title, divider below) */}
+      <div className="mb-2 flex flex-nowrap items-center justify-between gap-2 border-b border-(--border-primary) pb-3">
         <div className="flex min-w-0 items-center gap-2">
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-(--accent-primary)/10 text-(--accent-primary)">
-            <CalendarDays size={16} aria-hidden="true" />
-          </span>
-          <p aria-live="polite" className="truncate text-lg font-bold leading-none tracking-tight text-(--text-primary)">
+          <div className="p-2 rounded-lg bg-(--accent-primary)/10">
+            <CalendarDays size={18} className="text-(--accent-primary)" aria-hidden="true" />
+          </div>
+          <h3 id="month-view-title" aria-live="polite" className="truncate text-base sm:text-lg font-bold tracking-tight text-(--text-primary)">
             {capitalizeFirst(format(month, 'MMMM yyyy', { locale: dateLocale }))}
-          </p>
+          </h3>
         </div>
-        <div className="flex items-center gap-0.5">
+        <div className="flex shrink-0 items-center gap-1">
           <button onClick={() => changeMonth(addMonths(month, -1))} aria-label="Previous month" className={navBtn}><ChevronLeft size={18} /></button>
-          <button
-            onClick={() => changeMonth(startOfMonth(new Date()))}
-            className="rounded-full px-2 py-1 text-xs font-semibold leading-none text-(--accent-primary)"
-          >
-            {t('session.monthView.today')}
-          </button>
           <button onClick={() => changeMonth(addMonths(month, 1))} aria-label="Next month" className={navBtn}><ChevronRight size={18} /></button>
         </div>
       </div>
 
       {/* Weekday row */}
-      <div className="grid grid-cols-7 border-b border-(--border-primary) pb-1 text-center">
+      <div className="grid grid-cols-7 pb-1 text-center">
         {weekdays.map((day, index) => (
           <span key={index} className={`text-[11px] font-semibold uppercase text-(--text-secondary) ${index >= 5 ? 'opacity-60' : ''}`}>{day}</span>
         ))}
       </div>
 
       {/* Day grid */}
-      <div className="grid min-h-0 flex-1 grid-cols-7 grid-rows-6 pt-1 text-center">
+      <div className="grid min-h-0 flex-1 grid-cols-7 pt-1 text-center" style={{ gridTemplateRows: `repeat(${weekCount}, minmax(0, 1fr))` }}>
         {days.map(day => {
           const dayTasks = getDayTasks(source, day);
           const today = isToday(day);

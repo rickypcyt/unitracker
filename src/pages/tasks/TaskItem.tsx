@@ -3,8 +3,7 @@ import { formatDateShort, getTimeRemainingString, parseDateFromString } from '@/
 
 import React from 'react';
 import { Task } from '@/types/taskStorage';
-import TaskStatusPicker from '@/pages/tasks/TaskStatusPicker';
-import { normalizeTaskStatus } from '@/constants/taskStatus';
+import ActiveTaskPill from '@/pages/tasks/ActiveTaskPill';
 import { to12Hour } from '@/utils/timeUtils';
 
 // Helper para formatear días de recurrencia
@@ -268,10 +267,10 @@ export const TaskItem: React.FC<TaskItemProps> = ({
                 ) : (
                     <span className={`${chip} text-(--text-secondary) opacity-50`}>No deadline</span>
                 )}
-                {/* Plain "To Do" is the default, so it isn't shown; In Progress / On Hold are */}
-                {!task.completed && normalizeTaskStatus(task.status) !== 'todo' && (
+                {/* Only the "Working on this" flag is shown; there are no other statuses */}
+                {!task.completed && task.activetask && (
                     <span className="ml-auto">
-                        <TaskStatusPicker task={task} />
+                        <ActiveTaskPill task={task} />
                     </span>
                 )}
                 </div>

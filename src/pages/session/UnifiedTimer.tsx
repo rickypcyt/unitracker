@@ -1,4 +1,4 @@
-import { Bell, BellOff, Clock, Flag, GripVertical, LogOut, MoreVertical, PictureInPicture, RefreshCw, RefreshCwOff, Settings, Timer as TimerIcon, Trash2, Watch } from "lucide-react";
+import { Bell, BellOff, Clock, Flag, GripVertical, LogOut, MoreVertical, PictureInPicture, RefreshCw, RefreshCwOff, Timer as TimerIcon, Trash2, Watch } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { createPortal } from "react-dom";
@@ -104,7 +104,6 @@ const UnifiedTimer = ({ isSynced, isRunning }: { isSynced?: boolean; isRunning?:
   };
 
   const openPomoSettings = () => window.dispatchEvent(new CustomEvent("pomodoro-open-settings"));
-  const openStudySettings = () => window.dispatchEvent(new CustomEvent("study-open-settings"));
 
   const visibleTimers = order.filter(id =>
     id === "study" || (id === "pomodoro" && showPomodoro) || (id === "countdown" && showCountdown)
@@ -185,12 +184,6 @@ const UnifiedTimer = ({ isSynced, isRunning }: { isSynced?: boolean; isRunning?:
                   className={menuItem} role="menuitem"
                 >
                   <Flag size={15} className="text-(--accent-primary)" /> {t("session.studyTimer.addLapNote")}
-                </button>
-                <button
-                  onClick={() => { openStudySettings(); setStudyMenuOpen(false); }}
-                  className={menuItem} role="menuitem"
-                >
-                  <Settings size={15} className={itemIcon} /> {t("session.unifiedTimer.sessionOptions")}
                 </button>
                 <div className="my-1 border-t border-(--border-primary)" />
                 <button

@@ -51,7 +51,7 @@ const PendingTasks = ({ fillHeight = false }: { fillHeight?: boolean }) => {
   const { isLoggedIn, isAuthLoading, user } = useAuth();
   const { t } = useTranslation();
   const { navigateTo } = useNavigation();
-  const { busy, editTask, toggleTask, requestDelete, modals } = useSessionTaskActions('pending');
+  const { busy, editTask, toggleTask, requestDelete, openContextMenu, modals } = useSessionTaskActions('pending');
   const [ignoredByUser, setIgnoredByUser] = useLocalStorage<Record<string, string[]>>('session.pendingTasks.ignored', {});
   const userKey = user?.id || 'demo';
   const ignored = Array.isArray(ignoredByUser?.[userKey]) ? ignoredByUser[userKey]! : [];
@@ -135,7 +135,7 @@ const PendingTasks = ({ fillHeight = false }: { fillHeight?: boolean }) => {
     const due = getDueDate(task);
     const overdue = due && isBefore(startOfDay(due), startOfDay(new Date()));
     return (
-      <li key={task.id} className={`group shrink-0 flex items-center gap-1 rounded-lg border pl-0.5 pr-1 py-1 ${overdue ? 'border-red-500/40 bg-red-500/5' : 'border-(--border-primary) bg-(--bg-secondary)/40'}`}>
+      <li key={task.id} onContextMenu={e => openContextMenu(e, task)} className={`group shrink-0 flex items-center gap-1 rounded-lg border pl-0.5 pr-1 py-1 ${overdue ? 'border-red-500/40 bg-red-500/5' : 'border-(--border-primary) bg-(--bg-secondary)/40'}`}>
         <ActionTooltip content={t('session.pendingTasks.completeTooltip')}>
           <button onClick={() => void toggleTask(task)} disabled={busy !== null} aria-label={t('session.pendingTasks.completeAria', { title: task.title })} className="shrink-0 min-h-8 min-w-8 flex items-center justify-center text-(--accent-primary) disabled:opacity-50"><Circle size={18} strokeWidth={2.2} /></button>
         </ActionTooltip>

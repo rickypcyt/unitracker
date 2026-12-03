@@ -8,6 +8,9 @@ import { TaskService } from '@/services/TaskService';
 import TaskFormManager from '@/pages/tasks/TaskFormManager';
 import DeleteCompletedModal from '@/modals/tasks/DeleteTasksPop';
 import LoginPromptModal from '@/modals/auth/LoginPromptModal';
+import { TaskListMenu } from '@/modals/tasks/TaskListMenu';
+import { QuickDatePicker } from '@/modals/shared/QuickDatePicker';
+import { parseDateForDB } from '@/utils/timeUtils';
 import type { Task } from '@/schemas/task';
 
 export const useSessionTaskActions = (source: 'calendar' | 'pending' | 'floating', onOpen?: () => void) => {
@@ -23,6 +26,38 @@ export const useSessionTaskActions = (source: 'calendar' | 'pending' | 'floating
   const [deleting, setDeleting] = useState<Task | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [loginPrompt, setLoginPrompt] = useState(false);
+  // Right-click menu (same one as the assignment cards on the Tasks page) + its quick date picker
+  const [contextMenu, setContextMenu] = useState<{ x: number; y: number; task: Task } | null>(null);
+  const [quickDateTask, setQuickDateTask] = useState<Task | null>(null);
+
+  const openContextMenu = (e: React.MouseEvent, task: Task) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setContextMenu({ x: e.clientX, y: e.clientY, task });
+  };
+
+  /** Saves status / date changes coming from the context menu (optimistic, rolled back on error) */
+  const updateTask = async (updated: any) => {
+    if (!isLoggedIn) return setLoginPrompt(true);
+    const previous = useAppStore.getState().tasks.tasks.find(t => t.id === updated.id);
+    const updates = {
+      deadline: parseDateForDB(updated.deadline),
+      completed: !!updated.completed,
+      status: updated.status,
+      activetask: !!updated.activetask,
+      start_at: updated.start_at ?? null,
+      end_at: updated.end_at ?? null,
+    };
+    useAppStore.getState().updateTask(updated.id, updates as Partial<Task>);
+    try {
+      const saved = await TaskService.updateTask(updated.id, updates);
+      useAppStore.getState().updateTask(updated.id, saved);
+      track(`session_${source}_task_menu_update`);
+    } catch {
+      if (previous) useAppStore.getState().updateTask(updated.id, previous);
+      toast.error('Could not update task. Please try again.');
+    }
+  };
 
   const editTask = (task: Task | null, date: string | null = null) => {
     if (!isLoggedIn) return setLoginPrompt(true);
@@ -80,7 +115,16 @@ export const useSessionTaskActions = (source: 'calendar' | 'pending' | 'floating
     {editing && <TaskFormManager initialTask={editing.task} initialDeadline={editing.date} onClose={closeEditor} onTaskCreated={closeEditor} />}
     {deleting && <DeleteCompletedModal message={`Delete “${deleting.title}”?`} confirmButtonText={busy ? 'Deleting…' : 'Delete task'} onClose={() => { if (!busy) setDeleting(null); }} onConfirm={() => void deleteTask()} />}
     {loginPrompt && <LoginPromptModal isOpen={true} onClose={() => setLoginPrompt(false)} />}
+    {contextMenu && <TaskListMenu
+      contextMenu={contextMenu as any}
+      onClose={() => setContextMenu(null)}
+      onEditTask={task => editTask(task as unknown as Task)}
+      onSetTaskStatus={task => void updateTask(task)}
+      onDeleteTask={() => requestDelete(contextMenu.task)}
+      onSetDate={task => { if (!isLoggedIn) return setLoginPrompt(true); setQuickDateTask(task as unknown as Task); }}
+    />}
+    {quickDateTask && <QuickDatePicker task={quickDateTask} onClose={() => setQuickDateTask(null)} onSave={task => void updateTask(task)} />}
   </>;
 
-  return { busy, editTask, toggleTask, requestDelete, modals };
+  return { busy, editTask, toggleTask, requestDelete, openContextMenu, modals };
 };

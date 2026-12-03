@@ -1,5 +1,5 @@
 import SectionTitle from "@/components/ui/SectionTitle";
-import { Check, Flag, MoreVertical, Pause, PictureInPicture, Play, RotateCcw, X } from "lucide-react";
+import { Check, Flag, Pause, PictureInPicture, Play, RotateCcw, X } from "lucide-react";
 import { MINI_PLAYER_OPEN_EVENT } from "@/utils/studyTimerRemote";
 import { createPortal } from "react-dom";
 import { SYNC_EVENTS, useEmitSyncEvents } from "@/hooks/session/useStudySync";
@@ -8,7 +8,6 @@ import { useAppStore, useSessionSyncSettings } from "@/store/appStore";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useId } from "react";
 import DeleteSessionModal from "@/modals/session/DeleteSessionModal";
-import EditSessionModal from "@/modals/session/EditSessionModal";
 import ExitSessionChoiceModal from "@/modals/session/ExitSessionChoiceModal";
 import FinishSessionModal from "@/modals/session/FinishSessionModal";
 import LoginPromptModal from "@/modals/auth/LoginPromptModal";
@@ -137,7 +136,6 @@ const useModalStates = () => {
     isSessionsModalOpen: false,
     isFinishModalOpen: false,
     isLoginPromptOpen: false,
-    isEditModalOpen: false,
     isDeleteModalOpen: false
   });
   const updateModal = useCallback((modalName: keyof typeof modalStates, isOpen: boolean) => {
@@ -244,15 +242,6 @@ const StudyTimer = ({
       console.error("[StudyTimer] Error deleting session lap:", error);
     }
   };
-
-  // Listen for settings open from UnifiedTimer
-  useEffect(() => {
-    const handler = () => {
-      if (currentSessionId) updateModal("isEditModalOpen", true);
-    };
-    window.addEventListener("study-open-settings", handler);
-    return () => window.removeEventListener("study-open-settings", handler);
-  }, [currentSessionId, updateModal]);
 
   // Open "new session" / "resume session" modals from the unified panel's idle state
   useEffect(() => {
@@ -1145,9 +1134,6 @@ const StudyTimer = ({
       {/* Header */}
       {hideHeader ? null : <div className="section-title justify-center relative w-full px-4 py-3">
         <SectionTitle title={t("session.studyTimer.title")} tooltip="Tracks the time of your study session. Start a session, add lap notes and finish it to save it to your stats." size="sm" />
-        {currentSessionId && <button onClick={() => updateModal("isEditModalOpen", true)} className={`absolute ${showMiniPlayerButton ? "right-6" : "right-0"} top-1/2 -translate-y-1/2 p-1 rounded-full text-(--text-secondary) hover:text-(--text-primary) transition-colors`} aria-label={t("session.studyTimer.configureSession")}>
-          <MoreVertical size={20} />
-        </button>}
         {showMiniPlayerButton && <button type="button" onClick={() => window.dispatchEvent(new CustomEvent(MINI_PLAYER_OPEN_EVENT))} className="absolute right-0 top-1/2 -translate-y-1/2 p-1 rounded-full text-(--text-secondary) hover:text-(--text-primary) transition-colors" aria-label={t("session.miniPlayer.openAria")} title={t("session.miniPlayer.openTitle")}>
           <PictureInPicture size={20} />
         </button>}
@@ -1397,7 +1383,6 @@ const StudyTimer = ({
 
       {currentSessionId && <FinishSessionModal isOpen={modalStates.isFinishModalOpen} onClose={() => updateModal("isFinishModalOpen", false)} onFinish={handleFinishSession} sessionId={currentSessionId} onSessionDetailsUpdated={fetchCurrentSessionDetails} />}
 
-      {currentSessionId && <EditSessionModal isOpen={modalStates.isEditModalOpen} onClose={() => updateModal("isEditModalOpen", false)} sessionId={currentSessionId} onSessionDetailsUpdated={fetchCurrentSessionDetails} />}
 
       <LoginPromptModal isOpen={modalStates.isLoginPromptOpen} onClose={() => updateModal("isLoginPromptOpen", false)} />
 

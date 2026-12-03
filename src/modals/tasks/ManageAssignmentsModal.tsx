@@ -3,7 +3,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
-import { getTaskStatusConfig } from '@/constants/taskStatus';
 import { useAuth } from '@/hooks/auth/useAuth';
 import BaseModal from '@/modals/shared/BaseModal';
 import { TaskService } from '@/services/TaskService';
@@ -307,15 +306,14 @@ const ManageAssignmentsModal: React.FC<ManageAssignmentsModalProps> = ({ isOpen,
                           const deadline = getDeadline(task);
                           const dueLabel = deadline ? formatDate(deadline) : null;
                           const overdue = deadline ? isOverdue(deadline) : false;
-                          const statusCfg = task.status ? getTaskStatusConfig(task.status) : null;
                           return (
                             <li key={task.id} className="flex items-center justify-between gap-3 rounded-lg border border-(--border-primary) px-3 py-2">
                               <span className="min-w-0 truncate text-sm font-medium text-(--text-primary)">
                                 {task.title || t('assignments.untitled')}
                               </span>
                               <span className="flex shrink-0 items-center gap-2 text-xs">
-                                {statusCfg && statusCfg.id !== 'todo' && (
-                                  <span className={statusCfg.textColor}>{statusCfg.label}</span>
+                                {task.activetask && (
+                                  <span className="text-(--accent-primary)">Working on it</span>
                                 )}
                                 {dueLabel && (
                                   <span className={`font-medium whitespace-nowrap ${overdue ? 'text-red-500' : 'text-(--text-secondary)'}`}>
