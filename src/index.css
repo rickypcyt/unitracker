@@ -3,18 +3,11 @@
 
 /* src/index.css */
 
-/* Import @dayflow/core styles */
-@import '@dayflow/core/dist/styles.css' layer(base);
-
-/* Import highlight.js styles for syntax highlighting */
-@import 'highlight.js/styles/github.css' layer(base);
-
 /* Importa las capas base, componentes y utilidades de Tailwind */
 @import 'tailwindcss';
 @import '@heroui/styles';
 
 @import 'tw-animate-css';
-@source '../node_modules/@dayflow/core';
 @plugin '@tailwindcss/forms' {
   strategy: 'class';
 }

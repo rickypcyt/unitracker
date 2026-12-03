@@ -6,18 +6,14 @@
     "e2e/**/*.ts",
     "api/**/*.ts",
     "scripts/**/*.{js,ts,mjs}",
-    "vite.config.js",
     "vitest.config.ts",
-    "playwright.config.ts"
+    "src/test/setup.ts"
   ],
   "project": [
     "src/**/*.{ts,tsx}",
     "api/**/*.ts"
   ],
   "ignoreDependencies": [
-    "autoprefixer",
-    "postcss-nesting",
-    "tailwindcss-animate",
     "@tailwindcss/forms",
     "@capacitor/cli",
     "@capacitor/android",
@@ -27,7 +23,8 @@
     "terser",
     "typescript",
     "@fontsource/inter",
-    "@fontsource/jetbrains-mono"
+    "@fontsource/jetbrains-mono",
+    "tw-animate-css"
   ],
   "vite": false,
   "vitest": false

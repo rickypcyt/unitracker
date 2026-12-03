@@ -245,8 +245,7 @@ export default defineConfig(({ command, mode }) => {
         '@tiptap/starter-kit',
         '@tiptap/extension-placeholder',
         'react/jsx-runtime',
-        'react/jsx-dev-runtime',
-        '@dayflow/core'
+        'react/jsx-dev-runtime'
       ],
       ...(isDev && !isFastDev && {
         esbuildOptions: {
