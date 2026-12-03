@@ -1,59 +1,59 @@
-import { AuthProvider, useAuth } from "@/hooks/auth/useAuth";
+import { AuthProvider, useAuth } from "@/features/auth/hooks/useAuth";
 import { FC, Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { NavigationProvider, PAGE_PATHS, useNavigation } from "@/navigation/NavigationContext";
+import { NavigationProvider, PAGE_PATHS, useNavigation } from "@/shared/context/NavigationContext";
 import { useAuthActions, useFetchTasks, useTasksOnly, useWorkspace, useWorkspaceActions } from "@/store/appStore";
 import type { Workspace } from "@/types/workspace";
 import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 
-import FloatingFooter from "@/components/layout/FloatingFooter";
-import LandingPage from "@/pages/landing/LandingPage";
-import LoginPage from "@/pages/auth/LoginPage";
-import LegalPage from "@/pages/legal/LegalPage";
-import JoinPage from "@/pages/join/JoinPage";
+import FloatingFooter from "@/shared/components/layout/FloatingFooter";
+import LandingPage from "@/features/landing/LandingPage";
+import LoginPage from "@/features/auth/LoginPage";
+import LegalPage from "@/features/legal/LegalPage";
+import JoinPage from "@/features/auth/JoinPage";
 import { WorkspaceInviteService } from "@/services/WorkspaceService";
-import IndiaLandingPage from "@/pages/landing/IndiaLandingPage";
-import SeoLandingPage from "@/pages/landing/SeoLandingPage";
-import { SEO_PAGES } from "@/pages/landing/seoPages";
+import IndiaLandingPage from "@/features/landing/IndiaLandingPage";
+import SeoLandingPage from "@/features/landing/SeoLandingPage";
+import { SEO_PAGES } from "@/features/landing/seoPages";
 import i18n from "@/i18n";
-import PageLoader from "@/components/ui/PageLoader";
-import { NoiseProvider } from "@/utils/NoiseContext";
+import PageLoader from "@/shared/components/ui/PageLoader";
+import { NoiseProvider } from "@/features/session/NoiseContext";
 import { Toaster } from "sonner";
-import TourManager from "@/components/onboarding/TourManager";
-import Settings from "@/modals/settings/Settings";
+import TourManager from "@/features/onboarding/TourManager";
+import Settings from "@/features/settings/modals/Settings";
 
-import UserModal from "@/modals/auth/UserModal";
-import NotificationPromptModal from "@/modals/NotificationPromptModal";
-import { supabase } from "@/utils/supabaseClient";
+import UserModal from "@/features/auth/modals/UserModal";
+import NotificationPromptModal from "@/shared/components/modals/NotificationPromptModal";
+import { supabase } from "@/lib/supabaseClient";
 import { User } from "@supabase/supabase-js";
-import { warnNotificationsBlocked } from "@/utils/desktopNotifications";
-import { initCrossTabSync } from "@/utils/crossTabSync";
-import { captureReferralParams } from "@/utils/referral";
+import { warnNotificationsBlocked } from "@/shared/utils/desktopNotifications";
+import { initCrossTabSync } from "@/shared/utils/crossTabSync";
+import { captureReferralParams } from "@/features/auth/referral";
 import { track } from "@vercel/analytics";
 import posthog from "posthog-js";
-import { useFriendManagement } from "@/hooks/friends/useFriendManagement";
-import { useWorkspaceLoader } from "@/hooks/workspaces/useWorkspaceLoader";
+import { useFriendManagement } from "@/features/profile/hooks/useFriendManagement";
+import { useWorkspaceLoader } from "@/features/workspaces/hooks/useWorkspaceLoader";
 
 // Direct imports for stacked pages
-import FocusWidgetPage from "@/pages/FocusWidgetPage";
-import HabitsPage from "@/pages/habits/HabitsPage";
-import Notes from "@/pages/notes/Notes";
-import SessionPage from "@/pages/session/SessionPage";
-import StatsPage from "@/pages/stats/StatsPage";
-import TasksPage from "@/pages/tasks/TasksPage";
-import AdminDashboard from "@/pages/admin/AdminDashboard";import FloatingTimerPlayer from "@/pages/session/components/FloatingTimerPlayer";
-import DemoBanner from "@/components/layout/DemoBanner";
-import Navbar from "@/components/layout/Sidebar";
-import AIPendingPreview from "@/components/ai/AIPendingPreview";
+import FocusWidgetPage from "@/features/session/FocusWidgetPage";
+import HabitsPage from "@/features/habits/HabitsPage";
+import Notes from "@/features/notes/Notes";
+import SessionPage from "@/features/session/SessionPage";
+import StatsPage from "@/features/stats/StatsPage";
+import TasksPage from "@/features/tasks/TasksPage";
+import AdminDashboard from "@/features/admin/AdminDashboard";import FloatingTimerPlayer from "@/features/session/components/FloatingTimerPlayer";
+import DemoBanner from "@/features/demo/DemoBanner";
+import Navbar from "@/shared/components/layout/Sidebar";
+import AIPendingPreview from "@/features/tasks/ai/AIPendingPreview";
 
 // Preload map: import functions for each page to enable hover-based preloading
 const preloadMap: Record<string, () => Promise<unknown>> = {
-  session: () => import("@/pages/session/SessionPage"),
-  tasks: () => import("@/pages/tasks/TasksPage"),
-  analytics: () => import("@/pages/stats/StatsPage"),
-  habits: () => import("@/pages/habits/HabitsPage"),
-  notes: () => import("@/pages/notes/Notes"),
-  focusWidget: () => import("@/pages/FocusWidgetPage"),
-  admin: () => import("@/pages/admin/AdminDashboard"),};
+  session: () => import("@/features/session/SessionPage"),
+  tasks: () => import("@/features/tasks/TasksPage"),
+  analytics: () => import("@/features/stats/StatsPage"),
+  habits: () => import("@/features/habits/HabitsPage"),
+  notes: () => import("@/features/notes/Notes"),
+  focusWidget: () => import("@/features/session/FocusWidgetPage"),
+  admin: () => import("@/features/admin/AdminDashboard"),};
 
 const preloadedPages = new Set<string>();
 

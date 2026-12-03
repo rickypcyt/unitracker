@@ -1,4 +1,4 @@
-import { supabase } from '@/utils/supabaseClient';
+import { supabase } from '@/lib/supabaseClient';
 import type { Lap, UpdateLapInput } from '@/schemas/lap';
 
 // Max time credited to an unfinished session that gets auto-closed (12h)

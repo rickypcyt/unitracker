@@ -1,4 +1,4 @@
-import { supabase } from '@/utils/supabaseClient';
+import { supabase } from '@/lib/supabaseClient';
 import type { Note, CreateNoteInput, UpdateNoteInput } from '@/schemas/note';
 
 // Caching and request de-duplication are handled by TanStack Query (see Notes.tsx)

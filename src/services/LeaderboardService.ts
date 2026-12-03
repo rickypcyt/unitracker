@@ -1,4 +1,4 @@
-import { supabase } from '@/utils/supabaseClient';
+import { supabase } from '@/lib/supabaseClient';
 
 export type LeaderboardPeriod = 'week' | 'month' | 'year' | 'all';
 

@@ -6,7 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { visualizer } from 'rollup-plugin-visualizer';
 import fs from 'fs';
-import { SEO_PAGES, SITE } from './src/pages/landing/seoPages.ts';
+import { SEO_PAGES, SITE } from './src/features/landing/seoPages.ts';
 
 const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 

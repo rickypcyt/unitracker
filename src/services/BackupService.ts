@@ -1,4 +1,4 @@
-import { supabase } from '@/utils/supabaseClient';
+import { supabase } from '@/lib/supabaseClient';
 import type { Task } from '@/types/taskStorage';
 import type { Lap } from '@/types/lap';
 import type { Workspace } from '@/types/workspace';

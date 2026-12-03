@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { PostHog } from 'posthog-node';
 import { z } from 'zod';
 
-import { findDuplicate, type AITaskAction, type ExistingTaskLite } from '../src/utils/aiTaskMatching';
+import { findDuplicate, type AITaskAction, type ExistingTaskLite } from '../src/features/tasks/ai/aiTaskMatching';
 import { logToPostHog } from './posthogLogs';
 
 // -----------------------------------------------------------------------------

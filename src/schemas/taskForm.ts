@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { to24Hour } from '@/utils/timeUtils';
+import { to24Hour } from '@/shared/utils/timeUtils';
 
 const required = (message = 'This field is required') =>
   z.string().refine(value => value.trim() !== '', { message, abort: true });

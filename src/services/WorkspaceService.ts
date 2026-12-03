@@ -1,4 +1,4 @@
-import { supabase } from '@/utils/supabaseClient';
+import { supabase } from '@/lib/supabaseClient';
 import type { Workspace, CreateWorkspaceInput } from '@/schemas/workspace';
 
 export class WorkspaceService {

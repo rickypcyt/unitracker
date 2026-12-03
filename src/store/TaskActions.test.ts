@@ -40,7 +40,7 @@ vi.mock('@/store/appStore', () => ({
 
 vi.mock('@/services/TaskService', () => ({ TaskService }));
 
-vi.mock('@/utils/supabaseClient', () => ({
+vi.mock('@/lib/supabaseClient', () => ({
   supabase: { auth: { getUser: mockGetUser } },
 }));
 

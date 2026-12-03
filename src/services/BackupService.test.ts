@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { createBackup, parseBackup } from '@/utils/backupRestore';
-import { exportTasksCSV } from '@/utils/csvExport';
+import { createBackup, parseBackup } from '@/features/settings/data/backupRestore';
+import { exportTasksCSV } from '@/features/settings/data/csvExport';
 
 type Row = Record<string, unknown>;
 
@@ -58,7 +58,7 @@ const makeQuery = (table: string) => {
   return q;
 };
 
-vi.mock('@/utils/supabaseClient', () => ({ supabase: { from: (table: string) => makeQuery(table) } }));
+vi.mock('@/lib/supabaseClient', () => ({ supabase: { from: (table: string) => makeQuery(table) } }));
 
 const { BackupService } = await import('@/services/BackupService');
 

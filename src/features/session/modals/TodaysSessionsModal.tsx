@@ -1,0 +1,285 @@
+import { AlertCircle, Calendar, Check, CheckCircle, Clock, Play, Trash2, TrendingUp, X } from 'lucide-react';
+import { formatDistanceToNowStrict, parseISO } from 'date-fns';
+import { useEffect, useState } from 'react';
+
+import BaseModal from '@/shared/components/modals/BaseModal';
+import DeleteSessionModal from './DeleteSessionModal';
+import { formatDurationHMS, formatHMS } from '@/shared/utils/timeUtils';
+import { StudyService } from '@/services/StudyService';
+
+interface Session {
+  id: string;
+  name: string;
+  created_at: string;
+  started_at: string;
+  ended_at?: string;
+  duration: string;
+  session_number: number;
+  description?: string;
+  tasks_completed?: number;
+  pomodoros_completed?: number;
+}
+interface SessionsModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onSessionSelected: (sessionId: string) => void;
+  onSessionResumed?: (sessionId: string) => void;
+  onFinishAllSessions?: () => Promise<void>;
+  onStartNewSession?: () => void;
+}
+type TabType = 'unfinished' | 'today';
+const SessionsModal = ({
+  isOpen,
+  onClose,
+  onSessionSelected,
+  onSessionResumed,
+  onFinishAllSessions,
+  onStartNewSession
+}: SessionsModalProps) => {
+  const [activeTab, setActiveTab] = useState<TabType>('unfinished');
+  const [sessions, setSessions] = useState<Session[]>([]);
+  const [unfinishedSessions, setUnfinishedSessions] = useState<Session[]>([]);
+  const [loading, setLoading] = useState(true);
+  // The modal only renders once we know there is something to show. Reset on close so a
+  // re-open never paints the previous (stale) contents for a frame.
+  const [ready, setReady] = useState(false);
+  const [sessionToDelete, setSessionToDelete] = useState<string | null>(null);
+  const fetchTodaysSessions = async () => {
+    try {
+      const data = await StudyService.getTodaysCompletedSessions();
+      setSessions(data as Session[]);
+    } catch (error) {
+      console.error('Error fetching today\'s sessions:', error);
+    }
+  };
+  const fetchUnfinishedSessions = async (): Promise<Session[] | null> => {
+    try {
+      const data = (await StudyService.getUnfinishedSessions()) as Session[];
+      setUnfinishedSessions(data);
+      return data;
+    } catch (error) {
+      console.error('Error fetching unfinished sessions:', error);
+      return null;
+    }
+  };
+  useEffect(() => {
+    if (!isOpen) {
+      setReady(false);
+      return;
+    }
+    let cancelled = false;
+    setLoading(true);
+    Promise.all([fetchTodaysSessions(), fetchUnfinishedSessions()])
+      .then(([, unfinished]) => {
+        if (cancelled) return;
+        // Nothing to resume: skip this modal and go straight to starting a new session
+        if (unfinished && unfinished.length === 0) {
+          onClose();
+          onStartNewSession?.();
+          return;
+        }
+        setReady(true);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen]);
+  const handleContinueSession = (sessionId: string) => {
+    onSessionSelected(sessionId);
+    onClose();
+  };
+  const handleResumeSession = (sessionId: string) => {
+    if (onSessionResumed) {
+      onSessionResumed(sessionId);
+    } else {
+      onSessionSelected(sessionId);
+    }
+    onClose();
+  };
+  const handleFinishSession = async (sessionId: string) => {
+    try {
+      const now = new Date().toISOString();
+      const session = unfinishedSessions.find(s => s.id === sessionId);
+      if (!session) return;
+      // Use the tracked duration (saved on pause/exit); wall-clock time since started_at
+      // would also count the time the session sat unfinished
+      const tracked = session.duration && session.duration !== '00:00:00' ? session.duration : null;
+      const duration = tracked ?? formatHMS(Math.max(0, Math.floor((Date.now() - new Date(session.started_at).getTime()) / 1000)));
+      await StudyService.finishSession(sessionId, duration, now);
+
+      // Refresh both lists
+      fetchTodaysSessions();
+      fetchUnfinishedSessions();
+    } catch (error) {
+      console.error('Error finishing session:', error);
+    }
+  };
+  const handleDeleteSession = (sessionId: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setSessionToDelete(sessionId);
+  };
+  const confirmDeleteHandler = async () => {
+    if (!sessionToDelete) return;
+    try {
+      await StudyService.deleteLap(sessionToDelete);
+      // Refresh both lists
+      fetchTodaysSessions();
+      fetchUnfinishedSessions();
+      setSessionToDelete(null); // Close modal
+    } catch (error) {
+      console.error('Error deleting session:', error);
+    }
+  };
+
+  // Safely parse date string, return null if invalid
+  const safeParseDate = (value?: string | null): Date | null => {
+    if (!value) return null;
+    const d = new Date(value);
+    return Number.isNaN(d.getTime()) ? null : d;
+  };
+  const currentSessions = activeTab === 'unfinished' ? unfinishedSessions : sessions;
+  const hasUnfinished = unfinishedSessions.length > 0;
+  const hasToday = sessions.length > 0;
+  if (!isOpen) return null;
+  // Stay hidden until we know there is something to show (no flash of an empty modal)
+  if (!ready) return null;
+  return <BaseModal isOpen={isOpen} onClose={onClose} title="Sessions" showHeader={false} closeOnOverlayClick={false} maxWidth="max-w-2xl" maxHeight="max-h-[80vh]" padding="none">
+      <div className="relative">
+        <button onClick={onClose} className="absolute top-3 right-3 p-1.5 rounded-full hover:bg-(--bg-secondary) transition-colors z-20" aria-label="Close">
+          <X size={18} />
+        </button>
+
+        {/* Tabs */}
+        <div className="flex border-b border-(--border-primary)">
+          <button onClick={() => setActiveTab('unfinished')} className={`flex-1 px-4 py-3 text-sm font-medium transition-colors ${activeTab === 'unfinished' ? 'text-(--accent-primary) border-b-2 border-(--accent-primary)' : 'text-(--text-secondary) hover:text-(--text-primary)'}`}>
+            <div className="flex items-center justify-center gap-2">
+              <AlertCircle size={16} />
+              Unfinished
+              {hasUnfinished && <span className="bg-(--accent-primary)/20 text-(--accent-primary) px-2 py-0.5 rounded-full text-xs">
+                  {unfinishedSessions.length}
+                </span>}
+            </div>
+          </button>
+          <button onClick={() => setActiveTab('today')} className={`flex-1 px-4 py-3 text-sm font-medium transition-colors ${activeTab === 'today' ? 'text-(--accent-primary) border-b-2 border-(--accent-primary)' : 'text-(--text-secondary) hover:text-(--text-primary)'}`}>
+            <div className="flex items-center justify-center gap-2">
+              <CheckCircle size={16} />
+              Today's
+              {hasToday && <span className="bg-green-500/20 text-green-500 px-2 py-0.5 rounded-full text-xs">
+                  {sessions.length}
+                </span>}
+            </div>
+          </button>
+        </div>
+
+        <div className="p-4 space-y-4">
+  {loading ? <div className="flex justify-center py-8">
+      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-(--accent-primary)"></div>
+    </div> : currentSessions.length === 0 ? <div className="text-center py-8 text-(--text-secondary)">
+      {activeTab === 'unfinished' ? <>
+          <AlertCircle size={48} className="mx-auto mb-2 opacity-50" />
+          <p>No unfinished sessions</p>
+          <p className="text-sm mt-1">All caught up! Great job! 🎉</p>
+        </> : <>
+          <Calendar size={48} className="mx-auto mb-2 opacity-50" />
+          <p>No sessions completed today yet.</p>
+          <p className="text-sm mt-1">Start a new study session to begin tracking!</p>
+        </>}
+    </div> : <div className="space-y-3">
+      {currentSessions.map(session => <div key={session.id} className={`animate-in fade-in slide-in-from-bottom-2 duration-200 bg-(--bg-secondary) rounded-lg p-4 border-2 border-(--border-primary) ${activeTab === 'today' ? 'hover:border-(--accent-primary)/30 transition-colors cursor-pointer' : ''}`} onClick={() => activeTab === 'today' && handleContinueSession(session.id)}>
+          <div className="flex justify-between items-start">
+            <div className="flex-1">
+              <div className="flex items-center gap-2 mb-1">
+                <h3 className="font-medium text-(--text-primary)">
+                  {session.name || `Session #${session.session_number}`}
+                </h3>
+                {activeTab === 'today' && <CheckCircle size={16} className="text-green-500" />}
+              </div>
+              
+              {session.description && <p className="text-sm text-(--text-secondary) mb-2 line-clamp-2">
+                  {session.description}
+                </p>}
+              
+              <div className="flex items-center gap-4 text-sm text-(--text-secondary)">
+                <div className="flex items-center gap-1">
+                  <Clock size={14} />
+                  <span>Duration: {formatDurationHMS(session.duration)}</span>
+                </div>
+                {session.tasks_completed !== undefined && session.tasks_completed > 0 && <div className="flex items-center gap-1">
+                    <CheckCircle size={14} />
+                    <span>{session.tasks_completed} tasks</span>
+                  </div>}
+                {session.pomodoros_completed !== undefined && session.pomodoros_completed > 0 && <div className="flex items-center gap-1">
+                    <TrendingUp size={14} />
+                    <span>{session.pomodoros_completed} pomodoros</span>
+                  </div>}
+              </div>
+                      
+                      <div className="text-xs text-(--text-secondary) mt-2">
+                        {activeTab === 'unfinished' ? (() => {
+                    const created = safeParseDate(session.created_at) || safeParseDate(session.started_at);
+                    return `Started ${created ? formatDistanceToNowStrict(created, {
+                      addSuffix: true
+                    }) : 'Unknown'}`;
+                  })() : `Completed ${formatDistanceToNowStrict(parseISO(session.ended_at!), {
+                    addSuffix: true
+                  })}`}
+                      </div>
+                    </div>
+                    
+                    <div className="flex items-center ml-4 gap-2">
+                      {activeTab === 'unfinished' ? <>
+                          <button onClick={e => {
+                    e.stopPropagation();
+                    handleResumeSession(session.id);
+                  }} className="p-2 rounded-md text-green-600 hover:text-green-500 transition-colors" title="Resume session" aria-label="Resume session">
+                            <Play size={18} />
+                          </button>
+                          <button onClick={e => {
+                    e.stopPropagation();
+                    handleFinishSession(session.id);
+                  }} className="p-2 rounded-md text-gray-500 hover:text-gray-400 transition-colors" title="Finish session" aria-label="Finish session">
+                            <Check size={18} />
+                          </button>
+                        </> : <button onClick={e => {
+                  e.stopPropagation();
+                  handleContinueSession(session.id);
+                }} className="p-2 rounded-md text-(--accent-primary) hover:bg-(--accent-primary)/10 transition-colors" title="Continue this session" aria-label="Continue this session">
+                          <Play size={18} />
+                        </button>}
+                      <button onClick={e => handleDeleteSession(session.id, e)} className="p-2 rounded-md text-red-500 hover:bg-red-500/10 transition-colors" title="Delete this session" aria-label="Delete this session">
+                        <Trash2 size={18} />
+                      </button>
+                    </div>
+                  </div>
+                </div>)}
+            </div>}
+        </div>
+        
+        <div className="p-4 border-t border-(--border-primary) flex justify-between flex-wrap gap-2 sticky bottom-0 bg-(--bg-primary) z-10">
+          {activeTab === 'unfinished' && onFinishAllSessions && unfinishedSessions.length > 0 && <button onClick={onFinishAllSessions} className="px-4 py-2 rounded-lg border-2 border-amber-500 text-amber-500 hover:bg-amber-500/10 transition-colors">
+              Finish All Sessions
+            </button>}
+          <div className="flex space-x-3 ml-auto">
+            <button onClick={onClose} className="px-4 py-2 rounded-lg border-2 border-(--border-primary) text-(--text-primary) hover:bg-(--bg-secondary) transition-colors">
+              Cancel
+            </button>
+            <button onClick={() => {
+            // Close current modal and open StartSessionModal
+            onClose();
+            if (onStartNewSession) {
+              onStartNewSession();
+            }
+          }} className="px-4 py-2 rounded-lg border-2 border-(--accent-primary) text-(--accent-primary) hover:bg-(--accent-primary)/10 transition-colors">
+              New
+            </button>
+          </div>
+        </div>
+        
+      <DeleteSessionModal isOpen={sessionToDelete !== null} onClose={() => setSessionToDelete(null)} onConfirm={confirmDeleteHandler} />
+      </div>
+    </BaseModal>;
+};
+export default SessionsModal;

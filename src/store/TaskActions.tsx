@@ -1,4 +1,4 @@
-import { supabase } from '@/utils/supabaseClient';
+import { supabase } from '@/lib/supabaseClient';
 import { useAppStore } from '@/store/appStore';
 import { TaskService } from '@/services/TaskService';
 
