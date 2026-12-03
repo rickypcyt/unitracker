@@ -17,7 +17,7 @@ const actionText: Record<FriendNotificationEmailProps['action'], string> = {
   accepted: 'accepted your friend request',
 };
 
-export const FriendNotificationEmail: React.FC<FriendNotificationEmailProps> = ({
+const FriendNotificationEmail: React.FC<FriendNotificationEmailProps> = ({
   userName,
   friendName,
   action,

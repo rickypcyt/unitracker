@@ -68,7 +68,6 @@ export const EmailLayout: React.FC<EmailLayoutProps> = ({ children, preview, con
           cellPadding={0}
           cellSpacing={0}
           border={0}
-          // eslint-disable-next-line react/no-unknown-property
           {...{ bgcolor: t.bg2 }}
           style={{ width: '100%', backgroundColor: t.bg2 }}
         >
@@ -76,7 +75,6 @@ export const EmailLayout: React.FC<EmailLayoutProps> = ({ children, preview, con
             <tr>
               <td align="center" style={{ backgroundColor: t.bg2 }}>
         <Container
-          // eslint-disable-next-line react/no-unknown-property
           {...{ bgcolor: t.bg }}
           style={{ maxWidth: 640, margin: '0 auto', backgroundColor: t.bg }}
         >

@@ -19,7 +19,7 @@ interface TaskReminderEmailProps {
   tasksUrl?: string;
 }
 
-export const TaskReminderEmail: React.FC<TaskReminderEmailProps> = ({
+const TaskReminderEmail: React.FC<TaskReminderEmailProps> = ({
   userName,
   tasks,
   config,

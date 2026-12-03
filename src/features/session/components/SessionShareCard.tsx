@@ -6,7 +6,7 @@ import { getStreakTier } from '@/shared/utils/streak';
 export const SESSION_CARD_WIDTH = 1200;
 export const SESSION_CARD_HEIGHT = 630;
 
-export interface SessionShareCardProps {
+interface SessionShareCardProps {
   sessionTitle: string;
   /** Session length in seconds */
   durationSeconds: number;

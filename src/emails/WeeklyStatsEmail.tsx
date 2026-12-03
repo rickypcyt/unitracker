@@ -23,7 +23,7 @@ interface WeeklyStatsEmailProps {
   statsUrl?: string;
 }
 
-export const WeeklyStatsEmail: React.FC<WeeklyStatsEmailProps> = ({
+const WeeklyStatsEmail: React.FC<WeeklyStatsEmailProps> = ({
   userName,
   stats,
   config,

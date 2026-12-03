@@ -18,7 +18,7 @@ interface WelcomeEmailProps {
   loginUrl?: string;
 }
 
-export const WelcomeEmail: React.FC<WelcomeEmailProps> = ({
+const WelcomeEmail: React.FC<WelcomeEmailProps> = ({
   userName,
   config,
   loginUrl = 'https://unitracker.me',

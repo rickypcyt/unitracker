@@ -121,8 +121,8 @@ function computeStatsData(tasks: Task[], laps: Lap[]): StatsExportData {
   };
 }
 
-export type ExportFormat = 'csv' | 'pdf';
-export type DataType = 'tasks' | 'sessions' | 'stats';
+type ExportFormat = 'csv' | 'pdf';
+type DataType = 'tasks' | 'sessions' | 'stats';
 
 export interface UseDataExportImportReturn {
   exporting: boolean;

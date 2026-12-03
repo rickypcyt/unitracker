@@ -18,7 +18,7 @@ interface AnniversaryEmailProps {
   appUrl?: string;
 }
 
-export const AnniversaryEmail: React.FC<AnniversaryEmailProps> = ({
+const AnniversaryEmail: React.FC<AnniversaryEmailProps> = ({
   userName,
   config,
   appUrl = 'https://unitracker.me',

@@ -1,11 +1,7 @@
 import { z } from 'zod';
 
 export const moodSchema = z.enum(['great', 'good', 'neutral', 'bad', 'terrible']);
-export type SessionMood = z.infer<typeof moodSchema>;
-
 export const energySchema = z.enum(['high', 'medium', 'low']);
-export type SessionEnergy = z.infer<typeof energySchema>;
-
 export const lapSchema = z.object({
   id: z.string(),
   user_id: z.string(),
@@ -40,19 +36,6 @@ export const lapSchema = z.object({
 });
 
 export type Lap = z.infer<typeof lapSchema>;
-
-export const createLapSchema = lapSchema.omit({
-  id: true,
-  created_at: true,
-  user_id: true,
-}).extend({
-  name: z.string().min(1, 'Session name is required'),
-  duration: z.string(),
-  session_number: z.number(),
-  tasks_completed: z.number().default(0),
-});
-
-export type CreateLapInput = z.infer<typeof createLapSchema>;
 
 export const updateLapSchema = lapSchema.partial().required({ id: true });
 export type UpdateLapInput = z.infer<typeof updateLapSchema>;

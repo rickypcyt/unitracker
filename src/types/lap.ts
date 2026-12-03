@@ -1,1 +1,1 @@
-export type { Lap, CreateLapInput, UpdateLapInput } from '@/schemas/lap';
+export type { Lap } from '@/schemas/lap';

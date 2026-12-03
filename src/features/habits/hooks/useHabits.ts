@@ -5,30 +5,11 @@ import { HabitService } from '@/services/HabitService';
 import posthog from 'posthog-js';
 
 
-export interface Habit {
+interface Habit {
   id: string;
   user_id: string;
   name: string;
   created_at: string;
-}
-
-export interface HabitCompletion {
-  id: string;
-  habit_id: string;
-  user_id: string;
-  completion_date: string;
-  completed: boolean;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface JournalNote {
-  id: string;
-  user_id: string;
-  note_date: string;
-  note: string;
-  created_at: string;
-  updated_at: string;
 }
 
 export interface HabitWithCompletions extends Habit {
@@ -47,7 +28,7 @@ const EMPTY: HabitCache = { habits: [], dailyNotes: {}, savedAt: 0 };
 // Latest pending completion write per user/habit/day
 const pendingCompletionWrites = new Map<string, Promise<void>>();
 
-export const habitsQueryKey =(userId: string | undefined) => ['habits', userId] as const;
+const habitsQueryKey =(userId: string | undefined) => ['habits', userId] as const;
 
 // localStorage copy so the page paints instantly on reload; TanStack Query owns the live cache.
 // v2: v1 copies were saved without completion history and must not be reused.

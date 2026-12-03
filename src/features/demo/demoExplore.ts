@@ -4,7 +4,7 @@ import { useSyncExternalStore } from 'react';
 // Tasks live in memory only, so they vanish on reload and never touch the database.
 const KEY = 'demoExplore';
 
-export interface DemoUserTask {
+interface DemoUserTask {
   id: string;
   title: string;
   assignment: string;
@@ -26,12 +26,6 @@ const subscribe = (cb: () => void) => {
   };
 };
 const getSnapshot = () => created;
-
-export const enableDemoExplore = () => {
-  try {
-    sessionStorage.setItem(KEY, '1');
-  } catch {}
-};
 
 export const isDemoExplore = () => {
   try {

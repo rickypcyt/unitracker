@@ -1,7 +1,7 @@
 import { Extension } from "@tiptap/core";
 import { Plugin } from "@tiptap/pm/state";
 
-export const looksLikeMarkdown = (text: string): boolean => {
+const looksLikeMarkdown = (text: string): boolean => {
   return (
     /(^|\n)\s{0,3}#{1,6}\s/.test(text) || // headings
     /(^|\n)\s*[-*+]\s+\[[ xX]\]/.test(text) || // task list items
@@ -20,7 +20,7 @@ export const detectContentType = (content: string): 'html' | 'markdown' => {
   return /<\/?[a-z][\s\S]*>/i.test(content) ? 'html' : 'markdown';
 };
 
-export const plainTextToDoc = (text: string) => {
+const plainTextToDoc = (text: string) => {
   const paragraphs = text
     .replace(/\r\n?/g, '\n')
     .split(/\n{2,}/)
@@ -45,7 +45,7 @@ const INLINE_TYPES = new Set(['text', 'hardBreak']);
 
 // @tiptap/markdown emits listItems with bare inline content for nested
 // lists inside task items; wrap inline runs in paragraphs to satisfy the schema.
-export const sanitizeMarkdownJson = (node: unknown): unknown => {
+const sanitizeMarkdownJson = (node: unknown): unknown => {
   if (Array.isArray(node)) return node.map(sanitizeMarkdownJson);
   if (!node || typeof node !== 'object') return node;
 

@@ -57,7 +57,7 @@ const preloadMap: Record<string, () => Promise<unknown>> = {
 
 const preloadedPages = new Set<string>();
 
-export const preloadPage = (page: string) => {
+const preloadPage = (page: string) => {
   if (preloadedPages.has(page)) return;
   const loader = preloadMap[page];
   if (loader) {

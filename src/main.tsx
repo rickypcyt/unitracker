@@ -16,7 +16,7 @@ import { queryClient } from "@/lib/queryClient";
 import { Analytics } from "@vercel/analytics/react";
 import App from "@/App";
 import { BrowserRouter } from "react-router-dom";
-import { ErrorFallback } from "@/shared/components/ErrorBoundary";
+import { ErrorFallback } from "@/shared/components/ErrorFallback";
 import { HelmetProvider } from "react-helmet-async";
 import ReactDOM from "react-dom/client";
 import { SpeedInsights } from "@vercel/speed-insights/react";

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 
-export type TimerKind = "study" | "pomodoro" | "countdown";
+type TimerKind = "study" | "pomodoro" | "countdown";
 
 const LABEL_CLASS: Record<TimerKind, string> = {
   study: "timer-panel-label-study",

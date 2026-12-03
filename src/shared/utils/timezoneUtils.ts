@@ -56,7 +56,7 @@ export function setPreferredTimezone(timezone: string): void {
 /**
  * Check if a timezone identifier is valid
  */
-export function isValidTimezone(timezone: string): boolean {
+function isValidTimezone(timezone: string): boolean {
   try {
     Intl.DateTimeFormat(undefined, { timeZone: timezone });
     return true;
@@ -68,7 +68,7 @@ export function isValidTimezone(timezone: string): boolean {
 /**
  * Get timezone offset for a given timezone
  */
-export function getTimezoneOffset(timezone: string): number {
+function getTimezoneOffset(timezone: string): number {
   try {
     const now = new Date();
     const utcDate = new Date(now.toLocaleString('en-US', { timeZone: 'UTC' }));
@@ -76,52 +76,6 @@ export function getTimezoneOffset(timezone: string): number {
     return (tzDate.getTime() - utcDate.getTime()) / (1000 * 60 * 60);
   } catch {
     return 0;
-  }
-}
-
-/**
- * Convert a date from one timezone to another
- */
-export function convertTimezone(date: Date, fromTimezone: string, toTimezone: string): Date {
-  try {
-    // Format the date in the source timezone
-    const formatted = date.toLocaleString('en-US', {
-      timeZone: fromTimezone,
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hour12: false
-    });
-
-    // Parse the formatted string and create a new date in the target timezone
-    const parts = formatted.match(/(\d{2})\/(\d{2})\/(\d{4}), (\d{2}):(\d{2}):(\d{2})/);
-    if (!parts) return date;
-
-    const [, month, day, year, hour, minute, second] = parts;
-    const targetDate = new Date(`${year}-${month}-${day}T${hour}:${minute}:${second}`);
-    
-    // Adjust for the target timezone offset
-    const offset = getTimezoneOffset(toTimezone) - getTimezoneOffset(fromTimezone);
-    return new Date(targetDate.getTime() + (offset * 60 * 60 * 1000));
-  } catch {
-    return date;
-  }
-}
-
-/**
- * Format a date in a specific timezone
- */
-export function formatDateInTimezone(date: Date, timezone: string, options?: Intl.DateTimeFormatOptions): string {
-  try {
-    return date.toLocaleString('en-US', {
-      timeZone: timezone,
-      ...options
-    });
-  } catch {
-    return date.toLocaleString();
   }
 }
 
@@ -138,17 +92,6 @@ export function getTimezoneLabel(timezone: string): string {
     return `${timezone} (UTC${offsetStr})`;
   } catch {
     return timezone;
-  }
-}
-
-/**
- * Get all available timezones from the browser
- */
-export function getAllTimezones(): string[] {
-  try {
-    return Intl.supportedValuesOf('timeZone');
-  } catch {
-    return COMMON_TIMEZONES.map(tz => tz.value);
   }
 }
 

@@ -1,7 +1,7 @@
 export type LegalLang = 'en' | 'es';
 export type LegalDoc = 'terms' | 'privacy';
 
-export interface LegalSection {
+interface LegalSection {
   heading: string;
   paragraphs?: string[];
   bullets?: string[];
@@ -15,8 +15,8 @@ export interface LegalContent {
 }
 
 export const LEGAL_UPDATED = '2026-11-23';
-export const LEGAL_CONTACT_EMAIL = 'rickypcyt@gmail.com';
-export const MIN_AGE = 13;
+const LEGAL_CONTACT_EMAIL = 'rickypcyt@gmail.com';
+const MIN_AGE = 13;
 
 export const LEGAL_CONTENT: Record<LegalDoc, Record<LegalLang, LegalContent>> = {
   terms: {

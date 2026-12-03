@@ -1,1 +1,1 @@
-export type { Workspace, CreateWorkspaceInput, SharedWorkspace } from '@/schemas/workspace';
+export type { Workspace } from '@/schemas/workspace';

@@ -1,6 +1,5 @@
 import type { Task } from '@/types/taskStorage';
 import type { Lap } from '@/types/lap';
-import type { Workspace } from '@/types/workspace';
 
 // -------------------------
 // CSV helpers
@@ -73,7 +72,7 @@ export function downloadTasksCSV(tasks: Task[]): void {
 // Sessions/Laps CSV
 // -------------------------
 
-export function exportSessionsCSV(laps: Lap[]): string {
+function exportSessionsCSV(laps: Lap[]): string {
   const headers = [
     'ID', 'User ID', 'Created At', 'Started At', 'Ended At',
     'Duration', 'Session Number', 'Name', 'Description',
@@ -119,7 +118,7 @@ export interface StatsExportData {
   pomodoroMinutes: number;
 }
 
-export function exportStatsCSV(data: StatsExportData): string {
+function exportStatsCSV(data: StatsExportData): string {
   const headers = ['Metric', 'Value'];
   const rows: (string | number)[][] = [
     ['Total Study Minutes', data.totalStudyMinutes],
@@ -149,16 +148,3 @@ export function downloadStatsCSV(data: StatsExportData): void {
 // -------------------------
 // Workspaces CSV
 // -------------------------
-
-export function exportWorkspacesCSV(workspaces: Workspace[]): string {
-  const headers = ['ID', 'Name', 'Icon', 'User ID', 'Created At'];
-  const rows = workspaces.map(w => [
-    w.id, w.name, w.icon ?? '', w.user_id ?? '', (w as any).created_at ?? '',
-  ]);
-  return arrayToCSV(headers, rows);
-}
-
-export function downloadWorkspacesCSV(workspaces: Workspace[]): void {
-  const csv = exportWorkspacesCSV(workspaces);
-  downloadBlob(csv, `unitracker-workspaces-${getTimestamp()}.csv`, 'text/csv');
-}

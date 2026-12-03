@@ -1,7 +1,6 @@
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import type {
-  PomodoroModeType,
   PomodoroMode,
   PomodoroSettings,
   PomoState,
@@ -19,17 +18,7 @@ import { create } from 'zustand';
 import { fetchTasks as fetchTasksAction } from '@/store/TaskActions';
 
 // Re-export domain types for backward compatibility
-export type {
-  PomodoroModeType,
-  PomodoroMode,
-  PomodoroSettings,
-  PomoState,
-  CountdownTime,
-  CountdownState,
-  StudyState,
-  SyncSettings,
-  TimerState,
-};
+export type { PomodoroMode, SyncSettings };
 
 // 🎯 Store-specific types (not domain entities)
 export interface TaskState {
@@ -39,23 +28,23 @@ export interface TaskState {
   isCached: boolean;
   lastFetch: number | null;
 }
-export interface LapState {
+interface LapState {
   laps: Lap[];
   loading: boolean;
   error: string | null;
   isCached: boolean;
   lastFetch: number | null;
 }
-export interface AuthState {
+interface AuthState {
   user: User | null;
   isAuthenticated: boolean;
   loading: boolean;
 }
-export interface LayoutState {
+interface LayoutState {
   sidebarOpen: boolean;
   theme: 'light' | 'dark';
 }
-export interface WorkspaceState {
+interface WorkspaceState {
   currentWorkspace: Workspace | null;
   workspaces: Workspace[];
   loading: boolean;
@@ -65,7 +54,7 @@ export interface PinnedColumnsState {
     [assignment: string]: boolean;
   };
 }
-export interface UiState {
+interface UiState {
   isCalendarVisible: boolean;
   syncTimers: boolean;
   isStudyRunning: boolean;
@@ -79,7 +68,7 @@ export interface UiState {
   pomodoroState: TimerState;
   countdownState: TimerState;
 }
-export interface SessionSyncSettings {
+interface SessionSyncSettings {
   [sessionId: string]: SyncSettings;
 }
 export interface AppState {
@@ -909,35 +898,10 @@ export const useAppStore = create<AppState>()(persist((set, get) => ({
   }
 }));
 
-// 🎯 Selectores optimizados para evitar re-renders
-export const usePomodoroState = () => useAppStore(state => state.pomodoroState);
 export const usePomodoroModes = () => useAppStore(state => state.pomodoroModes);
 export const usePomodoroSettings = () => useAppStore(state => state.pomodoroSettings);
-export const usePomodoroCounts = () => useAppStore(state => ({
-  thisSession: state.pomodorosThisSession,
-  todayLocal: state.pomodorosTodayLocal
-}));
-export const useCountdownState = () => useAppStore(state => state.countdownState);
-export const useCountdownBaseline = () => useAppStore(state => state.countdownBaseline);
-export const useCountdownSettings = () => useAppStore(state => ({
-  alarmEnabled: state.countdownAlarmEnabled,
-  toggleAlarm: state.toggleCountdownAlarm
-}));
 export const useStudyState = () => useAppStore(state => state.studyState);
-export const useStudySession = () => useAppStore(state => ({
-  activeId: state.activeSessionId,
-  startedAt: state.studyTimerStartedAt,
-  setActiveId: state.setActiveSessionId,
-  setStartedAt: state.setStudyTimerStartedAt
-}));
 export const useSessionSyncSettings = (sessionId: string | null) => useAppStore(state => sessionId ? state.sessionSyncSettings[sessionId] || null : null);
-export const useSyncSettings = () => useAppStore(state => state.syncSettings);
-export const useTimerStates = () => useAppStore(state => ({
-  pomodoro: state.pomodoroTimerState,
-  study: state.studyTimerState,
-  countdown: state.countdownTimerState
-}));
-
 // 🎯 Selectors para Redux replacement
 export const useTasks = () => useAppStore(state => state.tasks);
 export const useTasksOnly = () => useAppStore(state => state.tasks.tasks);
@@ -948,77 +912,8 @@ export const useUpdateTaskSuccess = () => useAppStore(state => state.updateTaskS
 export const useDeleteTaskSuccess = () => useAppStore(state => state.deleteTaskSuccess);
 export const useToggleTaskStatus = () => useAppStore(state => state.toggleTaskStatus);
 export const useLaps = () => useAppStore(state => state.laps);
-export const useAuthStore = () => useAppStore(state => state.auth);
-export const useLayout = () => useAppStore(state => state.layout);
 export const useWorkspace = () => useAppStore(state => state.workspace);
 export const useUi = () => useAppStore(state => state.ui);
-export const usePinnedColumns = () => {
-  // This selector is kept for backwards compatibility but now returns empty state
-  // The actual pinned columns are managed by usePinnedColumns hook
-  return {};
-};
-export const useIsPinned = (_workspaceId: string, _assignment: string) => {
-  // This selector is kept for backwards compatibility but now returns false
-  // The actual pin state is managed by usePinnedColumns hook
-  return false;
-};
-export const useTimerActions = () => useAppStore(state => ({
-  // Pomodoro
-  setPomodoroState: state.setPomodoroState,
-  updatePomodoroState: state.updatePomodoroState,
-  incrementPomodorosThisSession: state.incrementPomodorosThisSession,
-  incrementPomodorosTodayLocal: state.incrementPomodorosTodayLocal,
-  // Countdown
-  setCountdownState: state.setCountdownState,
-  updateCountdownState: state.updateCountdownState,
-  setCountdownBaseline: state.setCountdownBaseline,
-  toggleCountdownAlarm: state.toggleCountdownAlarm,
-  // Study
-  setStudyState: state.setStudyState,
-  updateStudyState: state.updateStudyState,
-  setActiveSessionId: state.setActiveSessionId,
-  setStudyTimerStartedAt: state.setStudyTimerStartedAt,
-  incrementSessionsTodayCount: state.incrementSessionsTodayCount,
-  // Sync
-  setSyncSettings: state.setSyncSettings,
-  updateSyncSettings: state.updateSyncSettings,
-  // UI
-  setPomodoroTimerState: state.setPomodoroTimerState,
-  setStudyTimerState: state.setStudyTimerState,
-  setCountdownTimerState: state.setCountdownTimerState
-}));
-
-// 🎯 Actions para Redux replacement
-export const useTaskCrudActions = () => {
-  const setTasks = useAppStore(state => state.setTasks);
-  const addTask = useAppStore(state => state.addTask);
-  const updateTask = useAppStore(state => state.updateTask);
-  const deleteTask = useAppStore(state => state.deleteTask);
-  return {
-    setTasks,
-    addTask,
-    updateTask,
-    deleteTask
-  };
-};
-export const useLapActions = () => {
-  const setLaps = useAppStore(state => state.setLaps);
-  const addLap = useAppStore(state => state.addLap);
-  const updateLap = useAppStore(state => state.updateLap);
-  const deleteLap = useAppStore(state => state.deleteLap);
-  const setLapsLoading = useAppStore(state => state.setLapsLoading);
-  const setLapsError = useAppStore(state => state.setLapsError);
-  const setLapsCached = useAppStore(state => state.setLapsCached);
-  return {
-    setLaps,
-    addLap,
-    updateLap,
-    deleteLap,
-    setLapsLoading,
-    setLapsError,
-    setLapsCached
-  };
-};
 export const useAuthActions = () => {
   const setUser = useAppStore(state => state.setUser);
   const clearUser = useAppStore(state => state.clearUser);
@@ -1029,14 +924,6 @@ export const useAuthActions = () => {
     setAuthLoading
   };
 };
-export const useLayoutActions = () => {
-  const setSidebarOpen = useAppStore(state => state.setSidebarOpen);
-  const setTheme = useAppStore(state => state.setTheme);
-  return {
-    setSidebarOpen,
-    setTheme
-  };
-};
 export const useWorkspaceActions = () => {
   const setCurrentWorkspace = useAppStore(state => state.setCurrentWorkspace);
   const setWorkspaces = useAppStore(state => state.setWorkspaces);
@@ -1045,15 +932,6 @@ export const useWorkspaceActions = () => {
     setCurrentWorkspace,
     setWorkspaces,
     setWorkspaceLoading
-  };
-};
-export const usePinnedColumnsActions = () => {
-  // These actions are kept for backwards compatibility but now do nothing
-  // The actual pin actions are managed by usePinnedColumns hook
-  return {
-    setPinnedColumns: () => {},
-    togglePin: () => {},
-    isPinned: () => false
   };
 };
 export const useUiActions = () => {
@@ -1070,4 +948,3 @@ export const useUiActions = () => {
     resetTimerState
   };
 };
-export default useAppStore;

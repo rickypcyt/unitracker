@@ -14,18 +14,16 @@
     "api/**/*.ts"
   ],
   "ignoreDependencies": [
-    "@tailwindcss/forms",
-    "@capacitor/cli",
     "@capacitor/android",
-    "@capacitor/status-bar",
-    "@capacitor/haptics",
-    "@capacitor/local-notifications",
-    "terser",
-    "typescript",
-    "@fontsource/inter",
-    "@fontsource/jetbrains-mono",
-    "tw-animate-css"
+    "@tailwindcss/forms",
+    "tw-animate-css",
+    "playwright"
   ],
   "vite": false,
-  "vitest": false
+  "vitest": false,
+  "ignoreBinaries": [
+    "adb",
+    "prettier"
+  ],
+  "ignoreExportsUsedInFile": true
 }

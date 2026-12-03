@@ -24,16 +24,6 @@ export const fetchLaps = async () => {
   }
 };
 
-export const createLap = async (lapData: any) => {
-  try {
-    const data = await StudyService.createLap(lapData);
-    useAppStore.getState().addLap(data);
-  } catch (error) {
-    const errorMsg = error instanceof Error ? error.message : 'Unknown error';
-    useAppStore.getState().lapError(errorMsg);
-  }
-};
-
 export const updateLap = async (id: string, updates: any) => {
   try {
     const data = await StudyService.updateLap(id, updates);

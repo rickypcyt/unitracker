@@ -1,24 +1,17 @@
 import { Bell, BellOff, MoreVertical, Pause, Play, RefreshCw, RefreshCwOff, RotateCcw, Timer as TimerIcon } from 'lucide-react';
 import TimerPanelHeader, { timerHeaderBtn } from "@/features/session/components/TimerPanelHeader";
-// Pomodoro.tsx - Refactored
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useAppStore, usePomodoroModes, useUiActions } from '@/store/appStore';
 
-// import { POMODORO_CONFIG, POMODORO_SOUNDS } from '@/features/session/pomodoro';
 import { POMODORO_SOUNDS } from '@/features/session/pomodoro';
 import type { PomodoroModeType } from '@/types/pomodoro';
 import PomodoroSettingsModal from '@/features/session/modals/PomodoroSettingsModal';
-// import { SYNC_EVENTS } from '@/hooks/study-timer/useStudySync'; // Not used
 import { getLocalDateString } from '@/shared/utils/dateUtils';
 import { requestDesktopPermission, showDesktopNotification } from '@/shared/utils/desktopNotifications';
 import { supabase } from '@/lib/supabaseClient';
-// import { supabase } from '@/lib/supabaseClient'; // No longer used
 import { toast } from 'sonner';
 import { updateLap } from '@/store/LapActions';
-// import { useAuth } from '@/hooks/useAuth'; // Not used
 import useEventListener from '@/shared/hooks/useEventListener';
-
-// import usePomodorosToday from '@/hooks/usePomodorosToday'; // Not used
 
 // ============================================================================
 // CONSTANTS & TYPES

@@ -30,7 +30,7 @@ function formatMinutesToHMS(minutes: number): string {
   return formatHMS(minutes * 60);
 }
 
-export function useLapStats(laps: Lap[]) {
+function useLapStats(laps: Lap[]) {
   // Obtener fechas en la zona horaria local
   const now = new Date();
   const todayLocal = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -113,7 +113,7 @@ export function useLapStats(laps: Lap[]) {
   return stats;
 }
 
-export const periods = [
+const periods = [
   { label: 'Today', timeKey: 'todayMinutes', sessionKey: 'sessionsToday' },
   { label: 'Yesterday', timeKey: 'yesterdayMinutes', sessionKey: 'sessionsYesterday' },
   { label: 'This Week', timeKey: 'weekMinutes', sessionKey: 'sessionsWeek' },
@@ -131,7 +131,7 @@ const PERIOD_COLORS: Record<string, string> = {
   'Last Year': '#14b8a6',
 };
 
-export const StatisticsGrid = ({ statsData, leading }: { statsData: StatData; leading?: ReactNode }) => {
+const StatisticsGrid = ({ statsData, leading }: { statsData: StatData; leading?: ReactNode }) => {
   return (
     <section
       aria-label="Overview"

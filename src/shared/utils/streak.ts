@@ -1,4 +1,3 @@
-import { durationToSeconds as parseDurationToSeconds, formatHMS } from './timeUtils';
 
 const dayKey = (d: Date): string =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -41,11 +40,6 @@ export const getStreakStats = (
 
   return { current, best };
 };
-
-export const durationToSeconds = (duration?: string | number | null): number =>
-  parseDurationToSeconds(duration);
-
-export const formatHours = (seconds: number): string => formatHMS(seconds);
 
 export interface StreakTier {
   min: number;

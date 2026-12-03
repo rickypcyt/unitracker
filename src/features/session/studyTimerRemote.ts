@@ -77,7 +77,7 @@ const writeStudyTimerSnapshot = (s: StudyTimerSnapshot): void => {
 export const getElapsedSeconds = (s: StudyTimerSnapshot): number =>
   s.isRunning && s.lastStart ? s.timeAtStart + (Date.now() - s.lastStart) / 1000 : s.time;
 
-export const getActiveSessionId = (): string | null => {
+const getActiveSessionId = (): string | null => {
   try {
     return localStorage.getItem(STORAGE_KEYS.ACTIVE_SESSION_ID) || localStorage.getItem("activeSessionId");
   } catch {
@@ -101,12 +101,6 @@ const closeLastPauseEntry = (history: PauseEntry[]): PauseEntry[] => {
 };
 
 // ── Synced timers (pomodoro / countdown) ────────────────────────────────────
-
-export interface SyncedTimerReading {
-  id: "pomodoro" | "countdown";
-  /** Remaining seconds to display. */
-  seconds: number;
-}
 
 const readPomodoroConfig = (): { work: number; break: number; longBreak: number; sessionsBeforeLong: number } => {
   const cfg = { work: 3000, break: 600, longBreak: 1800, sessionsBeforeLong: 4 };
@@ -217,61 +211,14 @@ const syncedPomodoroInfo = (studyElapsed: number): {
   return { mode, duration, remaining: Math.max(0, duration - timeInMode) };
 };
 
-export const readSyncedPomodoroSeconds = (studyElapsed: number): number =>
+const readSyncedPomodoroSeconds = (studyElapsed: number): number =>
   syncedPomodoroInfo(studyElapsed).remaining;
-
-/** Pomodoro mode/duration/remaining — synced reads derive from study elapsed. */
-export const readPomodoroDisplayInfo = (syncedElapsed: number | null): {
-  mode: "work" | "break" | "longBreak";
-  duration: number;
-  remaining: number;
-} => {
-  if (syncedElapsed !== null) return syncedPomodoroInfo(syncedElapsed);
-  try {
-    const s = JSON.parse(localStorage.getItem("pomodoroState") || "null");
-    const mode: "work" | "break" | "longBreak" =
-      s?.currentMode === "break" || s?.currentMode === "longBreak" ? s.currentMode : "work";
-    const cfg = readPomodoroConfig();
-    const duration = mode === "break" ? cfg.break : mode === "longBreak" ? cfg.longBreak : cfg.work;
-    return { mode, duration, remaining: readPomodoroSeconds() ?? duration };
-  } catch {
-    const cfg = readPomodoroConfig();
-    return { mode: "work", duration: cfg.work, remaining: cfg.work };
-  }
-};
-
-export const readCountdownBaselineSeconds = (): number => {
-  try {
-    const b = JSON.parse(localStorage.getItem("countdownBaseline") || "null");
-    if (b) {
-      return (
-        safeNumber(Number(b.hours)) * 3600 +
-        safeNumber(Number(b.minutes)) * 60 +
-        safeNumber(Number(b.seconds))
-      );
-    }
-  } catch {}
-  return 7200;
-};
-
-/** Countdown total/remaining — synced reads derive from study elapsed. */
-export const readCountdownDisplayInfo = (syncedElapsed: number | null): {
-  total: number;
-  remaining: number;
-} => {
-  const total = readCountdownBaselineSeconds();
-  const remaining =
-    syncedElapsed !== null
-      ? readSyncedCountdownSeconds(syncedElapsed)
-      : readCountdownSeconds() ?? total;
-  return { total, remaining };
-};
 
 /**
  * Synced countdown remaining time — same formula the Countdown component uses:
  * `baseline - floor(studyElapsed)`. `studyElapsed` must already be floored.
  */
-export const readSyncedCountdownSeconds = (studyElapsed: number): number => {
+const readSyncedCountdownSeconds = (studyElapsed: number): number => {
   try {
     const b = JSON.parse(localStorage.getItem("countdownBaseline") || "null");
     const baseline = b
@@ -286,19 +233,6 @@ export const readSyncedCountdownSeconds = (studyElapsed: number): number => {
 /** Read a synced timer's value derived from the (floored) study elapsed time. */
 export const readSyncedTimerSeconds = (id: ExtraTimerId, studyElapsed: number): number =>
   id === "pomodoro" ? readSyncedPomodoroSeconds(studyElapsed) : readSyncedCountdownSeconds(studyElapsed);
-
-/** Readings for the timers currently synced to the study timer. */
-export const readSyncedTimers = (studyElapsed: number): SyncedTimerReading[] => {
-  const { syncPomodoroWithTimer, syncCountdownWithTimer } = useAppStore.getState().syncSettings;
-  const readings: SyncedTimerReading[] = [];
-  if (syncPomodoroWithTimer) {
-    readings.push({ id: "pomodoro", seconds: readSyncedPomodoroSeconds(studyElapsed) });
-  }
-  if (syncCountdownWithTimer) {
-    readings.push({ id: "countdown", seconds: readSyncedCountdownSeconds(studyElapsed) });
-  }
-  return readings;
-};
 
 /** Whether a pomodoro/countdown is synced to the study timer. */
 export const isExtraTimerSynced = (id: ExtraTimerId): boolean => {
@@ -399,12 +333,6 @@ export const requestToggleExtraTimer = (id: ExtraTimerId): void => {
 
 /** Event to open/close an independent floating overlay for an unsynced timer. */
 export const EXTRA_TIMER_TOGGLE_EVENT = "extraTimerOverlay:toggle";
-
-/** How many timers the mini player will show (study + synced extras). */
-export const syncedTimerCount = (): number => {
-  const { syncPomodoroWithTimer, syncCountdownWithTimer } = useAppStore.getState().syncSettings;
-  return 1 + (syncPomodoroWithTimer ? 1 : 0) + (syncCountdownWithTimer ? 1 : 0);
-};
 
 const emit = (eventName: string): void => {
   try {

@@ -358,14 +358,3 @@ export const patchTaskAction = async (id: string, updates: Record<string, any>) 
     throw error;
   }
 };
-
-// Acción para forzar una actualización de las tareas
-export const forceTaskRefresh = async (workspaceId?: string) => {
-  useAppStore.setState(state => ({
-    tasks: {
-      ...state.tasks,
-      isCached: false
-    }
-  }));
-  return fetchTasks(workspaceId);
-};
