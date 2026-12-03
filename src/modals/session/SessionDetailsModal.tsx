@@ -1,5 +1,5 @@
-import { Calendar, Clock, Edit2, Flame, Target, Trash2 } from 'lucide-react';
-import React, { useState } from 'react';
+import { Calendar, CheckCircle2, Circle, Clock, Edit2, Flame, ListChecks, Target, Trash2 } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
 import { deleteLap, updateLap } from '@/store/LapActions';
 import { format, parseISO } from 'date-fns';
 
@@ -7,6 +7,7 @@ import BaseModal from '@/modals/shared/BaseModal';
 import { formatDurationHMS, formatHMS } from '@/utils/timeUtils';
 import { toast } from 'sonner';
 import type { Lap } from '@/types/lap';
+import { SessionTaskService } from '@/services/StudyService';
 
 interface SessionDetailsModalProps {
   session: Lap;
@@ -16,6 +17,19 @@ interface SessionDetailsModalProps {
 const SessionDetailsModal: React.FC<SessionDetailsModalProps> = ({ session, onClose }) => {
     const [isEditing, setIsEditing] = useState(false);
     const [editedSession, setEditedSession] = useState(session);
+    // Tasks linked to this session when it was finished (session_tasks)
+    const [sessionTasks, setSessionTasks] = useState<{ id: string; title: string; assignment: string | null; done: boolean }[] | null>(null);
+
+    useEffect(() => {
+        let cancelled = false;
+        SessionTaskService.getSessionTaskDetails(session.id)
+            .then(list => { if (!cancelled) setSessionTasks(list); })
+            .catch(error => {
+                console.error("Error loading session tasks:", error);
+                if (!cancelled) setSessionTasks([]);
+            });
+        return () => { cancelled = true; };
+    }, [session.id]);
 
     const handleStartEditing = () => {
         setIsEditing(true);
@@ -247,6 +261,35 @@ const SessionDetailsModal: React.FC<SessionDetailsModalProps> = ({ session, onCl
                         </div>
 
                         </div>
+
+                    {/* Tasks worked on in this session */}
+                    <div>
+                        <h3 className="text-lg font-semibold text-(--text-primary) mb-3 flex items-center gap-2">
+                            <ListChecks size={18} /> Tasks this session
+                        </h3>
+                        {sessionTasks === null ? (
+                            <p className="text-sm text-(--text-secondary)">Loading…</p>
+                        ) : sessionTasks.length === 0 ? (
+                            <p className="text-sm text-(--text-secondary)">No tasks were linked to this session.</p>
+                        ) : (
+                            <ul className="space-y-2">
+                                {sessionTasks.map(task => (
+                                    <li key={task.id} className="flex items-center gap-3 p-3 bg-(--bg-secondary) rounded-lg border-2 border-(--border-primary)">
+                                        {task.done
+                                            ? <CheckCircle2 size={18} className="shrink-0 text-green-500" aria-label="Done" />
+                                            : <Circle size={18} className="shrink-0 text-(--text-secondary)" aria-label="Worked on" />}
+                                        <div className="min-w-0 flex-1">
+                                            <div className="truncate font-medium text-(--text-primary)">{task.title}</div>
+                                            {task.assignment && <div className="truncate text-xs text-(--text-secondary)">{task.assignment}</div>}
+                                        </div>
+                                        <span className={`shrink-0 text-xs font-medium ${task.done ? 'text-green-500' : 'text-(--text-secondary)'}`}>
+                                            {task.done ? 'Done' : 'Worked on'}
+                                        </span>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </div>
                 </div>
             </div>
         </BaseModal>

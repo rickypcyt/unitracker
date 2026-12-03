@@ -41,7 +41,7 @@ const BUCKETS: { id: BucketId; label: string; tone: string }[] = [
   { id: 'overdue', label: 'Overdue', tone: 'text-red-400' },
   { id: 'today', label: 'Today', tone: 'text-green-500' },
   { id: 'tomorrow', label: 'Tomorrow', tone: 'text-(--accent-primary)' },
-  { id: 'thisWeek', label: 'This week', tone: 'text-(--accent-primary)' },
+  { id: 'thisWeek', label: 'This week', tone: 'text-green-500' },
   { id: 'nextWeek', label: 'Next week', tone: 'text-(--accent-primary)' },
   { id: 'later', label: 'Later', tone: 'text-(--text-secondary)' },
   { id: 'none', label: 'No date', tone: 'text-(--text-secondary)' },
@@ -135,14 +135,28 @@ const PendingTasks = ({ fillHeight = false }: { fillHeight?: boolean }) => {
     const due = getDueDate(task);
     const overdue = due && isBefore(startOfDay(due), startOfDay(new Date()));
     return (
-      <li key={task.id} onContextMenu={e => openContextMenu(e, task)} className={`group shrink-0 flex items-center gap-1 rounded-lg border pl-0.5 pr-1 py-1 ${overdue ? 'border-red-500/40 bg-red-500/5' : 'border-(--border-primary) bg-(--bg-secondary)/40'}`}>
+      <li key={task.id} onContextMenu={e => openContextMenu(e, task)} className={`group shrink-0 flex items-center gap-1 rounded-lg border pl-0 pr-1 py-1 ${overdue ? 'border-red-500/40 bg-red-500/5' : 'border-(--border-primary) bg-(--bg-secondary)/40'}`}>
         <ActionTooltip content={t('session.pendingTasks.completeTooltip')}>
-          <button onClick={() => void toggleTask(task)} disabled={busy !== null} aria-label={t('session.pendingTasks.completeAria', { title: task.title })} className="shrink-0 min-h-8 min-w-8 flex items-center justify-center text-(--accent-primary) disabled:opacity-50"><Circle size={18} strokeWidth={2.2} /></button>
+          <button onClick={() => void toggleTask(task)} disabled={busy !== null} aria-label={t('session.pendingTasks.completeAria', { title: task.title })} className="shrink-0 min-h-8 min-w-7 pl-1 flex items-center justify-start text-(--accent-primary) disabled:opacity-50"><Circle size={18} strokeWidth={2.2} /></button>
         </ActionTooltip>
         <div className="min-w-0 flex-1">
-          <ActionTooltip content={t('session.pendingTasks.editTooltip')}>
-            <button onClick={() => editTask(task)} className="block w-full text-sm font-semibold leading-tight text-left text-(--text-primary) wrap-break-word">{task.title}</button>
-          </ActionTooltip>
+          <div className="flex items-start gap-1">
+            <ActionTooltip content={t('session.pendingTasks.editTooltip')}>
+              <button onClick={() => editTask(task)} className="min-w-0 text-sm font-semibold leading-tight text-left text-(--text-primary) wrap-break-word">{task.title}</button>
+            </ActionTooltip>
+            {/* Actions right after the title (not pinned to the far right); always visible on touch, revealed on hover/focus with a mouse */}
+            <div className="-my-1 flex items-center shrink-0 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100 transition-opacity">
+              <ActionTooltip content={t('session.pendingTasks.modifyTooltip')}>
+                <button onClick={() => editTask(task)} disabled={busy !== null} aria-label={t('session.pendingTasks.editAria', { title: task.title })} className="p-1 text-(--text-secondary) disabled:opacity-50"><Pencil size={14} /></button>
+              </ActionTooltip>
+              <ActionTooltip content={t('session.pendingTasks.ignoreTooltip')}>
+                <button onClick={() => ignoreTask(task)} disabled={busy !== null} aria-label={t('session.pendingTasks.ignoreAria', { title: task.title })} className="p-1 text-(--text-secondary) disabled:opacity-50"><EyeOff size={14} /></button>
+              </ActionTooltip>
+              <ActionTooltip content={t('session.pendingTasks.deleteTooltip')}>
+                <button onClick={() => requestDelete(task)} disabled={busy !== null} aria-label={t('session.pendingTasks.deleteAria', { title: task.title })} className="p-1 text-red-400 disabled:opacity-50"><Trash2 size={14} /></button>
+              </ActionTooltip>
+            </div>
+          </div>
           <div className="mt-0.5 flex flex-wrap items-center gap-1">
             <span className={`inline-flex items-center gap-1 rounded px-1 text-[11px] leading-4 font-medium ${overdue ? 'bg-red-500/10 text-red-400' : due && isToday(due) ? 'bg-green-500/10 text-green-500' : 'bg-(--bg-secondary) text-(--text-secondary)'}`}>
               <CalendarDays size={11} />
@@ -167,18 +181,6 @@ const PendingTasks = ({ fillHeight = false }: { fillHeight?: boolean }) => {
               </span>
             )}
           </div>
-        </div>
-        {/* Actions: always visible on touch, revealed on hover/focus with a mouse */}
-        <div className="flex items-center shrink-0 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100 transition-opacity">
-          <ActionTooltip content={t('session.pendingTasks.modifyTooltip')}>
-            <button onClick={() => editTask(task)} disabled={busy !== null} aria-label={t('session.pendingTasks.editAria', { title: task.title })} className="p-1 text-(--text-secondary) disabled:opacity-50"><Pencil size={14} /></button>
-          </ActionTooltip>
-          <ActionTooltip content={t('session.pendingTasks.ignoreTooltip')}>
-            <button onClick={() => ignoreTask(task)} disabled={busy !== null} aria-label={t('session.pendingTasks.ignoreAria', { title: task.title })} className="p-1 text-(--text-secondary) disabled:opacity-50"><EyeOff size={14} /></button>
-          </ActionTooltip>
-          <ActionTooltip content={t('session.pendingTasks.deleteTooltip')}>
-            <button onClick={() => requestDelete(task)} disabled={busy !== null} aria-label={t('session.pendingTasks.deleteAria', { title: task.title })} className="p-1 text-red-400 disabled:opacity-50"><Trash2 size={14} /></button>
-          </ActionTooltip>
         </div>
       </li>
     );

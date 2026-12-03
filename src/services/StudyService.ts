@@ -308,6 +308,39 @@ export class SessionTaskService {
     if (error) throw error;
   }
 
+  /** Replaces the session's task list (idempotent, used when finishing a session) */
+  static async saveSessionTasks(sessionId: string, rows: { taskId: string; completedAt: string | null }[]): Promise<void> {
+    const { error: deleteError } = await supabase
+      .from('session_tasks')
+      .delete()
+      .eq('session_id', sessionId);
+    if (deleteError) throw deleteError;
+    if (rows.length === 0) return;
+    const now = new Date().toISOString();
+    const { error } = await supabase
+      .from('session_tasks')
+      .insert(rows.map(r => ({ session_id: sessionId, task_id: r.taskId, started_at: now, completed_at: r.completedAt })));
+    if (error) throw error;
+  }
+
+  /** Tasks linked to a session, with their titles (for the session details in Stats) */
+  static async getSessionTaskDetails(sessionId: string): Promise<{ id: string; title: string; assignment: string | null; done: boolean }[]> {
+    const links = await this.getTasksForSession(sessionId);
+    if (links.length === 0) return [];
+    const { data, error } = await supabase
+      .from('tasks')
+      .select('id, title, assignment')
+      .in('id', links.map(l => l.task_id));
+    if (error) throw error;
+    const byId = new Map((data ?? []).map(t => [t.id as string, t]));
+    return links
+      .filter(l => byId.has(l.task_id))
+      .map(l => {
+        const t = byId.get(l.task_id)!;
+        return { id: t.id as string, title: t.title as string, assignment: (t.assignment as string) ?? null, done: !!l.completed_at };
+      });
+  }
+
   static async updateTaskCompletion(sessionId: string, taskId: string, completedAt: string | null): Promise<void> {
     const { error } = await supabase
       .from('session_tasks')

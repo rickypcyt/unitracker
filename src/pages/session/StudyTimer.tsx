@@ -13,7 +13,6 @@ import FinishSessionModal from "@/modals/session/FinishSessionModal";
 import LoginPromptModal from "@/modals/auth/LoginPromptModal";
 import SessionsModal from "@/modals/session/TodaysSessionsModal";
 import StartSessionModal from "@/modals/session/StartSessionModal";
-import { supabase } from "@/utils/supabaseClient";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/hooks/auth/useAuth";
@@ -24,7 +23,6 @@ import type { PauseEntry } from "@/schemas/timer";
 import { formatHMS } from "@/utils/timeUtils";
 import { getLocalDateString } from "@/utils/dateUtils";
 import { StudyService, type SessionLap } from "@/services/StudyService";
-import { TaskService } from "@/services/TaskService";
 import posthog from "posthog-js";
 
 // ─── Constants ───────────────────────────────────────────────────────────────
@@ -800,71 +798,37 @@ const StudyTimer = ({
   const handleFinishSession = useCallback(async () => {
     if (!currentSessionId) return;
     try {
+      // FinishSessionModal is the single writer of the finished session (title, notes,
+      // duration, tasks, pomodoros); here we only read it back for the summary + teardown
       const session = await StudyService.getSessionById(currentSessionId);
       if (!session) {
         console.error("[StudyTimer] Error fetching session:");
         return;
       }
-      const {
-        data: { user }
-      } = await supabase.auth.getUser();
-      if (!user) {
-        toast.error(t('session.studyTimer.toastNotAuth'));
-        return;
-      }
-      const startedAt = session.started_at ?? new Date(0).toISOString();
-      const endedAt = new Date().toISOString();
-      const completedTasks = await TaskService.getCompletedTasksInRange(user.id, startedAt, endedAt);
-      const formattedDuration = formatDuration(studyState.time);
-      if (formattedDuration === "00:00:00") return;
-      const today = getLocalDateString();
-      const pomodorosToday = parseInt(localStorage.getItem(`pomodoroDailyCount_${today}`) ?? "0", 10) || 0;
-      const localStartedAt = getFromLocalStorage<string | null>(STORAGE_KEYS.STUDY_TIMER_STARTED_AT, null, false);
-      const updateData: Record<string, unknown> = {
-        duration: formattedDuration,
-        tasks_completed: completedTasks?.length ?? 0,
-        ended_at: endedAt,
-        pomodoros_completed: pomodorosToday
-      };
-      // Only fall back to the local start time when the session has none in the DB
-      // (STUDY_TIMER_STARTED_AT is the last play, not the session start)
-      if (localStartedAt && !session.started_at) {
-        updateData['started_at'] = new Date(Number(localStartedAt)).toISOString();
-      }
-      await StudyService.updateLap(currentSessionId, updateData);
+      const formattedDuration = session.duration || formatDuration(studyState.time);
+      const tasksCompleted = session.tasks_completed ?? 0;
+      const pomodoros = session.pomodoros_completed ?? 0;
+      const finalTitle = session.name || studyState.sessionTitle || "Untitled Session";
+      updateStudyState({ sessionTitle: finalTitle });
       if (posthog.__loaded) {
         posthog.capture('study_session_completed', {
           duration_seconds: parseHms(formattedDuration),
-          completed_task_count: completedTasks?.length ?? 0,
-          pomodoro_count: pomodorosToday,
+          completed_task_count: tasksCompleted,
+          pomodoro_count: pomodoros,
         });
-      }
-
-      // Refresh title right before showing summary
-      let finalTitle = studyState.sessionTitle ?? "Untitled Session";
-      try {
-        const latest = await StudyService.getSessionById(currentSessionId);
-        if (latest?.name) {
-          finalTitle = latest.name;
-          updateStudyState({
-            sessionTitle: finalTitle
-          });
-        }
-      } catch {
-        // non-critical
       }
       setSummaryData({
         duration: formattedDuration,
-        tasksCount: completedTasks?.length ?? 0,
-        pomodoros: pomodorosToday,
+        tasksCount: tasksCompleted,
+        pomodoros,
         title: finalTitle
       });
       window.dispatchEvent(new CustomEvent("sessionCompleted", {
         detail: {
           sessionId: currentSessionId,
           duration: formattedDuration,
-          pomodoros: pomodorosToday,
-          tasksCompleted: completedTasks?.length ?? 0
+          pomodoros,
+          tasksCompleted
         }
       }));
       window.dispatchEvent(new CustomEvent(SYNC_EVENTS.REFRESH_STATS));

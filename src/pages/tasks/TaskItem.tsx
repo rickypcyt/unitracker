@@ -166,7 +166,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({
 
     return (
         <div
-            className={`group relative grid grid-cols-[auto_minmax(0,1fr)] px-2 py-1.5 rounded-lg cursor-pointer gap-2 items-center overflow-hidden
+            className={`group relative grid grid-cols-[auto_minmax(0,1fr)] pl-1 pr-2 py-1.5 rounded-lg cursor-pointer gap-2 items-center overflow-hidden
                 bg-(--bg-primary) border border-(--border-primary)
                 focus:outline-none
                 ${task.completed ? 'opacity-50' : ''}
@@ -182,7 +182,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({
                     onClick={handleToggleClick}
                     onMouseDown={(e) => e.stopPropagation()}
                     onTouchStart={(e) => e.stopPropagation()}
-                    className="bg-transparent border-none cursor-pointer flex items-center justify-center focus:outline-none rounded-full h-6 w-6"
+                    className="bg-transparent border-none cursor-pointer flex items-center justify-start focus:outline-none rounded-full h-6 w-6"
                     aria-label={task.completed ? "Mark as incomplete" : "Mark as complete"}
                 >
                     {task.completed ? (
@@ -195,16 +195,17 @@ export const TaskItem: React.FC<TaskItemProps> = ({
 
             {/* Contenido principal */}
             <div className="col-start-2 row-start-1 min-w-0 flex flex-col justify-center gap-1">
-                {/* Row 1: Assignment + Title + actions */}
-                <div className="w-full flex items-center justify-between gap-2">
-                    <div className="flex min-w-0 flex-1 items-center gap-2">
+                {/* Row 1: Assignment + Title, with the actions right after the end of the title
+                    (not pinned to the far right, so they're easy to spot and hard to hit by accident) */}
+                <div className="w-full flex items-center gap-2">
+                    <div className="flex min-w-0 items-center gap-2">
                         {showAssignment && task.assignment && (
                             <span className="shrink-0 truncate text-(--accent-primary) text-(length:--t-meta,12px) font-semibold uppercase tracking-wide max-w-[40%]">
                                 {task.assignment}
                             </span>
                         )}
                         <span
-                            className={`min-w-0 flex-1 font-medium text-(length:--t-title,14px) leading-snug overflow-hidden text-ellipsis line-clamp-2 ${
+                            className={`min-w-0 font-medium text-(length:--t-title,14px) leading-snug overflow-hidden text-ellipsis line-clamp-2 ${
                                 task.completed
                                     ? "line-through text-(--text-secondary)"
                                     : "text-(--text-primary)"
