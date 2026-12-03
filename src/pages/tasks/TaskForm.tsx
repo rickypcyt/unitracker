@@ -1,13 +1,11 @@
-import 'react-datepicker/dist/react-datepicker.css';
-import '@/pages/calendar/datepicker-overrides.css';
-
-import { Calendar, Sparkles, Wand2 } from 'lucide-react';
+import { Sparkles, Wand2 } from 'lucide-react';
 import { parseDateForDB, to12Hour, to24Hour } from '@/utils/timeUtils';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import AutocompleteInput from '@/modals/shared/AutocompleteInput';
+import DeadlinePicker, { type DeadlineValue } from '@/pages/tasks/DeadlinePicker';
 import BaseModal from '@/modals/shared/BaseModal';
 import MarkdownWysiwyg from '@/components/editor/MarkdownWysiwyg';
 import { useAuth } from '@/hooks/auth/useAuth';
@@ -64,7 +62,6 @@ const TaskForm = ({
     currentWorkspace: activeWorkspace
   } = workspace;
   const titleRef = useRef<HTMLTextAreaElement>(null);
-  const hiddenDeadlineDateTimeRef = useRef<HTMLInputElement>(null);
 
   // Local workspace state for this task only
   const [selectedWorkspace, setSelectedWorkspace] = useState(() => {
@@ -98,6 +95,8 @@ const TaskForm = ({
     title: initialTask?.title || '',
     description: initialTask?.description || '',
     deadline: getInitialDeadline(),
+    // New tasks start without a date and must pick one (or explicitly "No deadline")
+    noDeadline: initialTask ? !initialTask.deadline : false,
     start_at: getInitialStartTimeForForm(),
     end_at: getInitialEndTimeForForm(),
     difficulty: initialTask?.difficulty || 'medium',
@@ -250,12 +249,8 @@ const TaskForm = ({
       const day = String(taskDeadline.getDate()).padStart(2, '0');
       return `${day}/${month}/${year}`;
     }
-    // Default to today for new tasks
-    const today = new Date();
-    const tDay = String(today.getDate()).padStart(2, '0');
-    const tMonth = String(today.getMonth() + 1).padStart(2, '0');
-    const tYear = today.getFullYear();
-    return `${tDay}/${tMonth}/${tYear}`;
+    // New tasks start without a date: the user has to pick one or choose "No deadline"
+    return '';
   }
   function normalizeTaskTime(value: string | null | undefined): string | null {
     if (!value) return null;
@@ -354,74 +349,28 @@ const TaskForm = ({
         {displayErrors.difficulty && <p className="mt-1 text-sm text-red-500">{displayErrors.difficulty}</p>}
       </div>;
   };
-  const clearDeadline = () => {
-    handleChange('deadline', '');
-    handleChange('start_at', null);
-    handleChange('end_at', null);
-    setDisplayStartTime('');
-    setDisplayEndTime('');
-  };
-  // Convert stored DD/MM/YYYY (or ISO) deadline to YYYY-MM-DD for <input type="date">
-  const deadlineToIso = (): string => {
-    const d = formData.deadline;
-    if (!d) return '';
-    if (d.includes('/')) {
-      const [day, month, year] = d.split('/');
-      return `${year}-${month}-${day}`;
+  const handleDeadlineChange = ({ deadline, time, noDeadline }: DeadlineValue) => {
+    if (noDeadline !== formData.noDeadline) handleChange('noDeadline', noDeadline);
+    if (deadline !== formData.deadline) handleChange('deadline', deadline);
+    if (!deadline) {
+      handleChange('start_at', null);
+      handleChange('end_at', null);
+      setDisplayStartTime('');
+      setDisplayEndTime('');
+      return;
     }
-    const match = d.match(/^(\d{4}-\d{2}-\d{2})/);
-    return match?.[1] ?? '';
+    if (time && time !== formData.end_at) {
+      // The due time is the end of the block; the block starts one hour earlier
+      const [h = 0, m = 0] = time.split(':').map(Number);
+      const startMinutes = Math.max(0, h * 60 + m - 60);
+      const start = `${String(Math.floor(startMinutes / 60)).padStart(2, '0')}:${String(startMinutes % 60).padStart(2, '0')}:00`;
+      setIsManualTimeUpdate(true);
+      handleChange('start_at', start);
+      handleChange('end_at', time);
+      setTimeout(() => setIsManualTimeUpdate(false), 100);
+    }
   };
-  // Display deadline as DD/MM/YYYY (or "None") regardless of stored format
-  const deadlineDisplay = (): string => {
-    const d = formData.deadline;
-    if (!d) return 'None';
-    if (d.includes('/')) return d;
-    const m = d.match(/^(\d{4})-(\d{2})-(\d{2})/);
-    return m ? `${m[3]}/${m[2]}/${m[1]}` : d;
-  };
-  // deadline date+time for <input type="datetime-local">
-  const deadlineToLocal = (): string => {
-    const iso = deadlineToIso();
-    if (!iso) return '';
-    const time = (formData.end_at || '12:00').slice(0, 5);
-    return `${iso}T${time}`;
-  };
-  // Display deadline as "DD/MM/YYYY at h:mm AM/PM" (or empty → "None" placeholder)
-  const deadlineDisplayFull = (): string => {
-    const d = formData.deadline;
-    if (!d) return '';
-    const time = formData.end_at ? to12Hour(formData.end_at.slice(0, 5)) : '';
-    const dateStr = deadlineDisplay();
-    return time ? `${dateStr} at ${time}` : dateStr;
-  };
-  const openDeadlinePicker = () => {
-    try { hiddenDeadlineDateTimeRef.current?.showPicker(); } catch { /* unsupported or already open */ }
-  };
-  const renderDeadlinePicker = () => <div className="w-full">
-      <div className="relative flex items-center w-full">
-        <input id="deadline" type="text" readOnly value={deadlineDisplayFull()} placeholder="None" onClick={openDeadlinePicker} className={`w-full pl-11 pr-3 py-2 bg-(--bg-primary) border-2 ${displayErrors.deadline ? 'border-red-500' : 'border-(--border-primary)'} rounded-lg text-(--text-primary) placeholder-(--text-secondary) cursor-pointer select-none focus:outline-none focus:border-(--accent-primary) transition-all leading-6`} />
-        <input ref={hiddenDeadlineDateTimeRef} type="datetime-local" tabIndex={-1} aria-hidden="true" value={deadlineToLocal()} onChange={e => {
-        const v = e.target.value; // YYYY-MM-DDTHH:MM
-        if (v) {
-          const [datePart, timePart] = v.split('T');
-          const [year, month, day] = (datePart || '').split('-');
-          if (year && month && day) {
-            handleChange('deadline', `${day}/${month}/${year}`);
-          }
-          if (timePart) {
-            handleChange('end_at', `${timePart}:00`);
-          }
-        } else {
-          clearDeadline();
-        }
-      }} className="absolute inset-0 w-full h-full opacity-0 pointer-events-none" />
-        <button type="button" onClick={openDeadlinePicker} className="absolute left-2 top-0 bottom-0 w-8 flex items-center justify-center text-(--text-secondary) hover:text-(--text-primary) cursor-pointer" tabIndex={-1} title="Pick date">
-          <Calendar size={20} />
-        </button>
-      </div>
-      {displayErrors.deadline && <p className="mt-1 text-base text-red-500">{displayErrors.deadline}</p>}
-    </div>;
+  const renderDeadlinePicker = () => <DeadlinePicker deadline={formData.deadline || ''} time={formData.end_at || null} noDeadline={!!formData.noDeadline} error={displayErrors.deadline} autoOpen={focusOnDate || !initialTask} onChange={handleDeadlineChange} />;
   const WEEKDAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const WEEKDAY_VALUES = [1, 2, 3, 4, 5, 6, 0]; // Mon=1 ... Sun=0 (JS getDay())
 
@@ -523,14 +472,6 @@ const TaskForm = ({
     el.style.height = `${el.scrollHeight}px`;
   }, [formData.title]);
 
-  // Focus on date field when focusOnDate is true
-  useEffect(() => {
-    if (focusOnDate) {
-      const input = document.getElementById('deadline') as HTMLInputElement | null;
-      input?.focus();
-      openDeadlinePicker();
-    }
-  }, [focusOnDate]);
   const renderStartTimeInput = () => {
     return <div className="w-full">
         <label className="block text-sm font-medium text-(--text-secondary) mb-1">Start time</label>

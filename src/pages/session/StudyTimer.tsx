@@ -20,7 +20,7 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "@/hooks/auth/useAuth";
 import useEventListener from "@/hooks/common/useEventListener";
 import { useSessionId } from "@/hooks/session/useSessionId";
-import { useStudyTimerState, type StudyState } from "@/hooks/session/useStudyTimerState";
+import { PENDING_RESUME_SESSION_KEY, useStudyTimerState, type StudyState } from "@/hooks/session/useStudyTimerState";
 import type { PauseEntry } from "@/schemas/timer";
 import { formatHMS } from "@/utils/timeUtils";
 import { getLocalDateString } from "@/utils/dateUtils";
@@ -837,7 +837,9 @@ const StudyTimer = ({
         ended_at: endedAt,
         pomodoros_completed: pomodorosToday
       };
-      if (localStartedAt) {
+      // Only fall back to the local start time when the session has none in the DB
+      // (STUDY_TIMER_STARTED_AT is the last play, not the session start)
+      if (localStartedAt && !session.started_at) {
         updateData['started_at'] = new Date(Number(localStartedAt)).toISOString();
       }
       await StudyService.updateLap(currentSessionId, updateData);
@@ -896,7 +898,21 @@ const StudyTimer = ({
     }
   }, [currentSessionId, studyState.time, studyState.sessionTitle, updateModal, reset, updateSessionId, updateStudyState, isPomodoroSync, isCountdownSync, emitSyncEvent, updateTimerTime]);
 
-  const handleJustExit = useCallback(() => {
+  const handleJustExit = useCallback(async () => {
+    // Persist accumulated time so the session can be resumed later with the same values
+    if (currentSessionId) {
+      const elapsed = studyState.isRunning && studyState.lastStart !== null
+        ? studyState.timeAtStart + (Date.now() - studyState.lastStart) / 1000
+        : safeNumber(studyState.time);
+      const formatted = formatDuration(elapsed);
+      if (formatted !== "00:00:00") {
+        try {
+          await StudyService.updateLap(currentSessionId, { duration: formatted });
+        } catch (e) {
+          console.error("[StudyTimer] Error saving duration on exit:", e);
+        }
+      }
+    }
     reset();
     updateSessionId(null);
     setCurrentSession(null);
@@ -909,7 +925,7 @@ const StudyTimer = ({
       sessionStatus: "inactive"
     });
     setExitChoiceOpen(false);
-  }, [reset, updateSessionId, setCurrentSession, updateTimerTime, updateStudyState]);
+  }, [currentSessionId, studyState.isRunning, studyState.lastStart, studyState.timeAtStart, studyState.time, reset, updateSessionId, setCurrentSession, updateTimerTime, updateStudyState]);
   const handleExitAndDelete = useCallback(() => {
     setExitChoiceOpen(false);
     updateModal("isDeleteModalOpen", true);
@@ -1006,9 +1022,9 @@ const StudyTimer = ({
         toast.error(t('session.studyTimer.toastLoadError'));
         return;
       }
+      // Keep the original started_at so the session's real start time isn't lost
       await StudyService.updateLap(sessionId, {
-        ended_at: null,
-        started_at: new Date().toISOString()
+        ended_at: null
       });
       const initialSeconds = parseHms(session.duration);
 
@@ -1028,13 +1044,27 @@ const StudyTimer = ({
         }));
       }
       updateSessionId(sessionId);
+      updateStudyState({
+        sessionTitle: session.name ?? "",
+        sessionDescription: session.description ?? ""
+      });
+      setCurrentSession({ id: sessionId, title: session.name ?? "", description: session.description ?? "", syncPomo: false, syncCountdown: false });
       updateModal("isSessionsModalOpen", false);
       start(Date.now(), true, initialSeconds, []);
     } catch (error) {
       console.error("[StudyTimer] Error in handleSessionSelected:", error);
       toast.error(t('session.studyTimer.toastStartGeneric'));
     }
-  }, [updateSessionId, updateModal, start]);
+  }, [updateSessionId, updateStudyState, setCurrentSession, updateModal, start]);
+
+  // Resume a session handed over from another page (e.g. the focus widget)
+  useEffect(() => {
+    if (!isLoggedIn) return;
+    const pendingId = localStorage.getItem(PENDING_RESUME_SESSION_KEY);
+    if (!pendingId) return;
+    localStorage.removeItem(PENDING_RESUME_SESSION_KEY);
+    void handleSessionSelected(pendingId);
+  }, [isLoggedIn, handleSessionSelected]);
   const handleStartNewSession = useCallback(() => {
     updateModal("isSessionsModalOpen", false);
     updateModal("isStartModalOpen", true);

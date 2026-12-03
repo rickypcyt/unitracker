@@ -9,7 +9,7 @@ import { supabase } from "@/utils/supabaseClient";
 import { useAppStore } from "@/store/appStore";
 import { useNavigation } from "@/navigation/NavigationContext";
 import { useNoise } from "@/utils/NoiseContext";
-import { useStudyTimerState } from "@/hooks/session/useStudyTimerState";
+import { PENDING_RESUME_SESSION_KEY, useStudyTimerState } from "@/hooks/session/useStudyTimerState";
 
 const FocusWidgetPage = () => {
   const { navigateTo } = useNavigation();
@@ -220,7 +220,12 @@ const FocusWidgetPage = () => {
       <SessionsModal
         isOpen={isSessionsModalOpen}
         onClose={() => setIsSessionsModalOpen(false)}
-        onSessionSelected={() => {}}
+        onSessionSelected={(sessionId) => {
+          // StudyTimer lives on the session page: hand the session over and let it resume it there
+          localStorage.setItem(PENDING_RESUME_SESSION_KEY, sessionId);
+          setIsSessionsModalOpen(false);
+          navigateTo('session');
+        }}
         onStartNewSession={() => {
           setIsSessionsModalOpen(false);
           setIsStartSessionModalOpen(true);

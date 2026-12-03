@@ -22,6 +22,8 @@ export const taskFormSchema = z
       .refine(v => v.length <= 100, 'Maximum length is 100 characters'),
     description: z.string().max(500, 'Maximum length is 500 characters').nullish(),
     deadline: z.string().nullish(),
+    /** The user explicitly chose "No deadline" (a one-off task must have one or the other) */
+    noDeadline: z.boolean().optional(),
     start_at: z.string().nullish(),
     end_at: z.string().nullish(),
     difficulty: required(),
@@ -30,7 +32,12 @@ export const taskFormSchema = z
     recurrence_weekdays: z.array(z.number()),
   })
   .superRefine((data, ctx) => {
-    if (!data.isRecurring) return;
+    if (!data.isRecurring) {
+      if (!data.deadline?.trim() && !data.noDeadline) {
+        ctx.addIssue({ code: 'custom', path: ['deadline'], message: 'Pick a deadline or choose "No deadline"' });
+      }
+      return;
+    }
     const fail = (message: string) => ctx.addIssue({ code: 'custom', path: ['recurrence'], message });
 
     if (!data.recurrence_weekdays.length) return fail('Select at least one day');

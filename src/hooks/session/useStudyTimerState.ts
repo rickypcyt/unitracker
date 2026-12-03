@@ -8,7 +8,10 @@ export const STORAGE_KEYS = {
   STUDY_TIMER_STARTED_AT: "studyTimerStartedAt"
 };
 
-const safeNumber = (value: unknown, defaultValue = 0) =>
+/** Session id handed from another page (e.g. the focus widget) for StudyTimer to resume on mount */
+export const PENDING_RESUME_SESSION_KEY = "pendingResumeSessionId";
+
+const safeNumber =(value: unknown, defaultValue = 0) =>
   typeof value === "number" && Number.isFinite(value) ? value : defaultValue;
 
 const parsePauseHistory = (raw: unknown): PauseEntry[] => {

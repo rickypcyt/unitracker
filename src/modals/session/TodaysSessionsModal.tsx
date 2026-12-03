@@ -104,8 +104,10 @@ const SessionsModal = ({
       const now = new Date().toISOString();
       const session = unfinishedSessions.find(s => s.id === sessionId);
       if (!session) return;
-      const seconds = Math.floor((new Date().getTime() - new Date(session.started_at).getTime()) / 1000);
-      const duration = formatHMS(seconds);
+      // Use the tracked duration (saved on pause/exit); wall-clock time since started_at
+      // would also count the time the session sat unfinished
+      const tracked = session.duration && session.duration !== '00:00:00' ? session.duration : null;
+      const duration = tracked ?? formatHMS(Math.max(0, Math.floor((Date.now() - new Date(session.started_at).getTime()) / 1000)));
       await StudyService.finishSession(sessionId, duration, now);
 
       // Refresh both lists
