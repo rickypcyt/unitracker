@@ -768,12 +768,30 @@
       "physics": "Physics Lab",
       "marketing": "Marketing Campaign",
       "history": "World History",
-      "mobileApp": "Mobile App"
+      "mobileApp": "Mobile App",
+      "chemistry": "General Chemistry",
+      "uxDesign": "UX Design"
     },
     "tasks": {
       "calculus": "Solve calculus exercises",
       "theorems": "Review theorems",
-      "restApi": "Implement REST API"
+      "restApi": "Implement REST API",
+      "linearAlgebra": "Linear algebra problem set",
+      "mathQuiz": "Prepare for Friday quiz",
+      "labReport": "Write pendulum lab report",
+      "opticsReading": "Read chapter 7: optics",
+      "essay": "Draft essay on the Industrial Revolution",
+      "timeline": "Build a World War I timeline",
+      "titration": "Titration pre-lab questions",
+      "periodicTable": "Memorize periodic table groups",
+      "authFlow": "Add Google sign-in",
+      "navbarBug": "Fix mobile navbar bug",
+      "socialPosts": "Schedule social media posts",
+      "campaignReport": "Monthly campaign report",
+      "pushNotifications": "Set up push notifications",
+      "appIcons": "Export app icons",
+      "wireframes": "Onboarding wireframes",
+      "interviews": "Summarize user interviews"
     },
     "notes": {
       "formulas": {

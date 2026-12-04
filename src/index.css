@@ -2681,23 +2681,26 @@ input.no-spinners {
   padding-left: 0.25em;
 }
 
-.ProseMirror li[data-type="taskItem"] {
+.ProseMirror ul[data-type="taskList"] > li {
   display: flex;
   align-items: flex-start;
   gap: 0.5em;
 }
 
-.ProseMirror li[data-type="taskItem"] > label {
+/* Note: the live editor renders task items as plain <li data-checked> (no data-type), so match by parent */
+.ProseMirror ul[data-type="taskList"] > li > label {
   flex-shrink: 0;
-  margin-top: 0.2em;
+  display: flex;
+  align-items: center;
+  height: 1lh; /* one text line tall, so the box sits centred on the first line */
   user-select: none;
 }
 
-.ProseMirror li[data-type="taskItem"] > div {
+.ProseMirror ul[data-type="taskList"] > li > div {
   flex: 1;
 }
 
-.ProseMirror li[data-type="taskItem"] input[type="checkbox"] {
+.ProseMirror ul[data-type="taskList"] > li input[type="checkbox"] {
   width: 1em;
   height: 1em;
   accent-color: var(--accent-primary);
@@ -2750,7 +2753,7 @@ input.no-spinners {
 }
 
 /* Checked tasks read as done */
-.ProseMirror li[data-type="taskItem"][data-checked="true"] > div {
+.ProseMirror ul[data-type="taskList"] > li[data-checked="true"] > div {
   color: var(--text-secondary);
   text-decoration: line-through;
 }

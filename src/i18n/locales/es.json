@@ -768,12 +768,30 @@
       "physics": "Laboratorio de física",
       "marketing": "Campaña de marketing",
       "history": "Historia universal",
-      "mobileApp": "App móvil"
+      "mobileApp": "App móvil",
+      "chemistry": "Química general",
+      "uxDesign": "Diseño UX"
     },
     "tasks": {
       "calculus": "Resolver ejercicios de cálculo",
       "theorems": "Repasar teoremas",
-      "restApi": "Implementar API REST"
+      "restApi": "Implementar API REST",
+      "linearAlgebra": "Ejercicios de álgebra lineal",
+      "mathQuiz": "Preparar el quiz del viernes",
+      "labReport": "Redactar el informe del péndulo",
+      "opticsReading": "Leer el capítulo 7: óptica",
+      "essay": "Borrador del ensayo sobre la Revolución Industrial",
+      "timeline": "Hacer una línea de tiempo de la Primera Guerra Mundial",
+      "titration": "Preguntas previas al laboratorio de titulación",
+      "periodicTable": "Memorizar los grupos de la tabla periódica",
+      "authFlow": "Añadir inicio de sesión con Google",
+      "navbarBug": "Corregir el error del menú en móvil",
+      "socialPosts": "Programar publicaciones en redes",
+      "campaignReport": "Informe mensual de la campaña",
+      "pushNotifications": "Configurar notificaciones push",
+      "appIcons": "Exportar los iconos de la app",
+      "wireframes": "Wireframes del onboarding",
+      "interviews": "Resumir las entrevistas con usuarios"
     },
     "notes": {
       "formulas": {

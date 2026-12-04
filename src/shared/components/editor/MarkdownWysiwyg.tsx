@@ -19,6 +19,8 @@ interface MarkdownWysiwygProps {
   variant?: 'notes' | 'tasks' | 'default';
   ref?: React.Ref<{ getCurrentContent: () => string }>;
   showPlaceholder?: boolean;
+  /** Rendered between the toolbar and the editable text (e.g. the note's title) */
+  header?: React.ReactNode;
 }
 
 const MarkdownWysiwyg = React.forwardRef<{ getCurrentContent: () => string }, MarkdownWysiwygProps>(({
@@ -30,6 +32,7 @@ const MarkdownWysiwyg = React.forwardRef<{ getCurrentContent: () => string }, Ma
   placeholder = "Enter task description...",
   variant = 'default',
   showPlaceholder = true,
+  header,
 }, ref) => {
   const [title, setTitle] = useState(initialTitle);
 
@@ -110,7 +113,6 @@ const MarkdownWysiwyg = React.forwardRef<{ getCurrentContent: () => string }, Ma
         task: e.isActive("taskList"),
         quote: e.isActive("blockquote"),
         codeBlock: e.isActive("codeBlock"),
-        focused: e.isFocused,
         canUndo: e.can().undo(),
         canRedo: e.can().redo(),
         words: text ? text.split(/\s+/).length : 0,
@@ -143,7 +145,7 @@ const MarkdownWysiwyg = React.forwardRef<{ getCurrentContent: () => string }, Ma
       <div
         role="toolbar"
         aria-label="Formatting"
-        className={`sticky top-0 z-20 mb-2 flex items-center gap-0.5 overflow-x-auto rounded-lg border border-(--border-primary) bg-(--bg-secondary)/95 px-1.5 py-1 backdrop-blur-md hide-scrollbar transition-opacity duration-200 ${ui.focused ? "opacity-100" : "pointer-events-none opacity-0"}`}
+        className="sticky top-0 z-20 mb-4 flex items-center gap-0.5 overflow-x-auto rounded-lg border border-(--border-primary) bg-(--bg-secondary)/95 px-1.5 py-1 backdrop-blur-md hide-scrollbar"
       >
         <Btn label="Undo (Ctrl+Z)" disabled={!ui.canUndo} onClick={() => chain().undo().run()}><Undo2 size={16} /></Btn>
         <Btn label="Redo (Ctrl+Y)" disabled={!ui.canRedo} onClick={() => chain().redo().run()}><Redo2 size={16} /></Btn>
@@ -208,6 +210,7 @@ const MarkdownWysiwyg = React.forwardRef<{ getCurrentContent: () => string }, Ma
   return (
     <div className={`flex flex-col h-full ${className}`}>
       {variant === 'notes' && renderToolbar()}
+      {header}
       {showTitleInput && (
         <input
           className="w-full px-4 py-3 bg-(--bg-primary) text-(--text-primary) placeholder-(--text-secondary) focus:outline-none text-xl sm:text-2xl font-bold border-b-2 border-transparent focus:border-(--accent-primary) transition-colors"

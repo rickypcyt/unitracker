@@ -161,7 +161,9 @@ const SettingsContent: React.FC = () => {
                           accentPalette === color.value
                             ? "ring-2 ring-(--text-primary) ring-offset-2 ring-offset-(--bg-primary) scale-110"
                             : "hover:scale-105 hover:opacity-90"
-                        } ${color.class}`}
+                        }`}
+                        // The swatch always shows its own colour, never the current accent
+                        style={{ backgroundColor: color.value }}
                         aria-label={t("accentColors.selectAria", { name: t(accentColorI18nKey(color.name)) })}
                         title={t(accentColorI18nKey(color.name))}
                       >

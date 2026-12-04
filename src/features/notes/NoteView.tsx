@@ -357,32 +357,7 @@ const NoteView: React.FC<NoteViewProps> = ({
 
       {/* Document */}
       <div className="flex-1 overflow-y-auto">
-        <div className="obsidian-doc mx-auto w-full max-w-184 px-6 pb-24 pt-10 sm:px-10">
-          {/* Assignment: editable inline (saved with the note) */}
-          <div className="mb-3 flex items-center gap-2 text-sm text-(--text-secondary)">
-            <Folder size={15} className="shrink-0 text-(--accent-primary)" aria-hidden="true" />
-            <input
-              type="text"
-              list="note-assignment-options"
-              value={assignment}
-              onChange={(e) => setAssignment(e.target.value)}
-              placeholder={t('notes.assignmentPlaceholder')}
-              aria-label={t('notes.assignmentPlaceholder')}
-              className="min-w-0 flex-1 rounded-md border-none bg-transparent py-1 text-sm text-(--text-primary) placeholder:text-(--text-secondary)/70 outline-none!"
-            />
-            <datalist id="note-assignment-options">
-              {assignmentSuggestions.map(option => <option key={option} value={option} />)}
-            </datalist>
-          </div>
-          <input
-            ref={titleInputRef}
-            type="text"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            className="mb-4 w-full border-none bg-transparent text-3xl font-extrabold tracking-tight text-(--text-primary) placeholder-(--text-secondary) focus:outline-none focus:ring-0 sm:text-4xl"
-            placeholder={t('notes.noteTitlePlaceholder')}
-            aria-label={t('notes.noteTitlePlaceholder')}
-          />
+        <div className="obsidian-doc mx-auto w-full max-w-184 px-6 pb-24 pt-4 sm:px-10">
           <Suspense fallback={<EditorLoader />}>
             <MarkdownWysiwyg
               ref={editorRef}
@@ -391,6 +366,35 @@ const NoteView: React.FC<NoteViewProps> = ({
               showTitleInput={false}
               variant="notes"
               className="h-full"
+              header={
+                <>
+                  {/* Assignment: editable inline (saved with the note) */}
+                  <div className="mb-3 flex items-center gap-2 text-sm text-(--text-secondary)">
+                    <Folder size={15} className="shrink-0 text-(--accent-primary)" aria-hidden="true" />
+                    <input
+                      type="text"
+                      list="note-assignment-options"
+                      value={assignment}
+                      onChange={(e) => setAssignment(e.target.value)}
+                      placeholder={t('notes.assignmentPlaceholder')}
+                      aria-label={t('notes.assignmentPlaceholder')}
+                      className="min-w-0 flex-1 rounded-md border-none bg-transparent py-1 text-sm text-(--text-primary) placeholder:text-(--text-secondary)/70 outline-none!"
+                    />
+                    <datalist id="note-assignment-options">
+                      {assignmentSuggestions.map(option => <option key={option} value={option} />)}
+                    </datalist>
+                  </div>
+                  <input
+                    ref={titleInputRef}
+                    type="text"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    className="mb-4 w-full border-none bg-transparent text-3xl font-extrabold tracking-tight text-(--text-primary) placeholder-(--text-secondary) focus:outline-none focus:ring-0 sm:text-4xl"
+                    placeholder={t('notes.noteTitlePlaceholder')}
+                    aria-label={t('notes.noteTitlePlaceholder')}
+                  />
+                </>
+              }
             />
           </Suspense>
         </div>

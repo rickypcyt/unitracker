@@ -14,7 +14,6 @@ const addDays = (date: Date, days: number) => {
 };
 const todayStr = format(today);
 const yesterdayStr = format(addDays(today, -1));
-const tomorrowStr = format(addDays(today, 1));
 
 const t = (key: string) => i18n.t(`demo.${key}`);
 const suffix = () => ` ${t('suffix')}`;
@@ -24,20 +23,75 @@ export const getDemoWorkspaces = () => [
   { id: 'demo-ws-2', name: `${t('workspaces.work')}${suffix()}` },
 ];
 
-export const getDemoAssignments = () => [
-  { id: 'demo-assignment-a', name: `${t('assignments.advMath')}${suffix()}`, workspace_id: 'demo-ws-1' },
-  { id: 'demo-assignment-b', name: `${t('assignments.webProject')}${suffix()}`, workspace_id: 'demo-ws-2' },
-  { id: 'demo-assignment-c', name: `${t('assignments.physics')}${suffix()}`, workspace_id: 'demo-ws-1' },
-  { id: 'demo-assignment-d', name: `${t('assignments.marketing')}${suffix()}`, workspace_id: 'demo-ws-2' },
-  { id: 'demo-assignment-e', name: `${t('assignments.history')}${suffix()}`, workspace_id: 'demo-ws-1' },
-  { id: 'demo-assignment-f', name: `${t('assignments.mobileApp')}${suffix()}`, workspace_id: 'demo-ws-2' },
+// `key` is the i18n key under demo.assignments
+const DEMO_ASSIGNMENTS = [
+  { id: 'demo-assignment-a', key: 'advMath', workspace_id: 'demo-ws-1' },
+  { id: 'demo-assignment-b', key: 'webProject', workspace_id: 'demo-ws-2' },
+  { id: 'demo-assignment-c', key: 'physics', workspace_id: 'demo-ws-1' },
+  { id: 'demo-assignment-d', key: 'marketing', workspace_id: 'demo-ws-2' },
+  { id: 'demo-assignment-e', key: 'history', workspace_id: 'demo-ws-1' },
+  { id: 'demo-assignment-f', key: 'mobileApp', workspace_id: 'demo-ws-2' },
+  { id: 'demo-assignment-g', key: 'chemistry', workspace_id: 'demo-ws-1' },
+  { id: 'demo-assignment-h', key: 'uxDesign', workspace_id: 'demo-ws-2' },
+] as const;
+
+type DemoAssignmentKey = (typeof DEMO_ASSIGNMENTS)[number]['key'];
+
+export const getDemoAssignments = () =>
+  DEMO_ASSIGNMENTS.map(({ id, key, workspace_id }) => ({
+    id,
+    name: `${t(`assignments.${key}`)}${suffix()}`,
+    workspace_id,
+  }));
+
+// The app shows and groups tasks by their `assignment` text, so it must be the name, not the id
+export const getDemoAssignmentName = (workspaceId: string) => {
+  const match = DEMO_ASSIGNMENTS.find((a) => a.workspace_id === workspaceId) ?? DEMO_ASSIGNMENTS[0];
+  return t(`assignments.${match.key}`);
+};
+
+// [task key, assignment, due in N days, difficulty, completed N days ago (null = pending)]
+const DEMO_TASKS: Array<[string, DemoAssignmentKey, number, 'easy' | 'medium' | 'hard', number | null]> = [
+  // University
+  ['calculus', 'advMath', 0, 'medium', null],
+  ['theorems', 'advMath', -1, 'easy', 1],
+  ['mathQuiz', 'advMath', 2, 'medium', null],
+  ['linearAlgebra', 'advMath', 4, 'hard', null],
+  ['labReport', 'physics', 1, 'medium', null],
+  ['opticsReading', 'physics', -2, 'easy', 2],
+  ['timeline', 'history', -1, 'easy', null],
+  ['essay', 'history', 6, 'hard', null],
+  ['titration', 'chemistry', 0, 'medium', null],
+  ['periodicTable', 'chemistry', 3, 'easy', null],
+  // Work
+  ['restApi', 'webProject', 1, 'hard', null],
+  ['authFlow', 'webProject', 3, 'hard', null],
+  ['navbarBug', 'webProject', 0, 'easy', 0],
+  ['socialPosts', 'marketing', 0, 'easy', null],
+  ['campaignReport', 'marketing', 5, 'medium', null],
+  ['pushNotifications', 'mobileApp', 7, 'hard', null],
+  ['appIcons', 'mobileApp', -1, 'easy', 1],
+  ['wireframes', 'uxDesign', 2, 'medium', null],
+  ['interviews', 'uxDesign', -3, 'medium', 3],
 ];
 
-export const getDemoTasks = () => [
-  { id: 'demo-task-1', title: `${t('tasks.calculus')}${suffix()}`, assignment: 'demo-assignment-a', workspace_id: 'demo-ws-1', completed: false, due_date: todayStr, deadline: todayStr, created_at: todayStr, difficulty: 'medium', completed_at: null },
-  { id: 'demo-task-2', title: `${t('tasks.theorems')}${suffix()}`, assignment: 'demo-assignment-a', workspace_id: 'demo-ws-1', completed: true, due_date: yesterdayStr, deadline: yesterdayStr, created_at: yesterdayStr, difficulty: 'easy', completed_at: yesterdayStr },
-  { id: 'demo-task-3', title: `${t('tasks.restApi')}${suffix()}`, assignment: 'demo-assignment-b', workspace_id: 'demo-ws-2', completed: false, due_date: tomorrowStr, deadline: tomorrowStr, created_at: tomorrowStr, difficulty: 'hard', completed_at: null },
-];
+export const getDemoTasks = () =>
+  DEMO_TASKS.map(([key, assignmentKey, dueIn, difficulty, doneAgo], i) => {
+    const assignment = DEMO_ASSIGNMENTS.find((a) => a.key === assignmentKey)!;
+    const due = format(addDays(today, dueIn));
+    return {
+      id: `demo-task-${i + 1}`,
+      title: `${t(`tasks.${key}`)}${suffix()}`,
+      assignment: t(`assignments.${assignmentKey}`),
+      workspace_id: assignment.workspace_id,
+      completed: doneAgo !== null,
+      due_date: due,
+      deadline: due,
+      created_at: format(addDays(today, Math.min(dueIn, 0) - 5)),
+      difficulty,
+      completed_at: doneAgo !== null ? format(addDays(today, -doneAgo)) : null,
+    };
+  });
 
 // Demo notes are written in Markdown so the Obsidian-style editor shows headings,
 // task lists, tables and code. `assignment` is the folder name shown in the sidebar.
@@ -49,9 +103,7 @@ const DEMO_NOTES_CONTENT = {
       {
         title: 'Important formulas',
         folder: 'math',
-        body: `# Important formulas
-
-Quick reference for the midterm. Review it before the **Calculus** session.
+        body: `Quick reference for the midterm. Review it before the **Calculus** session.
 
 ## Integration by parts
 
@@ -82,9 +134,7 @@ If \`y = f(g(x))\` then \`y' = f'(g(x)) · g'(x)\`.
       {
         title: 'Design ideas',
         folder: 'math',
-        body: `# Design ideas
-
-> Notes for the **modeling project**: keep the architecture simple first, optimize later.
+        body: `> Notes for the **modeling project**: keep the architecture simple first, optimize later.
 
 ## Options
 
@@ -111,9 +161,7 @@ interface Repository<T> {
       {
         title: 'Client meeting',
         folder: 'web',
-        body: `# Client meeting
-
-**Date:** next Friday · **Topic:** new payment module
+        body: `**Date:** next Friday · **Topic:** new payment module
 
 ## Requirements
 
@@ -145,9 +193,7 @@ interface Repository<T> {
       {
         title: 'Fórmulas importantes',
         folder: 'math',
-        body: `# Fórmulas importantes
-
-Referencia rápida para el parcial. Repásala antes de la sesión de **Cálculo**.
+        body: `Referencia rápida para el parcial. Repásala antes de la sesión de **Cálculo**.
 
 ## Integración por partes
 
@@ -178,9 +224,7 @@ Si \`y = f(g(x))\` entonces \`y' = f'(g(x)) · g'(x)\`.
       {
         title: 'Ideas de diseño',
         folder: 'math',
-        body: `# Ideas de diseño
-
-> Notas del **proyecto de modelado**: primero una arquitectura simple, optimizar después.
+        body: `> Notas del **proyecto de modelado**: primero una arquitectura simple, optimizar después.
 
 ## Opciones
 
@@ -207,9 +251,7 @@ interface Repository<T> {
       {
         title: 'Reunión con el cliente',
         folder: 'web',
-        body: `# Reunión con el cliente
-
-**Fecha:** próximo viernes · **Tema:** nuevo módulo de pagos
+        body: `**Fecha:** próximo viernes · **Tema:** nuevo módulo de pagos
 
 ## Requisitos
 

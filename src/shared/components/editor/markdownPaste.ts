@@ -15,9 +15,14 @@ const looksLikeMarkdown = (text: string): boolean => {
   );
 };
 
+// HTML saved by the editor always starts with a real element (<p>, <h1>, <ul>…).
+// Checking only the start keeps markdown with inline angle brackets (e.g. `Promise<T>`
+// inside a code block) from being misread as HTML and flattened.
+const HTML_START = /^\s*<(p|h[1-6]|ul|ol|li|blockquote|pre|code|table|thead|tbody|tr|td|th|div|span|hr|br|img|a|strong|b|em|i|u|s|mark)(\s[^>]*)?\/?>/i;
+
 export const detectContentType = (content: string): 'html' | 'markdown' => {
   if (!content) return 'html';
-  return /<\/?[a-z][\s\S]*>/i.test(content) ? 'html' : 'markdown';
+  return HTML_START.test(content) ? 'html' : 'markdown';
 };
 
 const plainTextToDoc = (text: string) => {

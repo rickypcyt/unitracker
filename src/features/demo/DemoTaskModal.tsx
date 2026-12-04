@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import BaseModal from '@/shared/components/modals/BaseModal';
 import { addDemoUserTask } from '@/features/demo/demoExplore';
-import { getDemoAssignments } from '@/features/demo/demoData';
+import { getDemoAssignmentName } from '@/features/demo/demoData';
 
 interface DemoTaskModalProps {
   isOpen: boolean;
@@ -33,8 +33,7 @@ const DemoTaskModal: React.FC<DemoTaskModalProps> = ({ isOpen, onClose, workspac
     e.preventDefault();
     const clean = title.trim();
     if (!clean) return;
-    const assignment =
-      getDemoAssignments().find((a) => a.workspace_id === workspaceId)?.id ?? 'demo-assignment-a';
+    const assignment = getDemoAssignmentName(workspaceId);
     addDemoUserTask({ title: clean, workspace_id: workspaceId, assignment });
     setPhase('signin');
   };
