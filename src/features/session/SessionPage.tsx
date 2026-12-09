@@ -12,6 +12,7 @@ import MonthView from "@/features/session/components/MonthView";
 import TimerCards from "@/features/session/components/TimerCards";
 import SessionIdleCard from "@/features/session/components/SessionIdleCard";
 import { useSessionId } from "@/features/session/hooks/useSessionId";
+import { IS_EMBED_DEMO } from "@/features/demo/embed";
 import {
   getSessionLayout,
   SESSION_LAYOUT_EVENT,
@@ -74,7 +75,7 @@ const SessionPage = memo(() => {
   // direct items of the parent grid (used by the default layout).
   const renderTimers = (flat = false) => (
     <div className={`w-full min-w-0 h-full flex flex-col ${flat ? "2xl:contents" : ""}`} data-tour="session-timer">
-      {!isLoggedIn && (
+      {!isLoggedIn && !IS_EMBED_DEMO && (
         <button
           onClick={() => loginWithGoogle()}
           className="lg:hidden mb-3 flex w-full items-center justify-center gap-2 rounded-xl border-2 border-(--accent-primary) py-2.5 text-sm font-semibold text-(--accent-primary) hover:bg-(--accent-primary)/10 transition-colors"
@@ -108,38 +109,40 @@ const SessionPage = memo(() => {
     </div>
   );
 
-  // md–xl (768–1535): 2 columns. Timers full width, then noise | calendar, then
+  // md (768–1023): 2 columns. Timers full width, then noise | calendar, then
   //   pending tasks | scratchpad. (A 3-column layout is too cramped for the timer cards here.)
+  // lg–xl (1024–1535): 4 columns. Row 1: calendar | timers (2 cols) | noise. Row 2:
+  //   scratchpad (2 cols) | pending tasks (2 cols).
   // 2xl (≥1536): 5 equal columns (the 5th is pending tasks, same width as the timers). Row 1: calendar, pomo, sessions,
   //   countdown. Row 2: noise | scratchpad (3 cols). The timer cards are square and set the
   //   row height, so calendar and noise are the same square size; every other block is
   //   absolute in its cell (fills it, scrolls inside). Pending tasks spans both rows.
   const timersMonthRow = (
-    <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-5 2xl:grid-rows-2 gap-4 items-stretch">
-      {/* Timers: full width; on 2xl the cards are placed directly in this grid (row 1, cols 2-4) */}
-      <div className="min-w-0 order-1 md:col-span-2 2xl:contents">
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-5 2xl:grid-rows-2 gap-4 items-stretch">
+      {/* Timers: full width on md, the middle two columns on lg; on 2xl the cards are placed directly in this grid (row 1, cols 2-4) */}
+      <div className="min-w-0 order-1 md:col-span-2 lg:col-start-2 lg:row-start-1 2xl:contents">
         {renderTimers(true)}
       </div>
       {/* Scratchpad */}
-      <div className="min-w-0 min-h-0 order-2 md:order-5 2xl:col-start-2 2xl:col-span-3 2xl:row-start-2 2xl:relative">
+      <div className="min-w-0 min-h-0 order-2 md:order-5 lg:col-start-1 lg:col-span-2 lg:row-start-2 2xl:col-start-2 2xl:col-span-3 2xl:row-start-2 2xl:relative">
         <div className="md:h-full md:*:max-h-none 2xl:absolute 2xl:inset-0 2xl:*:min-h-0">
           <ScratchPad />
         </div>
       </div>
       {/* Calendar */}
-      <div className="min-w-0 order-3 2xl:col-start-1 2xl:row-start-1 2xl:relative 2xl:min-h-0">
+      <div className="min-w-0 order-3 lg:col-start-1 lg:row-start-1 2xl:relative 2xl:min-h-0">
         <div className="md:h-full md:[&>section]:aspect-auto md:[&>section]:h-full 2xl:absolute 2xl:inset-0">
           <MonthView fillHeight />
         </div>
       </div>
       {/* Noise generator */}
-      <div className="order-4 md:order-2 2xl:col-start-1 2xl:row-start-2 min-w-0 2xl:relative 2xl:min-h-0">
+      <div className="order-4 md:order-2 lg:col-start-4 lg:row-start-1 2xl:col-start-1 2xl:row-start-2 min-w-0 2xl:relative 2xl:min-h-0">
         <div className="noise-fit dashboard-noise-card w-full overflow-hidden p-3 md:h-full 2xl:absolute 2xl:inset-0 2xl:overflow-y-auto">
           <NoiseGenerator />
         </div>
       </div>
       {/* Pending tasks — on 2xl it spans both rows (absolute, scrolls inside) */}
-      <div className="min-w-0 order-5 md:order-4 2xl:col-start-5 2xl:row-start-1 2xl:row-span-2 2xl:relative 2xl:min-h-0">
+      <div className="min-w-0 order-5 md:order-4 lg:col-start-3 lg:col-span-2 lg:row-start-2 2xl:col-start-5 2xl:col-span-1 2xl:row-start-1 2xl:row-span-2 2xl:relative 2xl:min-h-0">
         <div className="md:h-full 2xl:absolute 2xl:inset-0">
           <PendingTasks fillHeight />
         </div>

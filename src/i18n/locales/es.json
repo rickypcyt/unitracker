@@ -122,6 +122,14 @@
         "Open source"
       ]
     },
+    "liveDemo": {
+      "badge": "Demo interactiva",
+      "sample": "Datos de ejemplo",
+      "reset": "Reiniciar",
+      "explore": "Explorar",
+      "tap": "Toca para explorar",
+      "subtitle": "Es la app real con datos de ejemplo, sin cuenta. Añade una tarea, arrastra tarjetas, cambia de página — no se guarda nada."
+    },
     "timers": {
       "eyebrow": "// En vivo, no capturas",
       "title": "Los temporizadores reales, aquí mismo.",

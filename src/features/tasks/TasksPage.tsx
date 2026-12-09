@@ -6,7 +6,8 @@ import { useFetchTasks, useTasksOnly, useWorkspace, useWorkspaceActions } from '
 import { Helmet } from "react-helmet-async";
 import { KanbanBoard } from '@/features/tasks/components/KanbanBoard';
 import DemoTaskModal from '@/features/demo/DemoTaskModal';
-import { isDemoExplore } from '@/features/demo/demoExplore';
+import { isDemoExplore, useDemoUserTasks } from '@/features/demo/demoExplore';
+import useDemoMode from '@/features/demo/useDemoMode';
 import LoginPromptModal from '@/features/auth/modals/LoginPromptModal';
 import TaskFormManager from '@/features/tasks/components/TaskFormManager';
 import ColumnCountSelect, { type ColumnCount } from '@/features/tasks/components/ColumnCountSelect';
@@ -32,7 +33,14 @@ const TasksPage = memo(() => {
   const { workspaces, currentWorkspace: activeWorkspace } = useWorkspace();
   const { setCurrentWorkspace } = useWorkspaceActions();
   const fetchTasks = useFetchTasks();
-  const allTasks = useTasksOnly();
+  const storeTasks = useTasksOnly();
+  // Signed out, the board shows the sample tasks (plus any tried in the demo), so count those
+  const { isDemo, demoTasks } = useDemoMode();
+  const demoUserTasks = useDemoUserTasks();
+  const allTasks = useMemo(
+    () => (isDemo ? [...demoTasks, ...demoUserTasks] : storeTasks),
+    [isDemo, demoTasks, demoUserTasks, storeTasks]
+  );
   const [query, setQuery] = useState('');
   const lastWheelSwitchRef = useRef(0);
 

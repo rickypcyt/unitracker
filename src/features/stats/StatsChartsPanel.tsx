@@ -1,8 +1,10 @@
 import { ArrowDownRight, ArrowUpRight, BarChart3, ChevronLeft, ChevronRight, Minus } from 'lucide-react';
-import { memo, type ReactNode, useMemo, useState } from 'react';
+import { lazy, memo, type ReactNode, Suspense, useMemo, useState } from 'react';
 
 import ChartCard from './ChartCard';
-import StatsChart from './StatsChart';
+
+// Recharts is heavy: load it with the chart, not with the app (or the landing page)
+const StatsChart = lazy(() => import('./StatsChart'));
 import { getLocalDateString } from '@/shared/utils/dateUtils';
 import { durationToSeconds, formatHMS } from '@/shared/utils/timeUtils';
 import useDemoMode from '@/features/demo/useDemoMode';
@@ -368,14 +370,17 @@ const StatsChartsPanel = memo(() => {
             sub={summary.prevTotal > 0 ? `${fmtDuration(summary.prevTotal)} last ${periodWord}` : `No data last ${periodWord}`}
           />
         </div>
-        <StatsChart
-          period={period}
-          data={chartData}
-          title={chartLabel}
-          accentColor={accentColor}
-          customTitle={<></>}
-          {...(chartTicks ? { xAxisTicks: chartTicks } : {})}
-        />
+        {/* Fallback keeps the chart's height so the card doesn't jump when it loads */}
+        <Suspense fallback={<div className="mt-2 mb-2 h-56 w-full sm:h-64 lg:h-72" />}>
+          <StatsChart
+            period={period}
+            data={chartData}
+            title={chartLabel}
+            accentColor={accentColor}
+            customTitle={<></>}
+            {...(chartTicks ? { xAxisTicks: chartTicks } : {})}
+          />
+        </Suspense>
       </ChartCard>
     </div>
   );

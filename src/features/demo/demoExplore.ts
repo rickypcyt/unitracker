@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
+import { IS_EMBED_DEMO } from './embed';
+
 // "Let me look around first" mode: lets signed-out users try creating a temporary task.
 // Tasks live in memory only, so they vanish on reload and never touch the database.
 const KEY = 'demoExplore';
@@ -28,6 +30,8 @@ const subscribe = (cb: () => void) => {
 const getSnapshot = () => created;
 
 export const isDemoExplore = () => {
+  // The landing-page demo always lets visitors try temporary tasks
+  if (IS_EMBED_DEMO) return true;
   try {
     return sessionStorage.getItem(KEY) === '1';
   } catch {

@@ -1,3 +1,5 @@
+// Must stay first: isolates the landing-page demo frame's storage before anything reads it
+import "@/features/demo/embedSandbox";
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
 import "@fontsource/inter/600.css";
@@ -22,6 +24,7 @@ import ReactDOM from "react-dom/client";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import { PostHogErrorBoundary, PostHogProvider } from "@posthog/react";
 import posthog from "posthog-js";
+import { IS_EMBED_DEMO } from "@/features/demo/embed";
 import { registerSW } from "virtual:pwa-register";
 
 // -------------------------
@@ -29,7 +32,8 @@ import { registerSW } from "virtual:pwa-register";
 // -------------------------
 const SENTRY_DSN = import.meta.env.VITE_SENTRY_DSN;
 
-if (SENTRY_DSN) {
+// Not in the landing-page demo frame: session replay there would only slow the demo down
+if (SENTRY_DSN && !IS_EMBED_DEMO) {
   Sentry.init({
     dsn: SENTRY_DSN,
     integrations: [
@@ -52,7 +56,10 @@ if (SENTRY_DSN) {
 const posthogToken = import.meta.env.VITE_PUBLIC_POSTHOG_PROJECT_TOKEN;
 const posthogHost = import.meta.env.VITE_PUBLIC_POSTHOG_HOST;
 
-if (posthogToken && posthogHost) {
+// The landing page's embedded demo is part of the landing visit: don't count it twice
+if (IS_EMBED_DEMO) {
+  // PostHog stays uninitialised in the demo frame
+} else if (posthogToken && posthogHost) {
   posthog.init(posthogToken, {
     api_host: posthogHost,
     // Local dev traffic (vite on localhost:5173) was polluting real-user funnels.
@@ -102,14 +109,17 @@ if (
 // -------------------------
 // PWA Service Worker Registration
 // -------------------------
-registerSW({
-  onNeedRefresh() {
-    console.info('[PWA] A new version is available, refreshing...');
-  },
-  onOfflineReady() {
-    console.info('[PWA] App is ready to work offline');
-  },
-});
+// (the landing page already registers it; the demo frame doesn't need to again)
+if (!IS_EMBED_DEMO) {
+  registerSW({
+    onNeedRefresh() {
+      console.info('[PWA] A new version is available, refreshing...');
+    },
+    onOfflineReady() {
+      console.info('[PWA] App is ready to work offline');
+    },
+  });
+}
 
 // -------------------------
 // Main App render
@@ -124,8 +134,8 @@ root.render(
           <HelmetProvider>
             <BrowserRouter>
               <App />
-              <Analytics />
-              <SpeedInsights />
+              {!IS_EMBED_DEMO && <Analytics />}
+              {!IS_EMBED_DEMO && <SpeedInsights />}
             </BrowserRouter>
           </HelmetProvider>
         </QueryClientProvider>

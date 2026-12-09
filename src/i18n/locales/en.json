@@ -122,6 +122,14 @@
         "Open source"
       ]
     },
+    "liveDemo": {
+      "badge": "Interactive demo",
+      "sample": "Sample data",
+      "reset": "Reset",
+      "explore": "Explore",
+      "tap": "Tap to explore",
+      "subtitle": "This is the real app with sample data, no account needed. Add a task, drag cards, switch pages — nothing is saved."
+    },
     "timers": {
       "eyebrow": "// Live, not screenshots",
       "title": "The real timers, right here.",

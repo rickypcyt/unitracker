@@ -1,5 +1,5 @@
 import { AuthProvider, useAuth } from "@/features/auth/hooks/useAuth";
-import { FC, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { FC, ReactNode, Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { NavigationProvider, PAGE_PATHS, useNavigation } from "@/shared/context/NavigationContext";
 import { useAuthActions, useFetchTasks, useTasksOnly, useWorkspace, useWorkspaceActions } from "@/store/appStore";
 import type { Workspace } from "@/types/workspace";
@@ -40,10 +40,14 @@ import Notes from "@/features/notes/Notes";
 import SessionPage from "@/features/session/SessionPage";
 import StatsPage from "@/features/stats/StatsPage";
 import TasksPage from "@/features/tasks/TasksPage";
-import AdminDashboard from "@/features/admin/AdminDashboard";import FloatingTimerPlayer from "@/features/session/components/FloatingTimerPlayer";
+import FloatingTimerPlayer from "@/features/session/components/FloatingTimerPlayer";
 import DemoBanner from "@/features/demo/DemoBanner";
+import { IS_EMBED_DEMO, isEmbedAppPath, openInTopWindow } from "@/features/demo/embed";
 import Navbar from "@/shared/components/layout/Sidebar";
 import AIPendingPreview from "@/features/tasks/ai/AIPendingPreview";
+
+// Admin-only (and pulls in recharts): never in the main bundle
+const AdminDashboard = lazy(() => import("@/features/admin/AdminDashboard"));
 
 // Preload map: import functions for each page to enable hover-based preloading
 const preloadMap: Record<string, () => Promise<unknown>> = {
@@ -151,7 +155,7 @@ const PageContent: FC = () => {
 
   return (
     <div className="min-h-screen bg-(--bg-primary) w-full overflow-x-clip flex flex-col">
-      <DemoBanner />
+      {!IS_EMBED_DEMO && <DemoBanner />}
       <Navbar />
       <main className="min-w-0 flex-1 relative">
         <Suspense fallback={<PageLoader />}>
@@ -194,12 +198,15 @@ const PageContent: FC = () => {
 
 const AppRoute: FC = () => {
   // Bridge timer sync events across open tabs/windows (BroadcastChannel)
+  // (not in the landing-page demo, whose timers must stay out of the visitor's real ones)
   useEffect(() => {
+    if (IS_EMBED_DEMO) return;
     initCrossTabSync();
   }, []);
 
   // Ask for notification permission only inside the app — never on landing pages
   useEffect(() => {
+    if (IS_EMBED_DEMO) return;
     const requestNotificationPermission = async (): Promise<void> => {
       if (typeof window === "undefined") {
         return;
@@ -370,6 +377,18 @@ const PendingInviteRedirect: FC = () => {
   return null;
 };
 
+// Inside the landing-page demo frame, any route outside the app (a "sign in" prompt sending
+// to /login, the logo linking home…) opens in the visitor's tab instead of inside the frame.
+// Those routes never render in the frame, so the landing can't end up nested inside itself.
+const EmbedGate: FC<{ children: ReactNode }> = ({ children }) => {
+  const { pathname, search } = useLocation();
+  const escapes = IS_EMBED_DEMO && !isEmbedAppPath(pathname);
+  useEffect(() => {
+    if (escapes) openInTopWindow(pathname + search);
+  }, [escapes, pathname, search]);
+  return escapes ? null : <>{children}</>;
+};
+
 const LoginRoute: FC = () => {
   const { isLoggedIn, isAuthLoading } = useAuth();
 
@@ -458,6 +477,7 @@ const App: FC = () => {
           <UserModalGate />
           <PendingInviteRedirect />
           <NotificationPromptModal />
+          <EmbedGate>
           <Routes>
             <Route path="/" element={<RootRoute />} />
             <Route path="/login" element={<LoginRoute />} />
@@ -482,6 +502,7 @@ const App: FC = () => {
             <Route path="/focusWidget" element={<Navigate to={PAGE_PATHS.focusWidget} replace />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+          </EmbedGate>
         </AuthProvider>
       </NoiseProvider>
     </>

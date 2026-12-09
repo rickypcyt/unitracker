@@ -122,6 +122,14 @@
         "Open source"
       ]
     },
+    "liveDemo": {
+      "badge": "Interactive demo",
+      "sample": "Sample data",
+      "reset": "Reset",
+      "explore": "Explore",
+      "tap": "देखने के लिए टैप करें",
+      "subtitle": "यह sample data के साथ असली app है, account की ज़रूरत नहीं। Task जोड़ें, cards खींचें, pages बदलें — कुछ भी save नहीं होता।"
+    },
     "timers": {
       "eyebrow": "// Live, screenshots नहीं",
       "title": "असली timers, यहीं पर।",

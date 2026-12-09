@@ -50,28 +50,30 @@ export const getDemoAssignmentName = (workspaceId: string) => {
   return t(`assignments.${match.key}`);
 };
 
+// Pending tasks land one in each of the Study page's groups: Overdue, This week, Later.
+// Weeks run Monday–Sunday there; "This week" starts the day after tomorrow.
+const DAYS_TO_SUNDAY = (7 - today.getDay()) % 7;
+const OVERDUE = -2;
+// Falls back to tomorrow/today only on Saturday/Sunday, when no later day of the week is left
+const THIS_WEEK = Math.min(2, DAYS_TO_SUNDAY);
+// Past the end of next week
+const LATER = DAYS_TO_SUNDAY + 10;
+
 // [task key, assignment, due in N days, difficulty, completed N days ago (null = pending)]
+// Kept short on purpose: three pending tasks per workspace read better in the landing-page demo
 const DEMO_TASKS: Array<[string, DemoAssignmentKey, number, 'easy' | 'medium' | 'hard', number | null]> = [
   // University
-  ['calculus', 'advMath', 0, 'medium', null],
+  ['timeline', 'history', OVERDUE, 'easy', null],
+  ['mathQuiz', 'advMath', THIS_WEEK, 'medium', null],
+  ['labReport', 'physics', LATER, 'medium', null],
   ['theorems', 'advMath', -1, 'easy', 1],
-  ['mathQuiz', 'advMath', 2, 'medium', null],
-  ['linearAlgebra', 'advMath', 4, 'hard', null],
-  ['labReport', 'physics', 1, 'medium', null],
   ['opticsReading', 'physics', -2, 'easy', 2],
-  ['timeline', 'history', -1, 'easy', null],
-  ['essay', 'history', 6, 'hard', null],
-  ['titration', 'chemistry', 0, 'medium', null],
-  ['periodicTable', 'chemistry', 3, 'easy', null],
   // Work
-  ['restApi', 'webProject', 1, 'hard', null],
-  ['authFlow', 'webProject', 3, 'hard', null],
+  ['socialPosts', 'marketing', OVERDUE, 'easy', null],
+  ['wireframes', 'uxDesign', THIS_WEEK, 'medium', null],
+  ['pushNotifications', 'mobileApp', LATER, 'hard', null],
   ['navbarBug', 'webProject', 0, 'easy', 0],
-  ['socialPosts', 'marketing', 0, 'easy', null],
-  ['campaignReport', 'marketing', 5, 'medium', null],
-  ['pushNotifications', 'mobileApp', 7, 'hard', null],
   ['appIcons', 'mobileApp', -1, 'easy', 1],
-  ['wireframes', 'uxDesign', 2, 'medium', null],
   ['interviews', 'uxDesign', -3, 'medium', 3],
 ];
 
@@ -336,62 +338,6 @@ export const getDemoHabits = () => [
     user_id: 'demo-user',
     completions: {
       [yesterdayStr as string]: true,
-      [todayStr as string]: true
-    } as Record<string, boolean>
-  },
-  {
-    id: 'demo-habit-3',
-    name: t('habits.code.name'),
-    description: t('habits.code.desc'),
-    frequency: 'daily',
-    target_count: 7,
-    current_count: 4,
-    color: '#8B5CF6',
-    icon: '💻',
-    workspace_id: 'demo-ws-2',
-    created_at: format(addDays(today, -6)),
-    completed_dates: [format(addDays(today, -3)), format(addDays(today, -1)), todayStr],
-    user_id: 'demo-user',
-    completions: {
-      [format(addDays(today, -3)) as string]: true,
-      [format(addDays(today, -1)) as string]: true,
-      [todayStr as string]: true
-    } as Record<string, boolean>
-  },
-  {
-    id: 'demo-habit-4',
-    name: t('habits.project.name'),
-    description: t('habits.project.desc'),
-    frequency: 'weekly',
-    target_count: 4,
-    current_count: 2,
-    color: '#F59E0B',
-    icon: '📋',
-    workspace_id: 'demo-ws-2',
-    created_at: format(addDays(today, -14)),
-    completed_dates: [format(addDays(today, -7)), format(addDays(today, -14))],
-    user_id: 'demo-user',
-    completions: {
-      [format(addDays(today, -7)) as string]: true,
-      [format(addDays(today, -14)) as string]: true
-    } as Record<string, boolean>
-  },
-  {
-    id: 'demo-habit-5',
-    name: t('habits.reading.name'),
-    description: t('habits.reading.desc'),
-    frequency: 'weekly',
-    target_count: 8,
-    current_count: 5,
-    color: '#EF4444',
-    icon: '📖',
-    workspace_id: 'demo-ws-1',
-    created_at: format(addDays(today, -21)),
-    completed_dates: [format(addDays(today, -7)), format(addDays(today, -3)), todayStr],
-    user_id: 'demo-user',
-    completions: {
-      [format(addDays(today, -7)) as string]: true,
-      [format(addDays(today, -3)) as string]: true,
       [todayStr as string]: true
     } as Record<string, boolean>
   }

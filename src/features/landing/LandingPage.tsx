@@ -26,7 +26,7 @@ import {
   WifiOff,
 } from 'lucide-react';
 import LanguageToggle from '@/shared/components/ui/LanguageToggle';
-import TimerCards from '@/features/session/components/TimerCards';
+import LiveAppDemo from '@/features/landing/LiveAppDemo';
 import { useLandingStats } from '@/features/landing/useLandingStats';
 
 const features = [
@@ -99,28 +99,6 @@ const DiscordIcon = ({ className = 'w-4 h-4' }: { className?: string }) => (
   <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" className={className} aria-hidden="true">
     <path fill="currentColor" d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z" />
   </svg>
-);
-
-// Big framed app window — the real timers living inside it
-const AppWindow = ({ children }: { children: ReactNode }) => (
-  <div className="relative">
-    <div
-      aria-hidden="true"
-      className="absolute -inset-x-10 -inset-y-8 -z-10 opacity-25 blur-3xl"
-      style={{ background: 'radial-gradient(ellipse at 50% 60%, var(--accent-primary) 0%, transparent 65%)' }}
-    />
-    <div className="rounded-xl border border-white/10 bg-[#0a0a0c]/90 backdrop-blur-xl shadow-[0_30px_120px_-20px_rgba(0,0,0,0.9)] overflow-hidden">
-      <div className="flex items-center gap-2 px-4 h-10 border-b border-white/8 bg-white/2">
-        <div className="flex gap-1.5">
-          <span className="w-3 h-3 rounded-full bg-white/15" />
-          <span className="w-3 h-3 rounded-full bg-white/15" />
-          <span className="w-3 h-3 rounded-full bg-white/15" />
-        </div>
-        <span className="mx-auto text-[12px] text-white/35 pr-12">unitracker.me/session</span>
-      </div>
-      {children}
-    </div>
-  </div>
 );
 
 // Resets onboarding flags so entering the app replays welcome → color → login
@@ -268,7 +246,7 @@ const LandingPage = () => {
 
         {/* Nav */}
         <nav className="sticky top-0 z-50 backdrop-blur-xl bg-black/60 border-b border-white/6">
-          <div className="max-w-352 mx-auto px-4 sm:px-6 lg:px-10 h-16 sm:h-20 flex items-center justify-between">
+          <div className="max-w-384 mx-auto px-4 sm:px-6 lg:px-10 h-14 sm:h-16 flex items-center justify-between">
             <div className="flex items-center gap-10">
               <Link to="/" className="font-heading text-xl sm:text-2xl font-bold tracking-tight">
                 <span className="text-white">Uni</span><span className="text-(--accent-primary)">Tracker</span>
@@ -301,7 +279,7 @@ const LandingPage = () => {
               <Link
                 to="/app"
                 onClick={startOnboarding}
-                className="text-[15px] font-semibold px-5 py-2 rounded-full border border-(--accent-primary) text-(--accent-primary) hover:bg-(--accent-primary)/10 transition-colors"
+                className="whitespace-nowrap text-sm sm:text-[15px] font-semibold px-4 sm:px-5 py-1.5 sm:py-2 rounded-full border border-(--accent-primary) text-(--accent-primary) hover:bg-(--accent-primary)/10 transition-colors"
               >
                 {t('landing.nav.getStarted')}
               </Link>
@@ -311,7 +289,7 @@ const LandingPage = () => {
 
         {/* Hero — centered headline, two CTAs, then the app window */}
         <section className="relative">
-          <div className="max-w-352 mx-auto px-4 sm:px-6 lg:px-10 pt-20 sm:pt-28">
+          <div className="max-w-384 mx-auto px-4 sm:px-6 lg:px-10 pt-20 sm:pt-28">
             <div className="animate-um-rise grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:gap-16">
               <div className="flex flex-col items-start">
                 <h1 className="text-white text-4xl sm:text-5xl lg:text-6xl font-heading font-semibold mb-5 tracking-[-0.045em] leading-[0.98]">
@@ -379,22 +357,12 @@ const LandingPage = () => {
               </ul>
               )}
             </div>
-
-            {/* The real app, live */}
-            <div id="demo" className="animate-um-rise mt-14 sm:mt-20 scroll-mt-20" style={{ animationDelay: '0.12s' }}>
-              <AppWindow>
-                <div className="p-3 sm:p-5">
-                  <TimerCards fresh />
-                </div>
-              </AppWindow>
-              <p className="mt-5 text-center text-[13px] text-white/40">{t('landing.timers.subtitle')}</p>
-            </div>
           </div>
         </section>
 
-        {/* Three-up value row */}
-        <section className="mt-24 sm:mt-32">
-          <div className="max-w-352 mx-auto px-4 sm:px-6 lg:px-10">
+        {/* Three-up value row, right under the hero */}
+        <section className="mt-16 sm:mt-24">
+          <div className="max-w-384 mx-auto px-4 sm:px-6 lg:px-10">
             <ol className="grid md:grid-cols-3 border border-white/10 rounded-xl overflow-hidden divide-y md:divide-y-0 md:divide-x divide-white/10">
               {(t('landing.how.steps', { returnObjects: true }) as unknown as { title: string; desc: string }[]).map((s, i) => {
                 const Icon = stepIcons[i] ?? Timer;
@@ -419,9 +387,16 @@ const LandingPage = () => {
           </div>
         </section>
 
+        {/* The real app, live, signed out with sample data */}
+        <section id="demo" className="mt-20 sm:mt-28 scroll-mt-24">
+          <div className="max-w-384 mx-auto px-4 sm:px-6 lg:px-10">
+            <LiveAppDemo />
+          </div>
+        </section>
+
         {/* Features — one unified list with big headers */}
         <section id="features" className="mt-24 sm:mt-32 scroll-mt-20">
-          <div className="max-w-352 mx-auto px-4 sm:px-6 lg:px-10">
+          <div className="max-w-384 mx-auto px-4 sm:px-6 lg:px-10">
             <SectionHeading eyebrow={t('landing.nav.features')}>{t('landing.features.title')}</SectionHeading>
             {/* Bento grid with shared 1px borders */}
             {/* A soft spotlight follows the pointer across the whole grid: it lights the shared 1px
@@ -465,7 +440,7 @@ const LandingPage = () => {
 
         {/* Community — Discord invite */}
         <section id="community" className="mt-24 sm:mt-32 scroll-mt-20">
-          <div className="max-w-352 mx-auto px-4 sm:px-6 lg:px-10">
+          <div className="max-w-384 mx-auto px-4 sm:px-6 lg:px-10">
             <div className="relative overflow-hidden rounded-2xl border border-[#5865F2]/40 bg-[#5865F2]/10 p-7 sm:p-10 lg:p-12">
               <div
                 aria-hidden="true"
@@ -533,7 +508,7 @@ const LandingPage = () => {
             className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-0 w-[900px] h-[420px] opacity-[0.18] blur-3xl"
             style={{ background: 'radial-gradient(ellipse at center, var(--accent-primary) 0%, transparent 65%)' }}
           />
-          <div className="relative max-w-352 mx-auto px-4 sm:px-6 lg:px-10 text-center">
+          <div className="relative max-w-384 mx-auto px-4 sm:px-6 lg:px-10 text-center">
             <SectionHeading center sub={t('landing.cta.subtitle')}>{t('landing.cta.title')}</SectionHeading>
             <Link
               to="/app"
@@ -570,7 +545,7 @@ const LandingPage = () => {
 
         {/* Footer — multi-column */}
         <footer className="mt-24 border-t border-white/6">
-          <div className="max-w-352 mx-auto px-4 sm:px-6 lg:px-10 py-12 grid grid-cols-2 md:grid-cols-4 gap-8 text-[13px]">
+          <div className="max-w-384 mx-auto px-4 sm:px-6 lg:px-10 py-12 grid grid-cols-2 md:grid-cols-4 gap-8 text-[13px]">
             <div className="col-span-2 md:col-span-1">
               <span className="font-heading text-[15px] font-bold tracking-tight">
                 <span className="text-white">Uni</span><span className="text-(--accent-primary)">Tracker</span>
@@ -604,7 +579,7 @@ const LandingPage = () => {
               </ul>
             </div>
           </div>
-          <div className="max-w-352 mx-auto px-4 sm:px-6 lg:px-10 py-6 border-t border-white/6 text-xs text-white/35">
+          <div className="max-w-384 mx-auto px-4 sm:px-6 lg:px-10 py-6 border-t border-white/6 text-xs text-white/35">
             {t('landing.footer.copyright')}
           </div>
         </footer>

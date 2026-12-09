@@ -5,6 +5,7 @@ import AccentColorModal from '@/features/settings/modals/AccentColorModal';
 import FirstActionPrompt from '@/features/onboarding/FirstActionPrompt';
 import ThemeManager from '@/features/settings/components/ThemeManager';
 import useTheme from '@/features/settings/hooks/useTheme';
+import { IS_EMBED_DEMO } from '@/features/demo/embed';
 
 interface TourManagerProps {
   children: ReactNode;
@@ -49,7 +50,8 @@ const TourManager: React.FC<TourManagerProps> = ({ children }) => {
     <>
       <ThemeManager />
       {children}
-      {showAccentColorModal && (
+      {/* The landing-page demo skips onboarding: visitors land straight on the sample data */}
+      {showAccentColorModal && !IS_EMBED_DEMO && (
         <AccentColorModal 
           onClose={handleCloseAccentColor}
           onAccentColorSelect={handleAccentColorSelection}

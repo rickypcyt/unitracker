@@ -1,7 +1,7 @@
 import { CalendarOff, Repeat, Sparkles, Wand2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { parseDateForDB, to12Hour, to24Hour } from '@/shared/utils/timeUtils';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
@@ -9,11 +9,13 @@ import AutocompleteInput from '@/shared/components/modals/AutocompleteInput';
 import DeadlinePicker, { type DeadlineValue } from '@/features/tasks/components/DeadlinePicker';
 import WorkspaceDropdown from '@/features/workspaces/components/WorkspaceDropdown';
 import BaseModal from '@/shared/components/modals/BaseModal';
-import MarkdownWysiwyg from '@/shared/components/editor/MarkdownWysiwyg';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { taskFormSchema, type TaskFormValues } from '@/schemas/taskForm';
 import { useTaskSubmit } from '@/features/tasks/hooks/useTaskSubmit';
 import { useTasks } from '@/store/appStore';
+
+// The Tiptap editor is heavy: load it when the form opens, not with the app (or the landing page)
+const MarkdownWysiwyg = lazy(() => import('@/shared/components/editor/MarkdownWysiwyg'));
 import { useWorkspace } from '@/store/appStore';
 
 type TaskFormProps = {
@@ -608,9 +610,11 @@ const TaskForm = ({
             <label className="block text-sm font-medium text-(--text-secondary) mb-1">
               Description (Supports Markdown)
             </label>
-            <MarkdownWysiwyg initialTitle={formData.title} initialBody={formData.description} onChange={({
-            body
-          }) => handleChange('description', body)} showTitleInput={false} variant="tasks" className="min-h-full" />
+            <Suspense fallback={<div className="min-h-32" />}>
+              <MarkdownWysiwyg initialTitle={formData.title} initialBody={formData.description} onChange={({
+              body
+            }) => handleChange('description', body)} showTitleInput={false} variant="tasks" className="min-h-full" />
+            </Suspense>
             {displayErrors.description && <p className="mt-1 text-base text-red-500">{displayErrors.description}</p>}
           </div>
 

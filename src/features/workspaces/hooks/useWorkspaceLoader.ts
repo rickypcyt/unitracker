@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useFetchTasks, useWorkspace, useWorkspaceActions } from '@/store/appStore';
+import { useAppStore, useFetchTasks, useWorkspace, useWorkspaceActions } from '@/store/appStore';
 import { supabase } from '@/lib/supabaseClient';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import useDemoMode from '@/features/demo/useDemoMode';
@@ -23,6 +23,10 @@ export const useWorkspaceLoader = () => {
       }
 
       if (!user) {
+        // Signed out: useDemoMode has (usually already) filled in the sample workspaces.
+        // Wiping them here left the demo with no workspace and no sample tasks.
+        const current = useAppStore.getState().workspace.workspaces;
+        if (current.length > 0 && current.every((ws) => ws.id.startsWith('demo-ws-'))) return;
         setWorkspaces([]);
         setCurrentWorkspace(null);
         localStorage.removeItem('activeWorkspaceId');
