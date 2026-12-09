@@ -177,9 +177,10 @@ export function useTaskSubmit() {
       }
     }
 
-    // Explicitly exclude the 'time' field from rest
+    // Exclude form-only fields that have no column in the tasks table
     const {
       time: _,
+      noDeadline: _noDeadline,
       ...restWithoutTime
     } = rest;
     const taskData = {
