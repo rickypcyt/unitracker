@@ -1,4 +1,4 @@
-import { AlertCircle, CheckCircle, CheckCircle2, Clock, Info, Loader2, Pause, Play, Plus, Search, Share2, Target, X } from 'lucide-react';
+import { AlertCircle, BookOpen, CheckCircle, CheckCircle2, Clock, Info, Loader2, Pause, Play, Plus, Search, Share2, Target, X } from 'lucide-react';
 import React, { useEffect, useMemo, useState } from 'react';
 import { format, isValid, parseISO } from 'date-fns';
 
@@ -57,6 +57,7 @@ const FinishSessionModal: React.FC<FinishSessionModalProps> = ({
 }) => {
   const [sessionTitle, setSessionTitle] = useState('');
   const [sessionDescription, setSessionDescription] = useState('');
+  const [sessionAssignment, setSessionAssignment] = useState<string | null>(null);
   const [rows, setRows] = useState<SessionTaskRow[]>([]);
   const [pendingTasks, setPendingTasks] = useState<Task[]>([]);
   const [sessionStats, setSessionStats] = useState<SessionStats | null>(null);
@@ -87,6 +88,7 @@ const FinishSessionModal: React.FC<FinishSessionModalProps> = ({
       }
       setSessionTitle(session.name || 'Untitled Session');
       setSessionDescription(session.description || '');
+      setSessionAssignment(session.session_assignment?.trim() || session.subject_name?.trim() || null);
       setSessionStats({
         duration: session.duration || '00:00:00',
         pomodorosCompleted: getPomodorosToday(),
@@ -243,6 +245,13 @@ const FinishSessionModal: React.FC<FinishSessionModalProps> = ({
 
       {/* Title + notes */}
       <div className="mb-6 space-y-4">
+        {sessionAssignment && <div>
+            <span className="block text-base font-medium text-(--text-secondary) mb-2">Assignment</span>
+            <span className="inline-flex max-w-full items-center gap-2 px-3 py-1.5 rounded-lg border-2 border-(--accent-primary)/40 bg-(--accent-primary)/10 text-(--accent-primary) font-medium" title={sessionAssignment}>
+              <BookOpen size={16} className="shrink-0" />
+              <span className="truncate">{sessionAssignment}</span>
+            </span>
+          </div>}
         <div>
           <label htmlFor="sessionTitle" className="block text-base font-medium text-(--text-secondary) mb-2">Session Title</label>
           <input type="text" id="sessionTitle" value={sessionTitle} onChange={e => setSessionTitle(e.target.value)} className="w-full px-3 py-2 bg-(--bg-secondary) border-2 border-(--border-primary) rounded-lg text-(--text-primary) focus:outline-none focus:border-(--accent-primary) transition-colors" placeholder="Session title" maxLength={100} />
@@ -332,10 +341,10 @@ const FinishSessionModal: React.FC<FinishSessionModalProps> = ({
         </div>}
 
       <div className="mt-6 flex justify-end gap-3">
-        <button onClick={() => setIsShareOpen(true)} disabled={isLoading || !sessionStats} className="mr-auto px-4 py-2 rounded-lg font-medium transition-colors flex items-center gap-2 border-2 border-(--border-primary) text-(--text-primary) hover:bg-(--bg-secondary) disabled:opacity-50 disabled:cursor-not-allowed" title="Share this session as an image">
+        <button onClick={onClose} disabled={isFinishing} className="cancel-button border-2 disabled:opacity-50 disabled:cursor-not-allowed">Cancel</button>
+        <button onClick={() => setIsShareOpen(true)} disabled={isLoading || !sessionStats} className="px-4 py-2 rounded-lg font-medium transition-colors flex items-center gap-2 border-2 border-(--border-primary) text-(--text-primary) hover:bg-(--bg-secondary) disabled:opacity-50 disabled:cursor-not-allowed" title="Share this session as an image">
           <Share2 size={16} /> Share
         </button>
-        <button onClick={onClose} disabled={isFinishing} className="cancel-button border-2 disabled:opacity-50 disabled:cursor-not-allowed">Cancel</button>
         <button onClick={handleFinish} disabled={isFinishing || isLoading} className="px-4 py-2 rounded-lg font-medium transition-colors duration-200 flex items-center justify-center gap-2 border-2 border-(--accent-primary) bg-transparent text-(--accent-primary) hover:bg-(--accent-primary)/10 disabled:opacity-50 disabled:cursor-not-allowed">
           {isFinishing ? <><Loader2 size={16} className="animate-spin" /> Finishing...</> : <span>Finish Session</span>}
         </button>

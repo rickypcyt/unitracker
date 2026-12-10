@@ -136,14 +136,10 @@ const PendingTasks = ({ fillHeight = false }: { fillHeight?: boolean }) => {
     const overdue = due && isBefore(startOfDay(due), startOfDay(new Date()));
     return (
       <li key={task.id} onContextMenu={e => openContextMenu(e, task)} className={`group shrink-0 flex items-center gap-1 rounded-lg border pl-0 pr-1 py-1 ${overdue ? 'border-red-500/40 bg-red-500/5' : 'border-(--border-primary) bg-(--bg-secondary)/40'}`}>
-        <ActionTooltip content={t('session.pendingTasks.completeTooltip')}>
-          <button onClick={() => void toggleTask(task)} disabled={busy !== null} aria-label={t('session.pendingTasks.completeAria', { title: task.title })} className="shrink-0 min-h-8 min-w-7 pl-1 flex items-center justify-start text-(--accent-primary) disabled:opacity-50"><Circle size={18} strokeWidth={2.2} /></button>
-        </ActionTooltip>
+        <button onClick={() => void toggleTask(task)} disabled={busy !== null} aria-label={t('session.pendingTasks.completeAria', { title: task.title })} className="shrink-0 min-h-8 min-w-7 pl-1 flex items-center justify-start text-(--accent-primary) disabled:opacity-50"><Circle size={18} strokeWidth={2.2} /></button>
         <div className="min-w-0 flex-1">
           <div className="flex items-start gap-1">
-            <ActionTooltip content={t('session.pendingTasks.editTooltip')}>
-              <button onClick={() => editTask(task)} className="min-w-0 text-sm font-semibold leading-tight text-left text-(--text-primary) wrap-break-word">{task.title}</button>
-            </ActionTooltip>
+            <button onClick={() => editTask(task)} className="min-w-0 text-sm font-semibold leading-tight text-left text-(--text-primary) wrap-break-word">{task.title}</button>
             {/* Actions right after the title (not pinned to the far right); always visible on touch, revealed on hover/focus with a mouse */}
             <div className="-my-1 flex items-center shrink-0 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100 transition-opacity">
               <ActionTooltip content={t('session.pendingTasks.modifyTooltip')}>

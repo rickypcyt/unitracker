@@ -4,6 +4,7 @@ import { toPng } from 'html-to-image';
 import { toast } from 'sonner';
 
 import SessionShareCard, {
+  DEFAULT_SHARE_ACCENT,
   SESSION_CARD_HEIGHT,
   SESSION_CARD_WIDTH,
   formatShareDuration,
@@ -30,6 +31,12 @@ const ShareSessionModal = ({ isOpen, onClose, sessionTitle, durationSeconds, pom
   const cardRef = useRef<HTMLDivElement>(null);
   const [png, setPng] = useState<{ url: string; file: File } | null>(null);
   const [generating, setGenerating] = useState(false);
+  // The card is rasterized off-screen, so pass the theme's accent colour in explicitly
+  const accent = useMemo(
+    () => getComputedStyle(document.documentElement).getPropertyValue('--accent-primary').trim() || DEFAULT_SHARE_ACCENT,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [isOpen]
+  );
 
   const stats = useMemo(() => {
     const activity = [
@@ -87,7 +94,7 @@ const ShareSessionModal = ({ isOpen, onClose, sessionTitle, durationSeconds, pom
     return () => {
       cancelled = true;
     };
-  }, [isOpen, stats.streak, stats.best, sessionTitle, durationSeconds, pomodoros, tasksDone]);
+  }, [isOpen, stats.streak, stats.best, sessionTitle, durationSeconds, pomodoros, tasksDone, accent]);
 
   const copyImage = async () => {
     if (!png) return;
@@ -143,11 +150,12 @@ const ShareSessionModal = ({ isOpen, onClose, sessionTitle, durationSeconds, pom
             tasksDone={tasksDone}
             streakDays={stats.streak}
             bestStreak={stats.best}
+            accent={accent}
           />
         </div>
       </div>
 
-      <div className="rounded-lg border border-[var(--border-primary)] overflow-hidden bg-black/30 flex items-center justify-center min-h-[140px]">
+      <div className="rounded-lg border border-[var(--border-primary)] overflow-hidden bg-black flex items-center justify-center min-h-[140px]">
         {png ? (
           <img src={png.url} alt="Your study session card" className="w-full h-auto block" />
         ) : (

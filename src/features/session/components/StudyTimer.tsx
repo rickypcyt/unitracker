@@ -795,7 +795,24 @@ const StudyTimer = ({
   }, [updateStudyState, updateTimerTime]));
 
   // ── Finish session ────────────────────────────────────────────────────────
+  // The clock is paused while the finish modal is open; cancelling resumes it if it was running.
+  const resumeAfterFinishModalRef = useRef(false);
+  const openFinishModal = useCallback(() => {
+    if (isStudyRunningRedux) {
+      resumeAfterFinishModalRef.current = true;
+      void pause();
+    }
+    updateModal("isFinishModalOpen", true);
+  }, [isStudyRunningRedux, pause, updateModal]);
+  const closeFinishModal = useCallback(() => {
+    updateModal("isFinishModalOpen", false);
+    if (resumeAfterFinishModalRef.current) {
+      resumeAfterFinishModalRef.current = false;
+      void start(Date.now());
+    }
+  }, [updateModal, start]);
   const handleFinishSession = useCallback(async () => {
+    resumeAfterFinishModalRef.current = false;
     if (!currentSessionId) return;
     try {
       // FinishSessionModal is the single writer of the finished session (title, notes,
@@ -1158,7 +1175,7 @@ const StudyTimer = ({
               {currentSessionId && (
                 <div className="study-side-right absolute left-full top-[68%] -translate-y-1/2 ml-3 flex gap-2">
                   <button
-                    onClick={() => updateModal("isFinishModalOpen", true)}
+                    onClick={openFinishModal}
                     className="timer-ctrl-btn"
                     aria-label={t("session.studyTimer.finishSession")}
                   >
@@ -1353,7 +1370,7 @@ const StudyTimer = ({
 
       <StartSessionModal isOpen={modalStates.isStartModalOpen} onClose={() => updateModal("isStartModalOpen", false)} onStart={handleStartSession} />
 
-      {currentSessionId && <FinishSessionModal isOpen={modalStates.isFinishModalOpen} onClose={() => updateModal("isFinishModalOpen", false)} onFinish={handleFinishSession} sessionId={currentSessionId} onSessionDetailsUpdated={fetchCurrentSessionDetails} />}
+      {currentSessionId && <FinishSessionModal isOpen={modalStates.isFinishModalOpen} onClose={closeFinishModal} onFinish={handleFinishSession} sessionId={currentSessionId} onSessionDetailsUpdated={fetchCurrentSessionDetails} />}
 
 
       <LoginPromptModal isOpen={modalStates.isLoginPromptOpen} onClose={() => updateModal("isLoginPromptOpen", false)} />
