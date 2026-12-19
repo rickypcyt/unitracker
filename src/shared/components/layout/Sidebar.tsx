@@ -15,7 +15,7 @@ const Navbar = () => {
   const { t } = useTranslation();
 
   return (
-    <header className="sticky top-(--demo-banner-h,0px) h-(--navbar-h) shrink-0 z-10000 bg-(--bg-primary) border-b border-(--border-primary) grid grid-cols-[auto_minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center page-gutter gap-2 lg:gap-6" data-tour="navbar">
+    <header className="sticky top-(--demo-banner-h,0px) h-(--navbar-h) shrink-0 z-10000 bg-(--bg-primary) border-b border-(--border-primary) grid grid-cols-[minmax(max-content,1fr)_minmax(0,auto)_minmax(max-content,1fr)] items-center page-gutter gap-2 lg:gap-6" data-tour="navbar">
       <button onClick={() => navigateTo('session')} className="justify-self-start text-(length:--nav-brand) font-bold tracking-tight shrink-0 select-none min-h-11 flex items-center" aria-label={t('nav.home')}>
         <span className="text-(--text-primary)">U<span className="hidden lg:inline">ni</span></span>
         <span className="text-(--accent-primary)">T<span className="hidden lg:inline">racker</span></span>
