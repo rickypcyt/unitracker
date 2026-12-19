@@ -18,6 +18,33 @@ export interface ChangelogEntry {
 
 export const changelogData: ChangelogEntry[] = [
   {
+    version: "4.1.0",
+    date: "December 19, 2026",
+    time: "5:00 PM",
+    type: "minor",
+    changes: {
+      added: [
+        "Install UniTracker as an app from Edge or Chrome: a new Install app button in Settings > General opens it in its own window with a desktop and taskbar icon",
+        "Your running study session now syncs live across every device you're signed in on",
+        "The landing page now shows the real app running with sample data, with a short guided tour"
+      ],
+      improved: [
+        "Finishing a session pauses the timer while the dialog is open, and Cancel resumes it",
+        "The finish-session dialog shows the session's assignment, with Share next to Cancel",
+        "Redesigned share card: black background with a faint grid and your accent colour",
+        "Opening the installed app reuses the window that's already open instead of starting a second timer",
+        "Note title and assignment now scroll with the note",
+        "Accent colour swatches always show their own colour",
+        "New app icons"
+      ],
+      fixed: [
+        "Study sessions that run past midnight now count their time on each day they ran, in charts, totals, exports and streaks",
+        "Editing a task could fail to save",
+        "The app no longer forces portrait orientation on tablets and phones"
+      ]
+    }
+  },
+  {
     version: "4.0.0",
     date: "December 1, 2026",
     time: "6:00 PM",

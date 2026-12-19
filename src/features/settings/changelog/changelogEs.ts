@@ -2,6 +2,30 @@ import type { ChangelogEntry } from './changelog';
 
 // Spanish translations keyed by version. Entries missing here fall back to English.
 export const changelogEs: Record<string, Pick<ChangelogEntry, 'date' | 'changes'>> = {
+  "4.1.0": {
+    date: "19 de diciembre de 2026",
+    changes: {
+      added: [
+        "Instala UniTracker como app desde Edge o Chrome: el nuevo botón Instalar app en Ajustes > General la abre en su propia ventana, con icono en el escritorio y la barra de tareas",
+        "La sesión de estudio en curso se sincroniza en directo en todos los dispositivos donde tengas la sesión iniciada",
+        "La landing muestra ahora la app real funcionando con datos de ejemplo, con un pequeño recorrido guiado"
+      ],
+      improved: [
+        "Al terminar una sesión, el temporizador se pausa mientras el diálogo está abierto, y Cancelar lo reanuda",
+        "El diálogo de terminar sesión muestra la asignatura de la sesión, con Compartir junto a Cancelar",
+        "Tarjeta para compartir rediseñada: fondo negro con una cuadrícula suave y tu color de acento",
+        "Abrir la app instalada reutiliza la ventana ya abierta en vez de iniciar un segundo temporizador",
+        "El título y la asignatura de la nota ahora se desplazan con la nota",
+        "Las muestras de color de acento siempre enseñan su propio color",
+        "Nuevos iconos de la app"
+      ],
+      fixed: [
+        "Las sesiones que pasan de medianoche cuentan su tiempo en cada día en que transcurrieron, en gráficos, totales, exportaciones y rachas",
+        "Editar una tarea podía fallar al guardar",
+        "La app ya no fuerza la orientación vertical en tablets y móviles"
+      ]
+    }
+  },
   "4.0.0": {
     date: "1 de diciembre de 2026",
     changes: {
