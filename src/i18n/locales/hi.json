@@ -335,6 +335,11 @@
     "accentColor": "एक्सेंट कलर",
     "custom": "कस्टम",
     "timezone": "टाइमज़ोन",
+    "install": {
+      "label": "ऐप इंस्टॉल करें",
+      "description": "UniTracker को अपनी अलग विंडो में चलाएँ, डेस्कटॉप और टास्कबार आइकन के साथ। ऑफ़लाइन भी काम करता है।",
+      "button": "UniTracker इंस्टॉल करें"
+    },
     "language": "भाषा",
     "account": {
       "userProfile": "यूज़र प्रोफ़ाइल",

@@ -26,6 +26,7 @@ import { PostHogErrorBoundary, PostHogProvider } from "@posthog/react";
 import posthog from "posthog-js";
 import { IS_EMBED_DEMO } from "@/features/demo/embed";
 import { registerSW } from "virtual:pwa-register";
+import { initInstallPrompt } from "@/shared/utils/installPrompt";
 
 // -------------------------
 // Sentry initialization
@@ -111,6 +112,7 @@ if (
 // -------------------------
 // (the landing page already registers it; the demo frame doesn't need to again)
 if (!IS_EMBED_DEMO) {
+  initInstallPrompt();
   registerSW({
     onNeedRefresh() {
       console.info('[PWA] A new version is available, refreshing...');

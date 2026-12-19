@@ -2,6 +2,7 @@ import {
   CheckCircle,
   Clock,
   Database,
+  Download,
   Info,
   Languages,
   List,
@@ -26,6 +27,7 @@ import { getLocalizedChangelog } from "@/features/settings/changelog/changelog";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useChangelog } from "@/features/settings/hooks/useChangelog";
 import useTheme from "@/features/settings/hooks/useTheme";
+import { promptInstall, useCanInstall } from "@/shared/utils/installPrompt";
 
 interface AccentColor {
   name: string;
@@ -56,6 +58,7 @@ const SettingsContent: React.FC = () => {
     currentTheme,
   } = useTheme();
   const { isLoggedIn } = useAuth() as { isLoggedIn: boolean };
+  const canInstall = useCanInstall();
   const [activeTab, setActiveTab] = useState<Tab>("appearance");
   const [showManageAssignmentsModal, setShowManageAssignmentsModal] = useState(false);
   const [showSessionsModal, setShowSessionsModal] = useState(false);
@@ -190,6 +193,24 @@ const SettingsContent: React.FC = () => {
                   </div>
                   <TimezoneSelector showCurrentTime={true} className="w-full" />
                 </div>
+
+                {/* Install as app (Edge/Chrome only offer this when not yet installed) */}
+                {canInstall && (
+                  <div>
+                    <div className="flex items-center gap-2 mb-1">
+                      <Download size={18} className="text-(--text-secondary)" />
+                      <span className="text-sm font-medium text-(--text-primary)">{t("settings.install.label")}</span>
+                    </div>
+                    <p className="text-xs text-(--text-secondary) mb-3">{t("settings.install.description")}</p>
+                    <button
+                      onClick={() => void promptInstall()}
+                      className="flex items-center gap-2 px-4 py-2 rounded-xl bg-(--bg-secondary) border-2 border-(--border-primary) text-(--text-primary) hover:border-(--accent-primary)/50 transition-colors text-sm font-medium"
+                    >
+                      <Download size={16} className="text-(--accent-primary)" />
+                      {t("settings.install.button")}
+                    </button>
+                  </div>
+                )}
               </div>
             )}
 

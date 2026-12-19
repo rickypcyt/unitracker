@@ -335,6 +335,11 @@
     "accentColor": "Accent Color",
     "custom": "Custom",
     "timezone": "Timezone",
+    "install": {
+      "label": "Install app",
+      "description": "Use UniTracker in its own window, with a desktop and taskbar icon. Works offline.",
+      "button": "Install UniTracker"
+    },
     "language": "Language",
     "account": {
       "userProfile": "User Profile",

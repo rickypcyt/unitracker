@@ -335,6 +335,11 @@
     "accentColor": "Color de acento",
     "custom": "Personalizado",
     "timezone": "Zona horaria",
+    "install": {
+      "label": "Instalar app",
+      "description": "Usa UniTracker en su propia ventana, con icono en el escritorio y la barra de tareas. Funciona sin conexión.",
+      "button": "Instalar UniTracker"
+    },
     "language": "Idioma",
     "account": {
       "userProfile": "Perfil de usuario",

@@ -134,10 +134,13 @@ export default defineConfig(({ command, mode }) => {
             description: 'Free study app with Pomodoro timer, task management, and progress tracking for students.',
             theme_color: '#0A84FF',
             background_color: '#000000',
+            id: '/',
             display: 'standalone',
-            orientation: 'portrait-primary',
             scope: '/',
             start_url: '/',
+            categories: ['education', 'productivity'],
+            // Reuse the open window instead of spawning a second timer
+            launch_handler: { client_mode: 'focus-existing' },
             icons: [
               {
                 src: '/assets/android-chrome-192x192.png',
