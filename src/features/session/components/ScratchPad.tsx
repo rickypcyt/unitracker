@@ -1,5 +1,5 @@
-import { CheckCircle2, CheckSquare, Circle, Eraser, StickyNote, Trash2 } from "lucide-react";
-import { memo, useEffect, useRef, useState } from "react";
+import { CheckCircle2, CheckSquare, ChevronDown, Circle, Eraser, StickyNote, Trash2 } from "lucide-react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useTranslation } from "react-i18next";
@@ -89,6 +89,26 @@ const parseLine = (line: string) => {
   };
 };
 
+const isDoneLine = (line: string) => {
+  const p = parseLine(line);
+  return p.type === "checkbox" && p.checked;
+};
+
+// The stored note is one string. Checked lines are shown apart from the editor (in the
+// Completed section); the editor only holds the rest. compose() keeps the stored format.
+const splitNote = (note: string) => {
+  const all = note === "" ? [] : note.split("\n");
+  return {
+    active: all.filter(l => !isDoneLine(l)).join("\n"),
+    done: all.filter(isDoneLine),
+  };
+};
+
+const composeNote = (active: string, done: string[]) =>
+  (active === "" ? done : [active, ...done]).join("\n");
+
+const SHOW_DONE_KEY = "unitracker.scratchpad.showCompleted";
+
 type SyncStatus = "saved" | "saving" | "error";
 
 const SAVE_DEBOUNCE_MS = 600;
@@ -101,6 +121,13 @@ const ScratchPad = memo(() => {
   const [text, setText] = useState(loadNote);
   const [status, setStatus] = useState<SyncStatus>("saved");
   const [hoverLine, setHoverLine] = useState<number | null>(null);
+  const [showDone, setShowDone] = useState(() => {
+    try {
+      return localStorage.getItem(SHOW_DONE_KEY) !== "0";
+    } catch {
+      return true;
+    }
+  });
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const mirrorRef = useRef<HTMLDivElement | null>(null);
   const userIdRef = useRef<string | null>(null);
@@ -289,10 +316,33 @@ const ScratchPad = memo(() => {
     scheduleSave();
   };
 
-  const lines = text === "" ? [] : text.split("\n");
+  const { active, done } = useMemo(() => splitNote(text), [text]);
+  const setActive = (value: string) => handleChange(composeNote(value, done));
+  const lines = active === "" ? [] : active.split("\n");
   const parsedLines = lines.map(parseLine);
-  const totalTodos = parsedLines.filter(p => p.type === "checkbox").length;
-  const doneTodos = parsedLines.filter(p => p.type === "checkbox" && p.checked).length;
+  const doneTodos = done.length;
+  const totalTodos = parsedLines.filter(p => p.type === "checkbox").length + doneTodos;
+
+  const toggleShowDone = () => {
+    setShowDone(prev => {
+      try {
+        localStorage.setItem(SHOW_DONE_KEY, prev ? "0" : "1");
+      } catch {
+        // ignore
+      }
+      return !prev;
+    });
+  };
+
+  // Completed section: uncheck sends the item back to the end of the editor
+  const uncheckDone = (index: number) => {
+    const p = parseLine(done[index] ?? "");
+    if (p.type !== "checkbox") return;
+    const nextActive = active === "" ? `[ ] ${p.text}` : `${active}\n[ ] ${p.text}`;
+    handleChange(composeNote(nextActive, done.filter((_, i) => i !== index)));
+  };
+
+  const deleteDone = (index: number) => handleChange(composeNote(active, done.filter((_, i) => i !== index)));
 
   // Text mode: toggle the checkbox marker on every line touched by the selection
   const toggleCheckboxInSelection = () => {
@@ -300,17 +350,17 @@ const ScratchPad = memo(() => {
     if (!el) return;
     const start = el.selectionStart;
     const end = el.selectionEnd;
-    const before = text.slice(0, start);
+    const before = active.slice(0, start);
     const firstLine = before.split("\n").length - 1;
-    const lastLine = firstLine + text.slice(start, end).split("\n").length - 1;
-    const all = text.split("\n");
+    const lastLine = firstLine + active.slice(start, end).split("\n").length - 1;
+    const all = active.split("\n");
     const targets = all.slice(firstLine, lastLine + 1).map(parseLine);
     const allAreBoxes = targets.every(p => p.type === "checkbox");
     for (let i = firstLine; i <= lastLine; i++) {
       const p = parseLine(all[i] ?? "");
       all[i] = allAreBoxes ? (p.type === "checkbox" ? p.text : all[i] ?? "") : (p.type === "checkbox" ? all[i] ?? "" : `[ ] ${all[i] ?? ""}`);
     }
-    handleChange(all.join("\n"));
+    setActive(all.join("\n"));
     requestAnimationFrame(() => el.focus());
   };
 
@@ -334,16 +384,20 @@ const ScratchPad = memo(() => {
     const el = textareaRef.current;
     const selStart = el?.selectionStart ?? 0;
     const selEnd = el?.selectionEnd ?? 0;
-    const all = text.split("\n");
+    const all = active.split("\n");
     const p = parseLine(all[index] ?? "");
-    if (p.type !== "checkbox") return;
-    all[index] = p.checked
-      ? `[ ] ${p.text}`
-      : `[x] ${p.text} · ${new Date().toTimeString().slice(0, 5)}`;
-    handleChange(all.join("\n"));
+    if (p.type !== "checkbox" || p.checked) return;
+    // The line leaves the editor: shift the caret back if it sat after it
+    const lineStart = all.slice(0, index).reduce((n, l) => n + l.length + 1, 0);
+    const removed = (all[index] ?? "").length + 1;
+    const shift = (pos: number) => (pos > lineStart ? Math.max(lineStart, pos - removed) : pos);
+    all.splice(index, 1);
+    const doneLine = `[x] ${p.text} · ${new Date().toTimeString().slice(0, 5)}`;
+    handleChange(composeNote(all.join("\n"), [...done, doneLine]));
+    setHoverLine(null);
     requestAnimationFrame(() => {
       if (!el) return;
-      el.setSelectionRange(selStart, selEnd);
+      el.setSelectionRange(shift(selStart), shift(selEnd));
     });
   };
 
@@ -362,9 +416,9 @@ const ScratchPad = memo(() => {
   };
 
   const deleteLine = (index: number) => {
-    const all = text.split("\n");
+    const all = active.split("\n");
     all.splice(index, 1);
-    handleChange(all.join("\n"));
+    setActive(all.join("\n"));
   };
 
   const handleSurfaceMouseDown = (e: React.MouseEvent<HTMLTextAreaElement>) => {
@@ -404,21 +458,21 @@ const ScratchPad = memo(() => {
     const el = e.currentTarget;
     if (el.selectionStart !== el.selectionEnd) return;
     const caret = el.selectionStart;
-    const lineStart = text.lastIndexOf("\n", caret - 1) + 1;
-    const nextBreak = text.indexOf("\n", caret);
-    const lineEnd = nextBreak === -1 ? text.length : nextBreak;
-    const line = text.slice(lineStart, lineEnd);
+    const lineStart = active.lastIndexOf("\n", caret - 1) + 1;
+    const nextBreak = active.indexOf("\n", caret);
+    const lineEnd = nextBreak === -1 ? active.length : nextBreak;
+    const line = active.slice(lineStart, lineEnd);
     const p = parseLine(line);
     if (p.type !== "checkbox") return;
     e.preventDefault();
     if (p.text === "") {
       // Empty checkbox: strip the marker and leave the list
-      handleChange(text.slice(0, lineStart) + text.slice(lineEnd));
+      setActive(active.slice(0, lineStart) + active.slice(lineEnd));
       requestAnimationFrame(() => el.setSelectionRange(lineStart, lineStart));
       return;
     }
     const insert = "\n[ ] ";
-    handleChange(text.slice(0, caret) + insert + text.slice(caret));
+    setActive(active.slice(0, caret) + insert + active.slice(caret));
     const pos = caret + insert.length;
     requestAnimationFrame(() => el.setSelectionRange(pos, pos));
   };
@@ -501,7 +555,7 @@ const ScratchPad = memo(() => {
               <span
                 data-trash={i}
                 className={`absolute -right-7 top-0 flex h-6 w-6 items-center justify-center transition-opacity ${
-                  hoverLine === i ? "text-red-500 opacity-100" : `text-(--text-secondary) ${p?.type === "checkbox" && p.checked ? "opacity-80" : "opacity-30"}`
+                  hoverLine === i ? "text-red-500 opacity-100" : "text-(--text-secondary) opacity-30"
                 }`}
               >
                 <Trash2 size={14} />
@@ -532,8 +586,8 @@ const ScratchPad = memo(() => {
         </div>
         <textarea
           ref={textareaRef}
-          value={text}
-          onChange={(e) => handleChange(e.target.value)}
+          value={active}
+          onChange={(e) => setActive(e.target.value)}
           onScroll={(e) => {
             if (mirrorRef.current) mirrorRef.current.scrollTop = e.currentTarget.scrollTop;
           }}
@@ -548,6 +602,60 @@ const ScratchPad = memo(() => {
           style={surfaceFont}
         />
       </div>
+
+      {/* Completed: checked items live here instead of staying crossed out in the note */}
+      {done.length > 0 && (
+        <div className="mt-2 shrink-0 rounded-xl border border-(--border-primary)">
+          <button
+            type="button"
+            onClick={toggleShowDone}
+            aria-expanded={showDone}
+            className="flex w-full items-center gap-2 px-3 py-2 select-none"
+          >
+            <CheckCircle2 size={16} className="shrink-0 text-emerald-400" />
+            <span className="text-sm font-semibold text-emerald-400">
+              {t('session.scratchpad.completed', { defaultValue: 'Completed' })}
+            </span>
+            <span className="text-xs tabular-nums text-(--text-secondary)">{done.length}</span>
+            <ChevronDown
+              size={16}
+              className={`ml-auto shrink-0 text-(--text-secondary) transition-transform duration-200 ${showDone ? "rotate-180" : ""}`}
+            />
+          </button>
+          {showDone && (
+            <ul className="max-h-36 overflow-y-auto border-t border-(--border-primary) px-1 py-1 hide-scrollbar">
+              {done.map((line, i) => {
+                const p = parseLine(line);
+                if (p.type !== "checkbox") return null;
+                return (
+                  <li key={`${i}-${line}`} className="group flex items-center gap-2 rounded-lg px-2 py-1 hover:bg-(--bg-secondary)">
+                    <button
+                      type="button"
+                      onClick={() => uncheckDone(i)}
+                      className="shrink-0"
+                      title={t('session.scratchpad.markNotDone')}
+                      aria-label={t('session.scratchpad.markNotDone')}
+                    >
+                      <CheckCircle2 size={16} strokeWidth={2.2} className="text-(--accent-primary)" />
+                    </button>
+                    <span className="scratchpad-mono min-w-0 flex-1 truncate text-sm text-(--text-secondary)">{p.text}</span>
+                    {p.doneAt && <span className="shrink-0 text-xs tabular-nums text-(--text-secondary)/70">{p.doneAt}</span>}
+                    <button
+                      type="button"
+                      onClick={() => deleteDone(i)}
+                      className="shrink-0 text-(--text-secondary) opacity-40 hover:text-red-500 group-hover:opacity-100"
+                      title={t('common.delete', { defaultValue: 'Delete' })}
+                      aria-label={t('common.delete', { defaultValue: 'Delete' })}
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      )}
     </div>
   );
 });

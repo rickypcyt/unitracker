@@ -413,6 +413,7 @@
       "daysAgo": "{{count}} दिन पहले"
     },
     "scratchpad": {
+      "completed": "पूर्ण",
       "title": "Scratchpad",
       "insertCheckbox": "Checkbox डालें",
       "clearNote": "नोट साफ करें",

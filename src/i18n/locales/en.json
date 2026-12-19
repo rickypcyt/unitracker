@@ -413,6 +413,7 @@
       "daysAgo": "{{count}} days ago"
     },
     "scratchpad": {
+      "completed": "Completed",
       "title": "Scratchpad",
       "insertCheckbox": "Insert checkbox",
       "clearNote": "Clear note",

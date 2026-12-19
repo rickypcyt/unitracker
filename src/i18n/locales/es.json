@@ -413,6 +413,7 @@
       "daysAgo": "hace {{count}} días"
     },
     "scratchpad": {
+      "completed": "Completados",
       "title": "Bloc de notas",
       "insertCheckbox": "Insertar checkbox",
       "clearNote": "Borrar nota",
