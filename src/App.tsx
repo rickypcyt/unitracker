@@ -27,6 +27,7 @@ import { supabase } from "@/lib/supabaseClient";
 import { User } from "@supabase/supabase-js";
 import { warnNotificationsBlocked } from "@/shared/utils/desktopNotifications";
 import { initCrossTabSync } from "@/shared/utils/crossTabSync";
+import { useRemoteSessionSync } from "@/features/session/remoteSessionSync";
 import { captureReferralParams } from "@/features/auth/referral";
 import { track } from "@vercel/analytics";
 import posthog from "posthog-js";
@@ -94,6 +95,8 @@ const PageContent: FC = () => {
   const fetchTasks = useFetchTasks();
   const { user } = useAuth();
   const { friends } = useFriendManagement(user?.id);
+  // One study session, live on all of this user's devices
+  useRemoteSessionSync(IS_EMBED_DEMO ? null : user?.id);
   useWorkspaceLoader();
   
   const ActiveComponent = pagesMap[activePage] || SessionPage;

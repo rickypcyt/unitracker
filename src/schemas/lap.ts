@@ -33,6 +33,8 @@ export const lapSchema = z.object({
   comments: z.string().nullable().optional(),
   workspace_id: z.string().nullable().optional(),
   task_id: z.string().nullable().optional(),
+  // Timer state of a running session, shared with the user's other devices (remoteSessionSync)
+  live_state: z.unknown().nullable().optional(),
 });
 
 export type Lap = z.infer<typeof lapSchema>;
