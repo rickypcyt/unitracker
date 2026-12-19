@@ -6,7 +6,8 @@ import ChartCard from './ChartCard';
 // Recharts is heavy: load it with the chart, not with the app (or the landing page)
 const StatsChart = lazy(() => import('./StatsChart'));
 import { getLocalDateString } from '@/shared/utils/dateUtils';
-import { durationToSeconds, formatHMS } from '@/shared/utils/timeUtils';
+import { formatHMS } from '@/shared/utils/timeUtils';
+import { lapSecondsBetween, lapSecondsByDay } from '@/shared/utils/lapDays';
 import useDemoMode from '@/features/demo/useDemoMode';
 import { useAccentColor } from '@/features/settings/hooks/useAccentColor';
 import { useLaps } from '@/store/appStore';
@@ -153,6 +154,8 @@ const StatsChartsPanel = memo(() => {
   const { isDemo, demoLaps } = useDemoMode();
   // Demo history runs through the real chart code: navigation, totals and deltas all work
   const laps = isDemo ? demoLaps : userLaps;
+  // Study seconds per local day; sessions past midnight are split between the days
+  const secondsByDay = useMemo(() => lapSecondsByDay(laps), [laps]);
   const accentColor = useAccentColor();
   const [period, setPeriod] = useState<'week' | 'month' | 'year'>('week');
 
@@ -164,19 +167,10 @@ const StatsChartsPanel = memo(() => {
   }, [weekOffset]);
   const shownWeekNumber = getISOWeekNumber(shownWeekMonday);
   const shownWeekData = useMemo(() => {
-    const dailyMinutes = laps.reduce((acc, lap) => {
-      const lapDate = getLocalDateString(new Date(lap.created_at));
-      if (!lapDate) return acc;
-
-      const minutes = Math.round(durationToSeconds(lap.duration) / 60);
-      acc[lapDate] = (acc[lapDate] || 0) + minutes;
-      return acc;
-    }, {} as Record<string, number>);
-    
     const weekDays = getWeekDays(shownWeekMonday);
     return weekDayLabels.map((label, idx) => {
       const date = weekDays[idx];
-      const minutes = date && dailyMinutes[date] ? dailyMinutes[date] : 0;
+      const minutes = date ? Math.round((secondsByDay.get(date) ?? 0) / 60) : 0;
       return {
         date: date || '',
         minutes,
@@ -184,7 +178,7 @@ const StatsChartsPanel = memo(() => {
         dayName: label,
       };
     });
-  }, [laps, shownWeekMonday]);
+  }, [secondsByDay, shownWeekMonday]);
 
   // Month
   const [monthOffset, setMonthOffset] = useState(0);
@@ -195,24 +189,9 @@ const StatsChartsPanel = memo(() => {
     return d;
   }, [monthOffset]);
   const shownMonthData = useMemo(() => {
-    const year = shownMonthDate.getFullYear();
-    const month = shownMonthDate.getMonth();
     const monthDays = getMonthDays(shownMonthDate);
-    
-    const dailyMinutes = laps.reduce((acc, lap) => {
-      const lapDateObj = new Date(lap.created_at);
-      if (lapDateObj.getFullYear() === year && lapDateObj.getMonth() === month) {
-        const lapDate = getLocalDateString(lapDateObj);
-        if (!lapDate) return acc;
-
-        const minutes = Math.round(durationToSeconds(lap.duration) / 60);
-        acc[lapDate] = (acc[lapDate] || 0) + minutes;
-      }
-      return acc;
-    }, {} as Record<string, number>);
-    
     return monthDays.map((date, idx) => {
-      const minutes = date && dailyMinutes[date] ? dailyMinutes[date] : 0;
+      const minutes = date ? Math.round((secondsByDay.get(date) ?? 0) / 60) : 0;
       return {
         date: date || '',
         minutes,
@@ -221,7 +200,7 @@ const StatsChartsPanel = memo(() => {
         realDay: (idx + 1).toString(),
       };
     });
-  }, [laps, shownMonthDate]);
+  }, [secondsByDay, shownMonthDate]);
 
   // Year
   const [yearOffset, setYearOffset] = useState(0);
@@ -231,17 +210,13 @@ const StatsChartsPanel = memo(() => {
   }, [yearOffset]);
   
   const shownYearData = useMemo(() => {
-    const monthlyMinutes = Array(12).fill(0);
-    
-    laps.forEach(lap => {
-      const lapDate = new Date(lap.created_at);
-      if (lapDate.getFullYear() === shownYear) {
-        const month = lapDate.getMonth();
-        const minutes = Math.round(durationToSeconds(lap.duration) / 60);
-        monthlyMinutes[month] = (monthlyMinutes[month] || 0) + minutes;
-      }
-    });
-    
+    const monthlySeconds: number[] = Array(12).fill(0);
+    for (const [date, seconds] of secondsByDay) {
+      const [y, m] = date.split('-').map(Number);
+      if (y === shownYear && m) monthlySeconds[m - 1] = (monthlySeconds[m - 1] ?? 0) + seconds;
+    }
+    const monthlyMinutes = monthlySeconds.map(s => Math.round(s / 60));
+
     return monthLabels.map((label, idx) => ({
       month: label,
       minutes: monthlyMinutes[idx] || 0,
@@ -249,7 +224,7 @@ const StatsChartsPanel = memo(() => {
       dayName: label,
       date: `${shownYear}-${String(idx+1).padStart(2,'0')}-01`,
     }));
-  }, [laps, shownYear]);
+  }, [secondsByDay, shownYear]);
 
   const weekData = shownWeekData;
   const monthData = shownMonthData;
@@ -303,10 +278,7 @@ const StatsChartsPanel = memo(() => {
       from = new Date(shownYear - 1, 0, 1);
       to = new Date(shownYear, 0, 1);
     }
-    const prevTotal = laps.reduce((sum, lap) => {
-      const d = new Date(lap.created_at);
-      return d >= from && d < to ? sum + Math.round(durationToSeconds(lap.duration) / 60) : sum;
-    }, 0);
+    const prevTotal = Math.round(lapSecondsBetween(laps, from, to) / 60);
     const delta = prevTotal && prevTotal > 0 ? Math.round(((total - prevTotal) / prevTotal) * 100) : null;
     return { total, avg, best, activeUnits, delta, prevTotal, elapsed };
   }, [chartData, period, laps, shownWeekMonday, shownMonthDate, shownYear]);

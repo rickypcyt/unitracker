@@ -4,7 +4,8 @@ import AllTimeStats from '@/features/stats/AllTimeStats';
 import { useLaps } from '@/store/appStore';
 
 import useDemoMode from '@/features/demo/useDemoMode';
-import { durationToSeconds, formatHMS } from '@/shared/utils/timeUtils';
+import { formatHMS } from '@/shared/utils/timeUtils';
+import { lapStart, splitLapByDay } from '@/shared/utils/lapDays';
 import type { Lap } from '@/types/lap';
 
 interface StatData {
@@ -20,10 +21,6 @@ interface StatData {
   sessionsMonth: number;
   sessionsYear: number;
   sessionsLastYear: number;
-}
-
-function durationToMinutes(duration: string | undefined): number {
-  return Math.round(durationToSeconds(duration) / 60);
 }
 
 function formatMinutesToHMS(minutes: number): string {
@@ -62,54 +59,37 @@ function useLapStats(laps: Lap[]) {
     sessionsLastYear: 0,
   };
 
+  // Study time goes to the day(s) it was studied on (a session past midnight is split); the
+  // session itself counts once, on the day it started.
+  type Period = 'today' | 'yesterday' | 'week' | 'month' | 'year' | 'lastYear';
+  const periodsOf = (d: Date): Period[] => {
+    const out: Period[] = [];
+    if (d >= todayLocal && d < tomorrowLocal) out.push('today');
+    if (d >= yesterdayLocal && d < todayLocal) out.push('yesterday');
+    if (d >= weekStart) out.push('week');
+    if (d.getFullYear() === currentYear && d.getMonth() === currentMonth) out.push('month');
+    if (d.getFullYear() === currentYear) out.push('year');
+    if (d.getFullYear() === currentYear - 1) out.push('lastYear');
+    return out;
+  };
+  const minutesKey = {
+    today: 'todayMinutes', yesterday: 'yesterdayMinutes', week: 'weekMinutes',
+    month: 'monthMinutes', year: 'yearMinutes', lastYear: 'lastYearMinutes',
+  } as const;
+  const sessionsKey = {
+    today: 'sessionsToday', yesterday: 'sessionsYesterday', week: 'sessionsWeek',
+    month: 'sessionsMonth', year: 'sessionsYear', lastYear: 'sessionsLastYear',
+  } as const;
+
   laps.forEach(lap => {
-    if (!lap.created_at) return;
-
-    // Usar created_at como fecha principal
-    const lapDate = new Date(lap.created_at);
-
-    // Obtener la duración del campo duration (ya en formato HH:MM:SS)
-    const minutes = durationToMinutes(lap.duration);
-    const lapYear = lapDate.getFullYear();
-    const lapMonth = lapDate.getMonth();
-
-    // Verificar si la sesión es de hoy
-    if (lapDate >= todayLocal && lapDate < tomorrowLocal) {
-      stats.todayMinutes += minutes;
-      stats.sessionsToday += 1;
+    for (const slice of splitLapByDay(lap)) {
+      for (const p of periodsOf(slice.start)) stats[minutesKey[p]] += slice.seconds / 60;
     }
-
-    // Verificar si la sesión es de ayer
-    if (lapDate >= yesterdayLocal && lapDate < todayLocal) {
-      stats.yesterdayMinutes += minutes;
-      stats.sessionsYesterday += 1;
-    }
-
-    // Verificar si la sesión es de esta semana
-    if (lapDate >= weekStart) {
-      stats.weekMinutes += minutes;
-      stats.sessionsWeek += 1;
-    }
-
-    // Verificar si la sesión es de este mes
-    if (lapYear === currentYear && lapMonth === currentMonth) {
-      stats.monthMinutes += minutes;
-      stats.sessionsMonth += 1;
-    }
-
-    // Verificar si la sesión es de este año
-    if (lapYear === currentYear) {
-      stats.yearMinutes += minutes;
-      stats.sessionsYear += 1;
-    }
-
-    // Verificar si la sesión es del año pasado
-    if (lapYear === currentYear - 1) {
-      stats.lastYearMinutes += minutes;
-      stats.sessionsLastYear += 1;
-    }
+    const started = lapStart(lap);
+    if (started) for (const p of periodsOf(started)) stats[sessionsKey[p]] += 1;
   });
 
+  for (const key of Object.values(minutesKey)) stats[key] = Math.round(stats[key]);
   return stats;
 }
 

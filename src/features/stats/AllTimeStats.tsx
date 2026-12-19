@@ -3,6 +3,7 @@ import { type ReactNode, useMemo } from 'react';
 
 import { useLaps, useTasksOnly } from '@/store/appStore';
 import { getStreakStats } from '@/shared/utils/streak';
+import { lapActivityDates } from '@/shared/utils/lapDays';
 import useDemoMode from '@/features/demo/useDemoMode';
 
 interface Cell {
@@ -24,7 +25,7 @@ const AllTimeStats = () => {
   const stats = useMemo(() => {
     const completed = sourceTasks.filter(t => t.completed);
     const { current, best } = getStreakStats([
-      ...sourceLaps.map(l => l.created_at),
+      ...lapActivityDates(sourceLaps),
       ...completed.map(t => t.completed_at),
     ]);
     return {

@@ -22,6 +22,7 @@ import {
 import { exportSessionsPDF, exportStatsPDF, exportTasksPDF } from '@/features/settings/data/pdfExport';
 import { supabase } from '@/lib/supabaseClient';
 import { durationToSeconds } from '@/shared/utils/timeUtils';
+import { splitLapByDay } from '@/shared/utils/lapDays';
 import posthog from 'posthog-js';
 import type { Task } from '@/schemas/task';
 import type { Lap } from '@/types/lap';
@@ -48,14 +49,18 @@ function computeStatsData(tasks: Task[], laps: Lap[]): StatsExportData {
 
   laps.forEach(lap => {
     if (!lap.created_at) return;
-    const lapDate = new Date(lap.created_at);
     const minutes = durationToMinutes(lap.duration);
     totalStudyMinutes += minutes;
 
-    if (lapDate >= todayLocal && lapDate < tomorrowLocal) todayMinutes += minutes;
-    if (lapDate >= weekStart) weekMinutes += minutes;
-    if (lapDate.getFullYear() === currentYear && lapDate.getMonth() === currentMonth) monthMinutes += minutes;
-    if (lapDate.getFullYear() === currentYear) yearMinutes += minutes;
+    // Time studied past midnight belongs to the next day (see lapDays)
+    for (const slice of splitLapByDay(lap)) {
+      const d = slice.start;
+      const m = slice.seconds / 60;
+      if (d >= todayLocal && d < tomorrowLocal) todayMinutes += m;
+      if (d >= weekStart) weekMinutes += m;
+      if (d.getFullYear() === currentYear && d.getMonth() === currentMonth) monthMinutes += m;
+      if (d.getFullYear() === currentYear) yearMinutes += m;
+    }
 
     if (lap.type === 'pomodoro' || (lap.name && lap.name.toLowerCase().includes('pomo'))) {
       pomodoroMinutes += minutes;
@@ -97,7 +102,7 @@ function computeStatsData(tasks: Task[], laps: Lap[]): StatsExportData {
   }
 
   // Avg per day
-  const days = new Set(laps.map(lap => lap.created_at ? new Date(lap.created_at).toDateString() : null).filter(Boolean));
+  const days = new Set(laps.flatMap(lap => splitLapByDay(lap).map(slice => slice.date)));
   const avgPerDay = days.size > 0 ? totalStudyMinutes / days.size : 0;
 
   // Total pomodoros from laps
@@ -108,10 +113,10 @@ function computeStatsData(tasks: Task[], laps: Lap[]): StatsExportData {
     totalTasksCompleted,
     totalPomodoros,
     longestStreak,
-    todayMinutes,
-    weekMinutes,
-    monthMinutes,
-    yearMinutes,
+    todayMinutes: Math.round(todayMinutes),
+    weekMinutes: Math.round(weekMinutes),
+    monthMinutes: Math.round(monthMinutes),
+    yearMinutes: Math.round(yearMinutes),
     doneToday,
     doneWeek,
     doneMonth,

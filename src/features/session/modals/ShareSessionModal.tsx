@@ -13,6 +13,7 @@ import WhatsAppIcon from '@/shared/components/ui/WhatsAppIcon';
 import BaseModal from '@/shared/components/modals/BaseModal';
 import { useLaps, useTasksOnly } from '@/store/appStore';
 import { getStreakStats } from '@/shared/utils/streak';
+import { lapActivityDates } from '@/shared/utils/lapDays';
 
 interface ShareSessionModalProps {
   isOpen: boolean;
@@ -40,7 +41,7 @@ const ShareSessionModal = ({ isOpen, onClose, sessionTitle, durationSeconds, pom
 
   const stats = useMemo(() => {
     const activity = [
-      ...laps.map(l => l.created_at),
+      ...lapActivityDates(laps),
       ...tasks.filter(t => t.completed).map(t => t.completed_at),
     ];
     // The session being finished counts as activity today even if the store hasn't caught up yet
