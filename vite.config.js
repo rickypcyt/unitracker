@@ -123,7 +123,9 @@ export default defineConfig(({ command, mode }) => {
           disable: shouldDisableCompression || isFastDev,
           registerType: 'autoUpdate',
           includeAssets: [
-            'assets/favicon.ico',
+            'assets/favicon-round.ico',
+            'assets/icon-round-192x192.png',
+            'assets/icon-round-512x512.png',
             'assets/apple-touch-icon-removebg-preview.png',
             'assets/android-chrome-192x192.png',
             'assets/android-chrome-512x512.png',
@@ -142,15 +144,19 @@ export default defineConfig(({ command, mode }) => {
             // Reuse the open window instead of spawning a second timer
             launch_handler: { client_mode: 'focus-existing' },
             icons: [
+              // Round icon for desktop/taskbar; the square one stays as
+              // maskable so Android can apply its own shape
               {
-                src: '/assets/android-chrome-192x192.png',
+                src: '/assets/icon-round-192x192.png',
                 sizes: '192x192',
                 type: 'image/png',
+                purpose: 'any',
               },
               {
-                src: '/assets/android-chrome-512x512.png',
+                src: '/assets/icon-round-512x512.png',
                 sizes: '512x512',
                 type: 'image/png',
+                purpose: 'any',
               },
               {
                 src: '/assets/android-chrome-512x512.png',
