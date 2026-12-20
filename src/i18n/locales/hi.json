@@ -421,6 +421,8 @@
       "taskPlaceholder": "Task…",
       "markDone": "Done मार्क करें",
       "markNotDone": "Not done मार्क करें",
+      "copyLine": "लाइन कॉपी करें",
+      "copied": "कॉपी हो गया",
       "lines_one": "{{count}} लाइन",
       "lines_other": "{{count}} लाइनें"
     },

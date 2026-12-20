@@ -68,7 +68,11 @@ const FinishSessionModal: React.FC<FinishSessionModalProps> = ({
   const [pickerQuery, setPickerQuery] = useState('');
   const [isShareOpen, setIsShareOpen] = useState(false);
 
+  // Frozen when the modal opens: opening it pauses the clock, and that pause must not keep counting here
+  const [pausedSeconds, setPausedSeconds] = useState(0);
+
   useEffect(() => {
+    if (isOpen) setPausedSeconds(getPausedSecondsFromTimer());
     if (isOpen && sessionId) void loadAll();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, sessionId]);
@@ -237,7 +241,7 @@ const FinishSessionModal: React.FC<FinishSessionModalProps> = ({
           </div> : sessionStats ? <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
             <Stat icon={<Play size={16} />} color="text-emerald-500" value={startedLabel} label="Started" />
             <Stat icon={<Clock size={16} />} color="text-blue-500" value={getDurationFromTimer()} label="Duration" />
-            <Stat icon={<Pause size={16} />} color="text-amber-500" value={formatHMS(getPausedSecondsFromTimer())} label="Time Paused" />
+            <Stat icon={<Pause size={16} />} color="text-amber-500" value={formatHMS(pausedSeconds)} label="Time Paused" />
             <Stat icon={<CheckCircle size={16} />} color="text-green-500" value={String(doneCount)} label="Tasks Done" />
             <Stat icon={<Target size={16} />} color="text-(--accent-primary)" value={String(sessionStats.pomodorosCompleted)} label="Pomodoros" />
           </div> : null}
@@ -245,16 +249,15 @@ const FinishSessionModal: React.FC<FinishSessionModalProps> = ({
 
       {/* Title + notes */}
       <div className="mb-6 space-y-4">
-        {sessionAssignment && <div>
-            <span className="block text-base font-medium text-(--text-secondary) mb-2">Assignment</span>
-            <span className="inline-flex max-w-full items-center gap-2 px-3 py-1.5 rounded-lg border-2 border-(--accent-primary)/40 bg-(--accent-primary)/10 text-(--accent-primary) font-medium" title={sessionAssignment}>
-              <BookOpen size={16} className="shrink-0" />
-              <span className="truncate">{sessionAssignment}</span>
-            </span>
-          </div>}
         <div>
           <label htmlFor="sessionTitle" className="block text-base font-medium text-(--text-secondary) mb-2">Session Title</label>
-          <input type="text" id="sessionTitle" value={sessionTitle} onChange={e => setSessionTitle(e.target.value)} className="w-full px-3 py-2 bg-(--bg-secondary) border-2 border-(--border-primary) rounded-lg text-(--text-primary) focus:outline-none focus:border-(--accent-primary) transition-colors" placeholder="Session title" maxLength={100} />
+          <div className="flex items-center gap-2">
+            <input type="text" id="sessionTitle" value={sessionTitle} onChange={e => setSessionTitle(e.target.value)} className="flex-1 min-w-0 px-3 py-2 bg-(--bg-secondary) border-2 border-(--border-primary) rounded-lg text-(--text-primary) focus:outline-none focus:border-(--accent-primary) transition-colors" placeholder="Session title" maxLength={100} />
+            {sessionAssignment && <span className="inline-flex max-w-[45%] shrink-0 items-center gap-2 px-3 py-2 rounded-lg border-2 border-(--accent-primary)/40 bg-(--accent-primary)/10 text-(--accent-primary) font-medium" title={`Assignment: ${sessionAssignment}`}>
+                <BookOpen size={16} className="shrink-0" />
+                <span className="truncate">{sessionAssignment}</span>
+              </span>}
+          </div>
         </div>
         <div>
           <label htmlFor="sessionDescription" className="block text-base font-medium text-(--text-secondary) mb-2">Session Notes</label>
@@ -342,7 +345,7 @@ const FinishSessionModal: React.FC<FinishSessionModalProps> = ({
 
       <div className="mt-6 flex justify-end gap-3">
         <button onClick={onClose} disabled={isFinishing} className="cancel-button border-2 disabled:opacity-50 disabled:cursor-not-allowed">Cancel</button>
-        <button onClick={() => setIsShareOpen(true)} disabled={isLoading || !sessionStats} className="px-4 py-2 rounded-lg font-medium transition-colors flex items-center gap-2 border-2 border-(--border-primary) text-(--text-primary) hover:bg-(--bg-secondary) disabled:opacity-50 disabled:cursor-not-allowed" title="Share this session as an image">
+        <button onClick={() => setIsShareOpen(true)} disabled={isLoading || !sessionStats} className="cancel-button border-2 disabled:opacity-50 disabled:cursor-not-allowed" title="Share this session as an image">
           <Share2 size={16} /> Share
         </button>
         <button onClick={handleFinish} disabled={isFinishing || isLoading} className="px-4 py-2 rounded-lg font-medium transition-colors duration-200 flex items-center justify-center gap-2 border-2 border-(--accent-primary) bg-transparent text-(--accent-primary) hover:bg-(--accent-primary)/10 disabled:opacity-50 disabled:cursor-not-allowed">

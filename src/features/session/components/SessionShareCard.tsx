@@ -49,8 +49,8 @@ const Cell = ({ children, style }: { children: ReactNode; style?: CSSProperties 
   <div
     style={{
       borderRadius: 18,
-      border: '1px solid rgba(255, 255, 255, 0.08)',
-      background: 'rgba(0, 0, 0, 0.6)',
+      border: '1px solid rgba(255, 255, 255, 0.1)',
+      background: 'rgba(8, 10, 16, 0.72)',
       padding: '22px 26px',
       ...style,
     }}
@@ -79,7 +79,7 @@ const Eyebrow = ({ icon, children }: { icon: ReactNode; children: ReactNode }) =
 
 /**
  * Fixed-size branded card rendered to PNG when sharing a finished session.
- * Same look as the landing page: black background, faint grid, white type with the accent colour.
+ * Dark background with an accent-tinted glow and dot pattern, white type with the accent colour.
  * Inline styles only — it must look identical when rasterized.
  */
 const SessionShareCard = ({
@@ -101,40 +101,45 @@ const SessionShareCard = ({
         height: SESSION_CARD_HEIGHT,
         position: 'relative',
         overflow: 'hidden',
-        background: '#000',
+        background: '#05060a',
         fontFamily: FONT,
         color: '#fff',
         display: 'flex',
         flexDirection: 'column',
       }}
     >
-      {/* Faint 64px grid like the landing hero, faded out towards the bottom and the edges */}
+      {/* Accent-tinted mesh: a strong glow top-right, a softer one bottom-left */}
       <div
         style={{
           position: 'absolute',
           inset: 0,
-          backgroundImage:
-            'linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px)',
-          backgroundSize: '64px 64px',
+          background: [
+            `radial-gradient(ellipse 60% 75% at 88% 8%, ${withAlpha(accent, 0.45)} 0%, ${withAlpha(accent, 0.12)} 45%, transparent 75%)`,
+            `radial-gradient(ellipse 55% 60% at 0% 100%, ${withAlpha(accent, 0.22)} 0%, transparent 70%)`,
+            'linear-gradient(135deg, #0a0d16 0%, #05060a 55%, #020203 100%)',
+          ].join(', '),
         }}
       />
+      {/* Fine dot pattern, fading out towards the left so the big number stays clean */}
       <div
         style={{
           position: 'absolute',
           inset: 0,
-          background: 'radial-gradient(ellipse 75% 70% at 40% 0%, transparent 25%, #000 90%)',
+          backgroundImage: 'radial-gradient(rgba(255,255,255,0.12) 1.2px, transparent 1.2px)',
+          backgroundSize: '28px 28px',
+          WebkitMaskImage: 'linear-gradient(to left, #000 0%, rgba(0,0,0,0.35) 55%, transparent 85%)',
+          maskImage: 'linear-gradient(to left, #000 0%, rgba(0,0,0,0.35) 55%, transparent 85%)',
         }}
       />
-      {/* Accent glow behind the stats panel */}
+      {/* Thin accent rule along the top edge */}
       <div
         style={{
           position: 'absolute',
-          top: -180,
-          right: 120,
-          width: 620,
-          height: 620,
-          borderRadius: '50%',
-          background: `radial-gradient(circle, ${withAlpha(accent, 0.28)} 0%, ${withAlpha(accent, 0.08)} 40%, transparent 70%)`,
+          top: 0,
+          left: 0,
+          right: 0,
+          height: 4,
+          background: `linear-gradient(to right, transparent, ${accent} 30%, ${accent} 70%, transparent)`,
         }}
       />
 
@@ -211,8 +216,9 @@ const SessionShareCard = ({
               width: 430,
               flexShrink: 0,
               borderRadius: 26,
-              border: '1px solid rgba(255, 255, 255, 0.1)',
-              background: 'rgba(255, 255, 255, 0.02)',
+              border: `1px solid ${withAlpha(accent, 0.35)}`,
+              background: 'rgba(255, 255, 255, 0.04)',
+              boxShadow: `0 30px 80px -20px ${withAlpha(accent, 0.35)}`,
               padding: 8,
               display: 'flex',
               flexDirection: 'column',

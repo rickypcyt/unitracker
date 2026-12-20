@@ -130,7 +130,7 @@ const FloatingFooter: React.FC<FloatingFooterProps> = ({
 
   return (
     <>
-      <div className="fixed bottom-6 left-1/2 transform -translate-x-1/2 z-9999 max-w-[calc(100%-1rem)]">
+      <div className="fixed bottom-3 left-1/2 transform -translate-x-1/2 z-9999 max-w-[calc(100%-1rem)]">
         <div className="flex items-center gap-2 px-3 py-2 rounded-full border-2 border-(--border-primary)/70 bg-(--bg-primary)/70 backdrop-blur-md shadow-[0_12px_30px_rgba(15,23,42,0.35)] text-(--text-secondary)">
           {/* Workspace selector with task badge */}
           <button
@@ -265,7 +265,7 @@ const FloatingFooter: React.FC<FloatingFooterProps> = ({
             className="fixed inset-0 z-9998"
             onClick={() => setShowWorkspaceMenu(false)}
           />
-          <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-9999 w-64 max-w-[calc(100vw-2rem)] rounded-xl border-2 border-(--border-primary) bg-(--bg-primary) shadow-xl overflow-hidden">
+          <div className="fixed bottom-17 left-1/2 -translate-x-1/2 z-9999 w-64 max-w-[calc(100vw-2rem)] rounded-xl border-2 border-(--border-primary) bg-(--bg-primary) shadow-xl overflow-hidden">
             <div className="max-h-64 overflow-y-auto py-1">
               {[{
                 id: 'all',

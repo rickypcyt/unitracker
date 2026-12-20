@@ -421,6 +421,8 @@
       "taskPlaceholder": "Task…",
       "markDone": "Mark as done",
       "markNotDone": "Mark as not done",
+      "copyLine": "Copy line",
+      "copied": "Copied",
       "lines_one": "{{count}} line",
       "lines_other": "{{count}} lines"
     },

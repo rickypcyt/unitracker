@@ -879,7 +879,8 @@ const Countdown: React.FC<CountdownProps> = ({
             const s = secondsLeft % 60;
             const radius = 52;
             const circumference = 2 * Math.PI * radius;
-            const ringColor = '#22c55e';
+            // Paused and not synced to the study timer: show it greyed out, like disabled
+            const ringColor = isPaused && !(isSynced || syncCountdownWithTimer) ? 'var(--text-secondary)' : '#22c55e';
             return (
               <div className="timer-ring relative w-32 h-32">
                 {resetButton}

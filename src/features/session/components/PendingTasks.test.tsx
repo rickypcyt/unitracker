@@ -43,18 +43,13 @@ describe('PendingTasks', () => {
     expect(input[0]?.id).toBe('Undated');
   });
 
-  it('explains actions on hover and keyboard focus', () => {
+  it('does not show a tooltip over task actions', () => {
     mocks.state.tasks = [task('Physics exam')];
     render(<PendingTasks />);
     const ignore = screen.getByRole('button', { name: 'Ignore Physics exam' });
     fireEvent.mouseEnter(ignore);
-    expect(screen.getByRole('tooltip')).toHaveTextContent('It is not deleted or completed');
-    expect(ignore).toHaveAttribute('aria-describedby', screen.getByRole('tooltip').id);
-    fireEvent.mouseLeave(ignore);
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
     fireEvent.focus(screen.getByRole('button', { name: 'Edit Physics exam' }));
-    expect(screen.getByRole('tooltip')).toHaveTextContent('Modify the task title');
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Edit Physics exam' }), { key: 'Escape' });
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
   });
 

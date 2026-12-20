@@ -1,4 +1,4 @@
-import { CheckCircle2, CheckSquare, ChevronDown, Circle, Eraser, StickyNote, Trash2 } from "lucide-react";
+import { Check, CheckCircle2, CheckSquare, ChevronDown, Circle, Copy, Eraser, StickyNote, Trash2 } from "lucide-react";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 
 import { useAuth } from "@/features/auth/hooks/useAuth";
@@ -121,6 +121,9 @@ const ScratchPad = memo(() => {
   const [text, setText] = useState(loadNote);
   const [status, setStatus] = useState<SyncStatus>("saved");
   const [hoverLine, setHoverLine] = useState<number | null>(null);
+  // Which line was just copied ("a3" = active line 3, "d1" = completed item 1), for the check feedback
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const copiedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [showDone, setShowDone] = useState(() => {
     try {
       return localStorage.getItem(SHOW_DONE_KEY) !== "0";
@@ -415,6 +418,52 @@ const ScratchPad = memo(() => {
     return null;
   };
 
+  // Same hit-test, for the copy icon next to the trash icon
+  const copyAt = (clientX: number, clientY: number): number | null => {
+    const mirror = mirrorRef.current;
+    if (!mirror) return null;
+    const icons = mirror.querySelectorAll<HTMLElement>("[data-copy]");
+    for (const icon of Array.from(icons)) {
+      const r = icon.getBoundingClientRect();
+      if (clientX >= r.left - 2 && clientX <= r.right + 2 && clientY >= r.top - 2 && clientY <= r.bottom + 2) {
+        return Number(icon.dataset['copy']);
+      }
+    }
+    return null;
+  };
+
+  // Copies the line's text without the checkbox marker (or the done time)
+  const copyText = async (value: string, key: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+    } catch {
+      // Fallback for browsers/contexts without the async clipboard API
+      const tmp = document.createElement("textarea");
+      tmp.value = value;
+      tmp.style.position = "fixed";
+      tmp.style.opacity = "0";
+      document.body.appendChild(tmp);
+      tmp.select();
+      try {
+        document.execCommand("copy");
+      } finally {
+        document.body.removeChild(tmp);
+      }
+    }
+    setCopiedKey(key);
+    if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current);
+    copiedTimerRef.current = setTimeout(() => setCopiedKey(null), 1200);
+  };
+
+  useEffect(() => () => {
+    if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current);
+  }, []);
+
+  const copyLine = (index: number) => {
+    const p = parseLine(active.split("\n")[index] ?? "");
+    void copyText(p.text, `a${index}`);
+  };
+
   const deleteLine = (index: number) => {
     const all = active.split("\n");
     all.splice(index, 1);
@@ -426,6 +475,12 @@ const ScratchPad = memo(() => {
     if (trash !== null) {
       e.preventDefault();
       deleteLine(trash);
+      return;
+    }
+    const copy = copyAt(e.clientX, e.clientY);
+    if (copy !== null) {
+      e.preventDefault();
+      copyLine(copy);
       return;
     }
     const index = checkboxAt(e.clientX, e.clientY);
@@ -446,7 +501,10 @@ const ScratchPad = memo(() => {
   };
 
   const handleSurfaceMouseMove = (e: React.MouseEvent<HTMLTextAreaElement>) => {
-    const overIcon = checkboxAt(e.clientX, e.clientY) !== null || trashAt(e.clientX, e.clientY) !== null;
+    const overIcon =
+      checkboxAt(e.clientX, e.clientY) !== null ||
+      trashAt(e.clientX, e.clientY) !== null ||
+      copyAt(e.clientX, e.clientY) !== null;
     e.currentTarget.style.cursor = overIcon ? "pointer" : "text";
     const line = lineAt(e.clientY);
     if (line !== hoverLine) setHoverLine(line);
@@ -488,8 +546,8 @@ const ScratchPad = memo(() => {
     fontKerning: "none",
     whiteSpace: "pre-wrap",
     overflowWrap: "anywhere",
-    // Extra room on the right for the per-line delete icon, on BOTH layers so wrapping stays identical
-    padding: "12px 36px 12px 12px",
+    // Extra room on the right for the per-line copy + delete icons, on BOTH layers so wrapping stays identical
+    padding: "12px 60px 12px 12px",
   };
 
   return (
@@ -550,16 +608,27 @@ const ScratchPad = memo(() => {
           {lines.map((line, i) => {
             const p = parsedLines[i];
             const marker = line.match(MARKER_RE);
-            // Delete icon on every line with content; faint until hovered (or on done items)
+            // Copy + delete icons on every line with content: copy only on hover, delete faint until hovered
+            const copied = copiedKey === `a${i}`;
             const trash = line.trim() !== "" && (
-              <span
-                data-trash={i}
-                className={`absolute -right-7 top-0 flex h-6 w-6 items-center justify-center transition-opacity ${
-                  hoverLine === i ? "text-red-500 opacity-100" : "text-(--text-secondary) opacity-30"
-                }`}
-              >
-                <Trash2 size={14} />
-              </span>
+              <>
+                <span
+                  data-copy={i}
+                  className={`absolute -right-[52px] top-0 flex h-6 w-6 items-center justify-center transition-opacity ${
+                    copied ? "text-emerald-400 opacity-100" : hoverLine === i ? "text-(--text-secondary) opacity-100" : "opacity-0"
+                  }`}
+                >
+                  {copied ? <Check size={14} /> : <Copy size={14} />}
+                </span>
+                <span
+                  data-trash={i}
+                  className={`absolute -right-7 top-0 flex h-6 w-6 items-center justify-center transition-opacity ${
+                    hoverLine === i ? "text-red-500 opacity-100" : "text-(--text-secondary) opacity-30"
+                  }`}
+                >
+                  <Trash2 size={14} />
+                </span>
+              </>
             );
             if (!p || p.type !== "checkbox" || !marker) {
               return <div key={i} data-line={i} className="relative">{trash}{line === "" ? <br /> : line}</div>;
@@ -640,6 +709,19 @@ const ScratchPad = memo(() => {
                     </button>
                     <span className="scratchpad-mono min-w-0 flex-1 truncate text-sm text-(--text-secondary)">{p.text}</span>
                     {p.doneAt && <span className="shrink-0 text-xs tabular-nums text-(--text-secondary)/70">{p.doneAt}</span>}
+                    <button
+                      type="button"
+                      onClick={() => void copyText(p.text, `d${i}`)}
+                      className={`shrink-0 ${
+                        copiedKey === `d${i}`
+                          ? "text-emerald-400 opacity-100"
+                          : "text-(--text-secondary) opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+                      }`}
+                      title={copiedKey === `d${i}` ? t('session.scratchpad.copied') : t('session.scratchpad.copyLine')}
+                      aria-label={t('session.scratchpad.copyLine')}
+                    >
+                      {copiedKey === `d${i}` ? <Check size={14} /> : <Copy size={14} />}
+                    </button>
                     <button
                       type="button"
                       onClick={() => deleteDone(i)}

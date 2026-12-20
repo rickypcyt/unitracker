@@ -142,15 +142,9 @@ const PendingTasks = ({ fillHeight = false }: { fillHeight?: boolean }) => {
             <button onClick={() => editTask(task)} className="min-w-0 text-sm font-semibold leading-tight text-left text-(--text-primary) wrap-break-word">{task.title}</button>
             {/* Actions right after the title (not pinned to the far right); always visible on touch, revealed on hover/focus with a mouse */}
             <div className="-my-1 flex items-center shrink-0 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100 transition-opacity">
-              <ActionTooltip content={t('session.pendingTasks.modifyTooltip')}>
-                <button onClick={() => editTask(task)} disabled={busy !== null} aria-label={t('session.pendingTasks.editAria', { title: task.title })} className="p-1 text-(--text-secondary) disabled:opacity-50"><Pencil size={14} /></button>
-              </ActionTooltip>
-              <ActionTooltip content={t('session.pendingTasks.ignoreTooltip')}>
-                <button onClick={() => ignoreTask(task)} disabled={busy !== null} aria-label={t('session.pendingTasks.ignoreAria', { title: task.title })} className="p-1 text-(--text-secondary) disabled:opacity-50"><EyeOff size={14} /></button>
-              </ActionTooltip>
-              <ActionTooltip content={t('session.pendingTasks.deleteTooltip')}>
-                <button onClick={() => requestDelete(task)} disabled={busy !== null} aria-label={t('session.pendingTasks.deleteAria', { title: task.title })} className="p-1 text-red-400 disabled:opacity-50"><Trash2 size={14} /></button>
-              </ActionTooltip>
+              <button onClick={() => editTask(task)} disabled={busy !== null} aria-label={t('session.pendingTasks.editAria', { title: task.title })} className="p-1 text-(--text-secondary) disabled:opacity-50"><Pencil size={14} /></button>
+              <button onClick={() => ignoreTask(task)} disabled={busy !== null} aria-label={t('session.pendingTasks.ignoreAria', { title: task.title })} className="p-1 text-(--text-secondary) disabled:opacity-50"><EyeOff size={14} /></button>
+              <button onClick={() => requestDelete(task)} disabled={busy !== null} aria-label={t('session.pendingTasks.deleteAria', { title: task.title })} className="p-1 text-red-400 disabled:opacity-50"><Trash2 size={14} /></button>
             </div>
           </div>
           <div className="mt-0.5 flex flex-wrap items-center gap-1">

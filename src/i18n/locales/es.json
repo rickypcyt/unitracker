@@ -421,6 +421,8 @@
       "taskPlaceholder": "Tarea…",
       "markDone": "Marcar como hecha",
       "markNotDone": "Marcar como no hecha",
+      "copyLine": "Copiar línea",
+      "copied": "Copiado",
       "lines_one": "{{count}} línea",
       "lines_other": "{{count}} líneas"
     },

@@ -1311,8 +1311,9 @@ const Pomodoro: React.FC<PomodoroProps> = ({ hideHeader = false, hideControls = 
           const modeDuration = currentModeConfig?.[pomoState.currentMode] || (pomoState.currentMode === 'break' ? 600 : pomoState.currentMode === 'longBreak' ? 1800 : 3000);
           const progress = Math.max(0, Math.min(1, 1 - pomoState.timeLeft / modeDuration));
           const isBreak = pomoState.currentMode !== 'work';
-          const ringColor = '#ef4444';
           const isPaused = pomoState.manuallyPaused;
+          // Paused and not synced to the study timer: show it greyed out, like disabled
+          const ringColor = isPaused && !syncPomodoroWithTimer ? 'var(--text-secondary)' : '#ef4444';
           const radius = 52;
           const circumference = 2 * Math.PI * radius;
           return (
