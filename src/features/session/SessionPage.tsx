@@ -109,8 +109,8 @@ const SessionPage = memo(() => {
     </div>
   );
 
-  // md (768–1023): 2 columns. Timers full width, then noise | calendar, then
-  //   pending tasks | scratchpad. (A 3-column layout is too cramped for the timer cards here.)
+  // md (768–1023): 2 columns. Timers full width, then pending tasks | calendar, then
+  //   noise | scratchpad. (A 3-column layout is too cramped for the timer cards here.)
   // lg–xl (1024–1535): 4 columns. Row 1: calendar | timers (2 cols) | noise. Row 2:
   //   scratchpad (2 cols) | pending tasks (2 cols).
   // 2xl (≥1536): 5 equal columns (the 5th is pending tasks, same width as the timers). Row 1: calendar, pomo, sessions,
@@ -136,13 +136,13 @@ const SessionPage = memo(() => {
         </div>
       </div>
       {/* Noise generator */}
-      <div className="order-4 md:order-2 lg:col-start-4 lg:row-start-1 2xl:col-start-1 2xl:row-start-2 min-w-0 2xl:relative 2xl:min-h-0">
+      <div className="order-4 lg:col-start-4 lg:row-start-1 2xl:col-start-1 2xl:row-start-2 min-w-0 2xl:relative 2xl:min-h-0">
         <div className="noise-fit dashboard-noise-card w-full overflow-hidden p-3 md:h-full 2xl:absolute 2xl:inset-0 2xl:overflow-y-auto">
           <NoiseGenerator />
         </div>
       </div>
       {/* Pending tasks — on 2xl it spans both rows (absolute, scrolls inside) */}
-      <div className="min-w-0 order-5 md:order-4 lg:col-start-3 lg:col-span-2 lg:row-start-2 2xl:col-start-5 2xl:col-span-1 2xl:row-start-1 2xl:row-span-2 2xl:relative 2xl:min-h-0">
+      <div className="min-w-0 order-5 md:order-2 lg:col-start-3 lg:col-span-2 lg:row-start-2 2xl:col-start-5 2xl:col-span-1 2xl:row-start-1 2xl:row-span-2 2xl:relative 2xl:min-h-0">
         <div className="md:h-full 2xl:absolute 2xl:inset-0">
           <PendingTasks fillHeight />
         </div>
