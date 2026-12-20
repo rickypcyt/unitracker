@@ -5,6 +5,8 @@ import { AssignmentTask } from '@/features/tasks/components/AssignmentTask';
 import ColumnDropdownMenu from '@/features/tasks/components/ColumnDropdownMenu';
 import { ColumnMenu } from '@/features/tasks/modals/ColumnMenu';
 import { DEFAULT_TASK_SORT, sortTasks, type TaskSortConfig } from '@/features/tasks/sortTasks';
+import { SubjectColorPicker } from '@/features/tasks/components/SubjectColorPicker';
+import { useSubjectColor } from '@/features/tasks/subjectColors';
 
 interface AssignmentCardProps {
   id?: string;
@@ -50,6 +52,7 @@ export const AssignmentCard = ({
   const [isEditing, setIsEditing] = useState(false);
   const [editedName, setEditedName] = useState(assignment);
 
+  const subjectColor = useSubjectColor(assignment);
   const sortedTasks = useMemo(() => sortTasks(tasks, sort), [tasks, sort]);
   const isCustomSort = sort.type !== DEFAULT_TASK_SORT.type || sort.direction !== DEFAULT_TASK_SORT.direction;
 
@@ -135,6 +138,7 @@ export const AssignmentCard = ({
             >
               <Pin size={14} strokeWidth={pinned ? 2.5 : 2} />
             </button>
+            <SubjectColorPicker subject={assignment} />
             {isEditing ? (
               // Rename: full-width field styled like the title; Enter/blur saves, Esc cancels
               <div className="flex min-w-0 flex-1 items-center gap-1">
@@ -148,7 +152,7 @@ export const AssignmentCard = ({
                   maxLength={60}
                   autoFocus
                   aria-label="Assignment name"
-                  className="min-w-0 flex-1 rounded-md border-2 border-(--accent-primary) bg-(--bg-primary) px-2 py-1 text-(length:--t-head,14px) font-bold uppercase tracking-wider text-(--text-primary) outline-none ring-0 focus:ring-0"
+                  className="min-w-0 flex-1 rounded-md border-ui border-(--accent-primary) bg-(--bg-primary) px-2 py-1 text-(length:--t-head,14px) font-bold uppercase tracking-wider text-(--text-primary) outline-none ring-0 focus:ring-0"
                 />
                 <button
                   type="button"
@@ -236,7 +240,7 @@ export const AssignmentCard = ({
           >
             <div
               className="h-full bg-(--accent-primary) transition-[width] duration-500 ease-out"
-              style={{ width: `${progress}%` }}
+              style={{ width: `${progress}%`, ...(subjectColor ? { backgroundColor: subjectColor } : {}) }}
             />
           </div>
         )}

@@ -4,6 +4,7 @@ import { formatDateShort, getTimeRemainingString, parseDateFromString } from '@/
 import React from 'react';
 import { Task } from '@/types/taskStorage';
 import ActiveTaskPill from '@/features/tasks/components/ActiveTaskPill';
+import { useSubjectColor } from '@/features/tasks/subjectColors';
 import { to12Hour } from '@/shared/utils/timeUtils';
 
 // Helper para formatear días de recurrencia
@@ -101,6 +102,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({
     onContextMenu,
     showAssignment = false
 }) => {
+    const subjectColor = useSubjectColor(task.assignment);
     const getDifficultyColor = (difficulty: string, type: 'text' | 'bg' | 'border' = 'text') => {
         // type: 'text' | 'bg' | 'border'
         switch (difficulty?.toLowerCase()) {
@@ -204,7 +206,10 @@ export const TaskItem: React.FC<TaskItemProps> = ({
                 <div className="w-full flex items-center justify-between gap-2">
                     <div className="flex min-w-0 flex-1 items-center gap-2">
                         {showAssignment && task.assignment && (
-                            <span className="shrink-0 truncate text-(--accent-primary) text-(length:--t-meta,13px) font-semibold uppercase tracking-wide max-w-[40%]">
+                            <span
+                                className="shrink-0 truncate text-(--accent-primary) text-(length:--t-meta,13px) font-semibold uppercase tracking-wide max-w-[40%]"
+                                style={subjectColor ? { color: subjectColor } : undefined}
+                            >
                                 {task.assignment}
                             </span>
                         )}

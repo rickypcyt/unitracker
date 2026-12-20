@@ -11,6 +11,7 @@ import { getDemoTasks } from '@/features/demo/demoData';
 import ActionTooltip from '@/shared/components/ui/ActionTooltip';
 import type { Task } from '@/schemas/task';
 import { useTranslation } from 'react-i18next';
+import { subjectTint, useSubjectColorStore } from '@/features/tasks/subjectColors';
 
 const getDueDate = (task: Task) => {
   const value = task.deadline || task.due_date;
@@ -50,6 +51,7 @@ const BUCKETS: { id: BucketId; label: string; tone: string }[] = [
 const PendingTasks = ({ fillHeight = false }: { fillHeight?: boolean }) => {
   const { isLoggedIn, isAuthLoading, user } = useAuth();
   const { t } = useTranslation();
+  const subjectColors = useSubjectColorStore(state => state.colors);
   const { navigateTo } = useNavigation();
   const { busy, editTask, toggleTask, requestDelete, openContextMenu, modals } = useSessionTaskActions('pending');
   const [ignoredByUser, setIgnoredByUser] = useLocalStorage<Record<string, string[]>>('session.pendingTasks.ignored', {});
@@ -160,7 +162,11 @@ const PendingTasks = ({ fillHeight = false }: { fillHeight?: boolean }) => {
               })() : t('common.noDueDate')}
             </span>
             {showContext && task.assignment && (
-              <span className="inline-flex min-w-0 max-w-40 items-center rounded bg-(--accent-primary)/10 px-1 text-[11px] leading-4 font-medium text-(--accent-primary)" title={task.assignment}>
+              <span
+                className="inline-flex min-w-0 max-w-40 items-center rounded bg-(--accent-primary)/10 px-1 text-[11px] leading-4 font-medium text-(--accent-primary)"
+                style={subjectColors[task.assignment] ? { color: subjectColors[task.assignment], backgroundColor: subjectTint(subjectColors[task.assignment]!) } : undefined}
+                title={task.assignment}
+              >
                 <span className="truncate">{task.assignment}</span>
               </span>
             )}
@@ -191,7 +197,7 @@ const PendingTasks = ({ fillHeight = false }: { fillHeight?: boolean }) => {
             type="button"
             onClick={goAddTask}
             aria-label={t('session.pendingTasks.addTask', { defaultValue: 'Add task' })}
-            className="shrink-0 flex h-9 w-9 items-center justify-center rounded-lg border-2 border-(--accent-primary) text-(--accent-primary) transition-colors hover:bg-(--accent-primary)/10"
+            className="shrink-0 flex h-9 w-9 items-center justify-center rounded-lg border-ui border-(--accent-primary) text-(--accent-primary) transition-colors hover:bg-(--accent-primary)/10"
           >
             <Plus size={18} />
           </button>
@@ -219,7 +225,7 @@ const PendingTasks = ({ fillHeight = false }: { fillHeight?: boolean }) => {
           <button
             type="button"
             onClick={() => navigateTo('tasks')}
-            className="inline-flex items-center gap-2 rounded-xl border-2 border-(--accent-primary) px-4 py-2 text-sm font-semibold text-(--accent-primary) transition-colors hover:bg-(--accent-primary)/10"
+            className="inline-flex items-center gap-2 rounded-xl border-ui border-(--accent-primary) px-4 py-2 text-sm font-semibold text-(--accent-primary) transition-colors hover:bg-(--accent-primary)/10"
           >
             {t('session.pendingTasks.goToTasks', { defaultValue: 'Go to Tasks' })}
           </button>
@@ -255,7 +261,7 @@ const PendingTasks = ({ fillHeight = false }: { fillHeight?: boolean }) => {
               </div>
             );
           }) : sections.map(section => (
-            <div key={section.id} className={showWorkspace ? 'flex shrink-0 flex-col gap-2 rounded-xl border-2 border-(--border-primary) p-2' : 'flex shrink-0 flex-col gap-3'}>
+            <div key={section.id} className={showWorkspace ? 'flex shrink-0 flex-col gap-2 rounded-xl border-ui border-(--border-primary) p-2' : 'flex shrink-0 flex-col gap-3'}>
               {showWorkspace && (
                 <button
                   type="button"
@@ -282,7 +288,10 @@ const PendingTasks = ({ fillHeight = false }: { fillHeight?: boolean }) => {
                 className="flex h-7 w-full items-center gap-2 px-1.5 text-left"
               >
                 {assignmentCollapsed ? <ChevronRight size={14} className="shrink-0 text-(--text-secondary)" /> : <ChevronDown size={14} className="shrink-0 text-(--text-secondary)" />}
-                <span className="text-xs font-bold uppercase tracking-wider text-(--accent-primary) truncate">
+                <span
+                  className="text-xs font-bold uppercase tracking-wider text-(--accent-primary) truncate"
+                  style={subjectColors[assignment] ? { color: subjectColors[assignment] } : undefined}
+                >
                   {assignment}
                 </span>
                 <span className="shrink-0 text-xs font-semibold tabular-nums text-(--text-secondary)">{tasks.length}</span>

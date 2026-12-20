@@ -4,6 +4,7 @@ import { useFetchTasks, useTasksLoading, useUpdateTaskSuccess, useWorkspace, use
 
 import useDemoMode from '@/features/demo/useDemoMode';
 import { useTaskManager } from './useTaskManager';
+import { useSubjectColorStore } from '@/features/tasks/subjectColors';
 
 // Constant for the "All" workspace
 export const ALL_WORKSPACE_ID = 'all';
@@ -87,6 +88,7 @@ export const useTaskBoard = () => {
         assignment: newName
       });
     });
+    useSubjectColorStore.getState().renameSubject(oldName, newName);
   }, [filteredTasks, handleUpdateTask]);
 
   return {

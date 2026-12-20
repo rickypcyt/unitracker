@@ -46,6 +46,7 @@ import DemoBanner from "@/features/demo/DemoBanner";
 import { IS_EMBED_DEMO, isEmbedAppPath, openInTopWindow } from "@/features/demo/embed";
 import Navbar from "@/shared/components/layout/Sidebar";
 import AIPendingPreview from "@/features/tasks/ai/AIPendingPreview";
+import { useSubjectColorSync } from "@/features/tasks/subjectColors";
 
 // Admin-only (and pulls in recharts): never in the main bundle
 const AdminDashboard = lazy(() => import("@/features/admin/AdminDashboard"));
@@ -97,6 +98,8 @@ const PageContent: FC = () => {
   const { friends } = useFriendManagement(user?.id);
   // One study session, live on all of this user's devices
   useRemoteSessionSync(IS_EMBED_DEMO ? null : user?.id);
+  // Subject colors follow the user across devices
+  useSubjectColorSync(IS_EMBED_DEMO ? null : user?.id);
   useWorkspaceLoader();
   
   const ActiveComponent = pagesMap[activePage] || SessionPage;
@@ -471,7 +474,7 @@ const App: FC = () => {
             color: "var(--text-primary)",
             padding: "12px 16px",
             borderRadius: "8px",
-            border: "2px solid var(--border-primary)",
+            border: "var(--ui-border-width) solid var(--border-primary)",
           },
         }}
       />
