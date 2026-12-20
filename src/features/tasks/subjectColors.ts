@@ -13,19 +13,12 @@ import { supabase } from '@/lib/supabaseClient';
  *   supabase/migrations/20261220_profiles_subject_colors.sql
  */
 
+// 4 rows of 6 (the picker grid): warm, cool, light, deep
 export const SUBJECT_COLOR_PALETTE = [
-  '#ef4444', // red
-  '#f97316', // orange
-  '#f59e0b', // amber
-  '#84cc16', // lime
-  '#22c55e', // green
-  '#14b8a6', // teal
-  '#06b6d4', // cyan
-  '#3b82f6', // blue
-  '#6366f1', // indigo
-  '#a855f7', // purple
-  '#ec4899', // pink
-  '#78716c', // stone
+  '#ef4444', '#f97316', '#f59e0b', '#eab308', '#84cc16', '#22c55e', // red · orange · amber · yellow · lime · green
+  '#10b981', '#14b8a6', '#06b6d4', '#0ea5e9', '#3b82f6', '#6366f1', // emerald · teal · cyan · sky · blue · indigo
+  '#8b5cf6', '#a855f7', '#d946ef', '#ec4899', '#f43f5e', '#fb7185', // violet · purple · fuchsia · pink · rose · light rose
+  '#991b1b', '#9a3412', '#166534', '#1e40af', '#6b21a8', '#78716c', // deep red · rust · forest · navy · plum · stone
 ] as const;
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
