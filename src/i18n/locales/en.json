@@ -252,18 +252,18 @@
       },
       "discord": {
         "t": "Join the Discord",
-        "d": "Study with others, share streaks and shape what we build next."
+        "d": "A simple chat to share your study sessions and report any problem."
       }
     },
     "community": {
-      "title": "Study with the community",
-      "subtitle": "Join the UniTracker Discord to stay consistent with other students, share your streaks and help decide what gets built next.",
+      "title": "Chat with other students",
+      "subtitle": "The UniTracker Discord is a simple chat: share your study sessions, talk with other students, and if something isn't working, tell us there.",
       "button": "Join the Discord",
       "perks": [
-        "Weekly leaderboard of the most hours studied",
-        "Study-with-me voice sessions with a shared Pomodoro",
-        "Share your streak cards and daily goals",
-        "Vote on new features and report bugs directly"
+        "Share your finished study sessions",
+        "Chat with other students",
+        "Report bugs or problems and get help",
+        "Suggest ideas for the app"
       ]
     }
   },

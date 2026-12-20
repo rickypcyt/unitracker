@@ -252,18 +252,18 @@
       },
       "discord": {
         "t": "Únete al Discord",
-        "d": "Estudia con otros, comparte tus rachas y decide qué construimos después."
+        "d": "Un chat sencillo para compartir tus sesiones de estudio y avisar de cualquier problema."
       }
     },
     "community": {
-      "title": "Estudia con la comunidad",
-      "subtitle": "Únete al Discord de UniTracker para ser constante junto a otros estudiantes, compartir tus rachas y ayudar a decidir qué se construye después.",
+      "title": "Habla con otros estudiantes",
+      "subtitle": "El Discord de UniTracker es un chat normal: comparte tus sesiones de estudio, habla con otros estudiantes y, si algo no funciona, dínoslo ahí.",
       "button": "Únete al Discord",
       "perks": [
-        "Ranking semanal de quién estudia más horas",
-        "Sesiones de voz study-with-me con un Pomodoro compartido",
-        "Comparte tus tarjetas de racha y objetivos diarios",
-        "Vota nuevas funciones y reporta bugs directamente"
+        "Comparte tus sesiones de estudio terminadas",
+        "Chatea con otros estudiantes",
+        "Reporta bugs o problemas y recibe ayuda",
+        "Propón ideas para la app"
       ]
     }
   },
