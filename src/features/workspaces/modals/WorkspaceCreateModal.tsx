@@ -98,7 +98,7 @@ const WorkspaceCreateModal = ({ isOpen, onClose, onWorkspaceCreated }: Props) =>
               type="text"
               id="workspaceName"
               {...register('name')}
-              className="w-full px-3 py-2 border-2 border-(--border-primary) rounded-lg bg-(--bg-primary) text-(--text-primary) focus:outline-none focus:border-transparent"
+              className="w-full px-3 py-2 border-ui border-(--border-primary) rounded-lg bg-(--bg-primary) text-(--text-primary) focus:outline-none focus:border-transparent"
               placeholder="Enter workspace name..."
               autoFocus
             />
@@ -113,7 +113,7 @@ const WorkspaceCreateModal = ({ isOpen, onClose, onWorkspaceCreated }: Props) =>
                   key={option.name}
                   type="button"
                   onClick={() => setSelectedIcon(option.name)}
-                  className={`group relative p-3 rounded-xl border-2 transition-all duration-200 ${
+                  className={`group relative p-3 rounded-xl border-ui transition-all duration-200 ${
                     selectedIcon === option.name
                       ? 'border-(--accent-primary) bg-(--accent-primary)/15 shadow-sm shadow-(--accent-primary)/20'
                       : 'border-(--border-primary)'
@@ -145,14 +145,14 @@ const WorkspaceCreateModal = ({ isOpen, onClose, onWorkspaceCreated }: Props) =>
             <button
               type="button"
               onClick={handleClose}
-              className="flex-1 px-4 py-2 text-(--text-secondary) hover:text-(--text-primary) border-2 border-(--border-primary) rounded-lg hover:bg-(--bg-secondary) transition-colors"
+              className="flex-1 px-4 py-2 text-(--text-secondary) hover:text-(--text-primary) border-ui border-(--border-primary) rounded-lg hover:bg-(--bg-secondary) transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading || !isValid}
-              className="flex-1 px-4 py-2 text-(--accent-primary) border-2 border-(--accent-primary) bg-transparent rounded-lg hover:bg-(--accent-primary)/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="flex-1 px-4 py-2 text-(--accent-primary) border-ui border-(--accent-primary) bg-transparent rounded-lg hover:bg-(--accent-primary)/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               {loading ? 'Creating...' : 'Create Workspace'}
             </button>

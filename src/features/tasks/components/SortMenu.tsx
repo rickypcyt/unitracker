@@ -44,9 +44,9 @@ export const SortMenu = ({
   const getOptionClassName = (optionType: string, optionValue: string) => {
     let className = "hover:bg-(--bg-primary) transition-colors duration-75";
     if (optionType === 'type' && currentSortType === optionValue) {
-      className += ' font-semibold text-(--accent-primary) border-2 border-(--accent-primary) bg-transparent';
+      className += ' font-semibold text-(--accent-primary) border-ui border-(--accent-primary) bg-transparent';
     } else if (optionType === 'direction' && currentSortDirection === optionValue) {
-      className += ' font-semibold text-(--accent-primary) border-2 border-(--accent-primary) bg-transparent';
+      className += ' font-semibold text-(--accent-primary) border-ui border-(--accent-primary) bg-transparent';
     }
     return className;
   };
@@ -57,7 +57,7 @@ export const SortMenu = ({
       y={y}
       onClose={onClose}
       aria-label="Sort options"
-      className="bg-(--bg-secondary) border-2 border-(--border-primary) z-9999"
+      className="bg-(--bg-secondary) border-ui border-(--border-primary) z-9999"
     >
       <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
         <li

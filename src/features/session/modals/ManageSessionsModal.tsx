@@ -175,7 +175,7 @@ const ManageSessionsModal: React.FC<ManageSessionsModalProps> = ({ isOpen, onClo
           <p className="text-sm text-(--text-secondary)">{t('sessionsManager.signInText')}</p>
           <button
             onClick={() => { onClose(); navigate('/login'); }}
-            className="w-full px-4 py-2.5 rounded-lg border-2 border-(--accent-primary) bg-transparent text-(--accent-primary) font-semibold hover:bg-(--accent-primary)/10 transition-colors"
+            className="w-full px-4 py-2.5 rounded-lg border-ui border-(--accent-primary) bg-transparent text-(--accent-primary) font-semibold hover:bg-(--accent-primary)/10 transition-colors"
           >
             {t('settings.account.logIn')}
           </button>
@@ -208,7 +208,7 @@ const ManageSessionsModal: React.FC<ManageSessionsModalProps> = ({ isOpen, onClo
                       role="tab"
                       aria-selected={active}
                       onClick={() => { setMonth(m.key); setQuery(''); }}
-                      className={`shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 text-sm font-medium capitalize transition-colors ${
+                      className={`shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-ui text-sm font-medium capitalize transition-colors ${
                         active
                           ? 'border-(--accent-primary) text-(--accent-primary)'
                           : 'border-(--border-primary) text-(--text-secondary) hover:text-(--text-primary) hover:border-(--accent-primary)/50'
@@ -226,7 +226,7 @@ const ManageSessionsModal: React.FC<ManageSessionsModalProps> = ({ isOpen, onClo
                   value={query}
                   onChange={e => setQuery(e.target.value)}
                   placeholder={t('sessionsManager.search')}
-                  className="w-full pl-9 pr-3 py-1.5 rounded-lg border-2 border-(--border-primary) bg-(--bg-secondary) text-sm text-(--text-primary) placeholder-(--text-secondary) focus:outline-none focus:border-(--accent-primary)"
+                  className="w-full pl-9 pr-3 py-1.5 rounded-lg border-ui border-(--border-primary) bg-(--bg-secondary) text-sm text-(--text-primary) placeholder-(--text-secondary) focus:outline-none focus:border-(--accent-primary)"
                 />
               </div>
             </div>
@@ -239,7 +239,7 @@ const ManageSessionsModal: React.FC<ManageSessionsModalProps> = ({ isOpen, onClo
                 { label: t('sessionsManager.stats.average'), value: formatHMS(stats.average) },
                 { label: t('sessionsManager.stats.activeDays'), value: String(stats.activeDays) },
               ].map(s => (
-                <div key={s.label} className="rounded-xl border-2 border-(--border-primary) px-3 py-2.5">
+                <div key={s.label} className="rounded-xl border-ui border-(--border-primary) px-3 py-2.5">
                   <dt className="text-xs text-(--text-secondary)">{s.label}</dt>
                   <dd className="text-lg font-bold tabular-nums text-(--text-primary)">{s.value}</dd>
                 </div>

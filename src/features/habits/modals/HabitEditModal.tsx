@@ -73,7 +73,7 @@ const HabitEditModal: React.FC<HabitEditModalProps> = ({
             type="text"
             {...register('name')}
             placeholder={t('habits.habitNameEditPlaceholder')}
-            className="w-full px-3 py-2 bg-(--bg-secondary) border-2 border-(--border-primary) rounded-xl focus:outline-none text-(--text-primary) placeholder-(--text-secondary)"
+            className="w-full px-3 py-2 bg-(--bg-secondary) border-ui border-(--border-primary) rounded-xl focus:outline-none text-(--text-primary) placeholder-(--text-secondary)"
             autoFocus
           />
         </div>
@@ -82,7 +82,7 @@ const HabitEditModal: React.FC<HabitEditModalProps> = ({
           <button
             type="button"
             onClick={handleDelete}
-            className="rounded-xl border-2 border-red-500/50 px-4 py-2.5 font-semibold text-red-500 transition-colors hover:bg-red-500/10"
+            className="rounded-xl border-ui border-red-500/50 px-4 py-2.5 font-semibold text-red-500 transition-colors hover:bg-red-500/10"
           >
             {t('common.delete')}
           </button>
@@ -90,14 +90,14 @@ const HabitEditModal: React.FC<HabitEditModalProps> = ({
             <button
               type="button"
               onClick={handleClose}
-              className="flex-1 rounded-xl border-2 border-(--border-primary) px-4 py-2.5 font-semibold text-(--text-primary) transition-colors hover:bg-(--bg-secondary)"
+              className="flex-1 rounded-xl border-ui border-(--border-primary) px-4 py-2.5 font-semibold text-(--text-primary) transition-colors hover:bg-(--bg-secondary)"
             >
               {t('common.cancel')}
             </button>
             <button
               type="submit"
               disabled={!isValid}
-              className="flex-1 rounded-xl border-2 border-(--accent-primary) px-4 py-2.5 font-semibold text-(--accent-primary) transition-colors hover:bg-(--accent-primary)/10 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex-1 rounded-xl border-ui border-(--accent-primary) px-4 py-2.5 font-semibold text-(--accent-primary) transition-colors hover:bg-(--accent-primary)/10 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {t('common.save')}
             </button>

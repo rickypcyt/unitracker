@@ -68,13 +68,13 @@ const DemoTaskModal: React.FC<DemoTaskModalProps> = ({ isOpen, onClose, workspac
             onChange={(e) => setTitle(e.target.value)}
             maxLength={120}
             placeholder={t('demoTask.placeholder')}
-            className="w-full rounded-xl border-2 border-(--border-primary) bg-(--bg-secondary)/40 px-4 py-2.5 text-(--text-primary) outline-none focus:border-(--accent-primary)"
+            className="w-full rounded-xl border-ui border-(--border-primary) bg-(--bg-secondary)/40 px-4 py-2.5 text-(--text-primary) outline-none focus:border-(--accent-primary)"
           />
           <p className="text-xs text-(--text-secondary)">{t('demoTask.temp')}</p>
           <button
             type="submit"
             disabled={!title.trim()}
-            className="w-full rounded-xl border-2 border-(--accent-primary) text-(--accent-primary) font-bold py-2.5 bg-(--accent-primary)/10 hover:bg-(--accent-primary)/20 disabled:opacity-50 transition-colors"
+            className="w-full rounded-xl border-ui border-(--accent-primary) text-(--accent-primary) font-bold py-2.5 bg-(--accent-primary)/10 hover:bg-(--accent-primary)/20 disabled:opacity-50 transition-colors"
           >
             {t('demoTask.create')}
           </button>
@@ -86,7 +86,7 @@ const DemoTaskModal: React.FC<DemoTaskModalProps> = ({ isOpen, onClose, workspac
             {benefits.map((b) => (
               <li
                 key={b.label}
-                className="flex items-center gap-2 rounded-xl border-2 border-(--border-primary)/30 bg-(--bg-secondary)/30 p-3 text-sm font-medium text-(--text-primary)"
+                className="flex items-center gap-2 rounded-xl border-ui border-(--border-primary)/30 bg-(--bg-secondary)/30 p-3 text-sm font-medium text-(--text-primary)"
               >
                 <b.icon className="w-4 h-4 shrink-0 text-(--accent-primary)" />
                 {b.label}
@@ -96,7 +96,7 @@ const DemoTaskModal: React.FC<DemoTaskModalProps> = ({ isOpen, onClose, workspac
           <button
             onClick={handleGoogle}
             disabled={isLoggingIn}
-            className="w-full flex items-center justify-center gap-2 rounded-xl font-semibold py-2.5 disabled:opacity-60 transition-opacity border-2 border-(--accent-primary) text-(--accent-primary) hover:bg-(--accent-primary)/10"
+            className="w-full flex items-center justify-center gap-2 rounded-xl font-semibold py-2.5 disabled:opacity-60 transition-opacity border-ui border-(--accent-primary) text-(--accent-primary) hover:bg-(--accent-primary)/10"
           >
             <LogIn size={18} />
             {isLoggingIn ? t('auth.login.redirecting') : t('auth.login.signInGoogle')}

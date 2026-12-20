@@ -117,9 +117,9 @@ const SettingsContent: React.FC = () => {
                     <span className="text-sm font-medium text-(--text-primary)">{t("settings.theme.label")}</span>
                   </div>
                   <div className="relative">
-                    <div className="w-full h-11 bg-(--bg-secondary) border-2 border-(--border-primary) rounded-lg relative overflow-hidden">
+                    <div className="w-full h-11 bg-(--bg-secondary) border-ui border-(--border-primary) rounded-lg relative overflow-hidden">
                       <div
-                        className="absolute top-1 bottom-1 rounded-md border-2 transition-all duration-300 ease-in-out"
+                        className="absolute top-1 bottom-1 rounded-md border-ui transition-all duration-300 ease-in-out"
                         style={{
                           borderColor: accentPalette,
                           width: "calc(50% - 4px)",
@@ -204,7 +204,7 @@ const SettingsContent: React.FC = () => {
                     <p className="text-xs text-(--text-secondary) mb-3">{t("settings.install.description")}</p>
                     <button
                       onClick={() => void promptInstall()}
-                      className="flex items-center gap-2 px-4 py-2 rounded-xl bg-(--bg-secondary) border-2 border-(--border-primary) text-(--text-primary) hover:border-(--accent-primary)/50 transition-colors text-sm font-medium"
+                      className="flex items-center gap-2 px-4 py-2 rounded-xl bg-(--bg-secondary) border-ui border-(--border-primary) text-(--text-primary) hover:border-(--accent-primary)/50 transition-colors text-sm font-medium"
                     >
                       <Download size={16} className="text-(--accent-primary)" />
                       {t("settings.install.button")}
@@ -221,7 +221,7 @@ const SettingsContent: React.FC = () => {
                     onClick={() => setShowManageAssignmentsModal(true)}
                     disabled={!isLoggedIn}
                     title={!isLoggedIn ? t("settings.account.signInToSync") : undefined}
-                    className="flex flex-row items-center justify-start sm:flex-col sm:items-center sm:justify-center gap-2 px-3 py-3 sm:py-4 rounded-xl bg-(--bg-secondary) border-2 border-(--border-primary) text-(--text-primary) hover:border-(--accent-primary)/50 transition-colors text-sm font-medium text-left sm:text-center disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-(--border-primary)"
+                    className="flex flex-row items-center justify-start sm:flex-col sm:items-center sm:justify-center gap-2 px-3 py-3 sm:py-4 rounded-xl bg-(--bg-secondary) border-ui border-(--border-primary) text-(--text-primary) hover:border-(--accent-primary)/50 transition-colors text-sm font-medium text-left sm:text-center disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-(--border-primary)"
                   >
                     <List size={20} className="text-(--accent-primary)" />
                     {t("settings.data.manageAssignments")}
@@ -230,7 +230,7 @@ const SettingsContent: React.FC = () => {
                     onClick={() => setShowSessionsModal(true)}
                     disabled={!isLoggedIn}
                     title={!isLoggedIn ? t("settings.account.signInToSync") : undefined}
-                    className="flex flex-row items-center justify-start sm:flex-col sm:items-center sm:justify-center gap-2 px-3 py-3 sm:py-4 rounded-xl bg-(--bg-secondary) border-2 border-(--border-primary) text-(--text-primary) hover:border-(--accent-primary)/50 transition-colors text-sm font-medium text-left sm:text-center disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-(--border-primary)"
+                    className="flex flex-row items-center justify-start sm:flex-col sm:items-center sm:justify-center gap-2 px-3 py-3 sm:py-4 rounded-xl bg-(--bg-secondary) border-ui border-(--border-primary) text-(--text-primary) hover:border-(--accent-primary)/50 transition-colors text-sm font-medium text-left sm:text-center disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-(--border-primary)"
                   >
                     <Clock size={20} className="text-(--accent-primary)" />
                     {t("settings.data.manageSessions")}
@@ -239,7 +239,7 @@ const SettingsContent: React.FC = () => {
                     onClick={() => setShowCompletedTasksModal(true)}
                     disabled={!isLoggedIn}
                     title={!isLoggedIn ? t("settings.account.signInToSync") : undefined}
-                    className="flex flex-row items-center justify-start sm:flex-col sm:items-center sm:justify-center gap-2 px-3 py-3 sm:py-4 rounded-xl bg-(--bg-secondary) border-2 border-(--border-primary) text-(--text-primary) hover:border-(--accent-primary)/50 transition-colors text-sm font-medium text-left sm:text-center disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-(--border-primary)"
+                    className="flex flex-row items-center justify-start sm:flex-col sm:items-center sm:justify-center gap-2 px-3 py-3 sm:py-4 rounded-xl bg-(--bg-secondary) border-ui border-(--border-primary) text-(--text-primary) hover:border-(--accent-primary)/50 transition-colors text-sm font-medium text-left sm:text-center disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-(--border-primary)"
                   >
                     <CheckCircle size={20} className="text-(--accent-primary)" />
                     {t("settings.data.manageCompletedTasks")}
@@ -255,7 +255,7 @@ const SettingsContent: React.FC = () => {
             {activeTab === "whatsNew" && (
               <div className="space-y-4">
                 {getLocalizedChangelog(i18n.language).map((entry, index) => (
-                  <div key={index} className="border-2 border-(--border-primary) rounded-lg p-4 bg-(--bg-secondary)/30">
+                  <div key={index} className="border-ui border-(--border-primary) rounded-lg p-4 bg-(--bg-secondary)/30">
                     <div className="flex items-center justify-between mb-3">
                       <h4 className="text-sm font-semibold text-(--text-primary)">{entry.date}</h4>
                       <span className="text-xs text-(--text-secondary)">{entry.time}</span>

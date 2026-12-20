@@ -172,7 +172,7 @@ const ShareSessionModal = ({ isOpen, onClose, sessionTitle, durationSeconds, pom
           type="button"
           onClick={copyImage}
           disabled={!png}
-          className={`${buttonClass} disabled:opacity-50 border-2 border-[var(--accent-primary)] text-[var(--accent-primary)] hover:bg-[var(--accent-primary)]/10`}
+          className={`${buttonClass} disabled:opacity-50 border-ui border-[var(--accent-primary)] text-[var(--accent-primary)] hover:bg-[var(--accent-primary)]/10`}
         >
           <ClipboardCopy size={16} />
           Copy image

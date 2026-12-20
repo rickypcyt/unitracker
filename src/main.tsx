@@ -28,6 +28,19 @@ import { IS_EMBED_DEMO } from "@/features/demo/embed";
 import { registerSW } from "virtual:pwa-register";
 import { initInstallPrompt } from "@/shared/utils/installPrompt";
 
+// Dev only: Alt+Shift+B flips UI borders between 1px and 2px (remembered across reloads)
+if (import.meta.env.DEV) {
+  const root = document.documentElement;
+  if (localStorage.getItem("dev:borders") === "2") root.dataset["borders"] = "2";
+  window.addEventListener("keydown", (e) => {
+    if (!(e.altKey && e.shiftKey && e.code === "KeyB")) return;
+    const thick = root.dataset["borders"] !== "2";
+    if (thick) root.dataset["borders"] = "2";
+    else delete root.dataset["borders"];
+    localStorage.setItem("dev:borders", thick ? "2" : "1");
+  });
+}
+
 // -------------------------
 // Sentry initialization
 // -------------------------

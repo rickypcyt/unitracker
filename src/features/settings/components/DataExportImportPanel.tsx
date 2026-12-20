@@ -37,7 +37,7 @@ const DataExportImportPanel = () => {
   };
 
   const btnClass = "inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all active:scale-95";
-  const secondaryBtn = `${btnClass} border-2 border-(--border-primary) text-(--text-primary) hover:bg-(--bg-secondary)/50`;
+  const secondaryBtn = `${btnClass} border-ui border-(--border-primary) text-(--text-primary) hover:bg-(--bg-secondary)/50`;
 
   return (
     <div className="space-y-6">
@@ -49,7 +49,7 @@ const DataExportImportPanel = () => {
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {/* Tasks */}
-          <div className="border-2 border-(--border-primary) rounded-xl p-3 space-y-2">
+          <div className="border-ui border-(--border-primary) rounded-xl p-3 space-y-2">
             <div className="flex items-center gap-2 text-xs font-semibold text-(--text-secondary)">
               <FileText size={14} />
               {t('dataTransfer.tasks')}
@@ -65,7 +65,7 @@ const DataExportImportPanel = () => {
           </div>
 
           {/* Sessions */}
-          <div className="border-2 border-(--border-primary) rounded-xl p-3 space-y-2">
+          <div className="border-ui border-(--border-primary) rounded-xl p-3 space-y-2">
             <div className="flex items-center gap-2 text-xs font-semibold text-(--text-secondary)">
               <Clock size={14} />
               {t('dataTransfer.sessions')}
@@ -81,7 +81,7 @@ const DataExportImportPanel = () => {
           </div>
 
           {/* Stats */}
-          <div className="border-2 border-(--border-primary) rounded-xl p-3 space-y-2">
+          <div className="border-ui border-(--border-primary) rounded-xl p-3 space-y-2">
             <div className="flex items-center gap-2 text-xs font-semibold text-(--text-secondary)">
               <Database size={14} />
               {t('dataTransfer.stats')}

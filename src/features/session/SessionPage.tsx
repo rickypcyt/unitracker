@@ -78,7 +78,7 @@ const SessionPage = memo(() => {
       {!isLoggedIn && !IS_EMBED_DEMO && (
         <button
           onClick={() => loginWithGoogle()}
-          className="lg:hidden mb-3 flex w-full items-center justify-center gap-2 rounded-xl border-2 border-(--accent-primary) py-2.5 text-sm font-semibold text-(--accent-primary) hover:bg-(--accent-primary)/10 transition-colors"
+          className="lg:hidden mb-3 flex w-full items-center justify-center gap-2 rounded-xl border-ui border-(--accent-primary) py-2.5 text-sm font-semibold text-(--accent-primary) hover:bg-(--accent-primary)/10 transition-colors"
         >
           <LogIn size={16} />
           {t("session.loginToSync")}

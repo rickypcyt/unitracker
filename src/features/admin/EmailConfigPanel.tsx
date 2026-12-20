@@ -122,7 +122,7 @@ const EmailConfigPanel: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
       <div className="space-y-6 min-w-0">
       {/* Config inputs */}
-      <div className="bg-(--bg-secondary)/20 border-2 border-(--border-primary)/30 rounded-xl p-4 sm:p-5 space-y-4">
+      <div className="bg-(--bg-secondary)/20 border-ui border-(--border-primary)/30 rounded-xl p-4 sm:p-5 space-y-4">
         <div className="flex items-center gap-2 mb-2">
           <Settings size={16} className="text-(--text-secondary)" />
           <h3 className="text-sm font-semibold text-(--text-primary)">Brand Settings</h3>
@@ -134,7 +134,7 @@ const EmailConfigPanel: React.FC = () => {
               type="text"
               value={config.appName}
               onChange={(e) => handleConfigChange('appName', e.target.value)}
-              className="w-full px-3 py-2 text-sm border-2 border-(--border-primary) rounded-lg bg-(--bg-primary) text-(--text-primary) focus:outline-none"
+              className="w-full px-3 py-2 text-sm border-ui border-(--border-primary) rounded-lg bg-(--bg-primary) text-(--text-primary) focus:outline-none"
             />
           </div>
           <div>
@@ -144,13 +144,13 @@ const EmailConfigPanel: React.FC = () => {
                 type="color"
                 value={config.primaryColor}
                 onChange={(e) => handleConfigChange('primaryColor', e.target.value)}
-                className="w-10 h-9 rounded-lg border-2 border-(--border-primary) cursor-pointer bg-(--bg-primary)"
+                className="w-10 h-9 rounded-lg border-ui border-(--border-primary) cursor-pointer bg-(--bg-primary)"
               />
               <input
                 type="text"
                 value={config.primaryColor}
                 onChange={(e) => handleConfigChange('primaryColor', e.target.value)}
-                className="flex-1 px-3 py-2 text-sm border-2 border-(--border-primary) rounded-lg bg-(--bg-primary) text-(--text-primary) focus:outline-none"
+                className="flex-1 px-3 py-2 text-sm border-ui border-(--border-primary) rounded-lg bg-(--bg-primary) text-(--text-primary) focus:outline-none"
               />
             </div>
           </div>
@@ -161,7 +161,7 @@ const EmailConfigPanel: React.FC = () => {
               value={config.logoUrl || ''}
               onChange={(e) => handleConfigChange('logoUrl', e.target.value)}
               placeholder="https://..."
-              className="w-full px-3 py-2 text-sm border-2 border-(--border-primary) rounded-lg bg-(--bg-primary) text-(--text-primary) focus:outline-none"
+              className="w-full px-3 py-2 text-sm border-ui border-(--border-primary) rounded-lg bg-(--bg-primary) text-(--text-primary) focus:outline-none"
             />
           </div>
           <div>
@@ -170,14 +170,14 @@ const EmailConfigPanel: React.FC = () => {
               type="text"
               value={config.footerText}
               onChange={(e) => handleConfigChange('footerText', e.target.value)}
-              className="w-full px-3 py-2 text-sm border-2 border-(--border-primary) rounded-lg bg-(--bg-primary) text-(--text-primary) focus:outline-none"
+              className="w-full px-3 py-2 text-sm border-ui border-(--border-primary) rounded-lg bg-(--bg-primary) text-(--text-primary) focus:outline-none"
             />
           </div>
         </div>
       </div>
 
       {/* Email type selector */}
-      <div className="bg-(--bg-secondary)/20 border-2 border-(--border-primary)/30 rounded-xl p-4 sm:p-5">
+      <div className="bg-(--bg-secondary)/20 border-ui border-(--border-primary)/30 rounded-xl p-4 sm:p-5">
         <h3 className="text-sm font-semibold text-(--text-primary) mb-3">Select Email Type</h3>
         <div className="grid grid-cols-2 gap-2">
           {EMAIL_TYPES.map((type) => (
@@ -198,7 +198,7 @@ const EmailConfigPanel: React.FC = () => {
       </div>
 
       {/* Test send */}
-      <div className="bg-(--bg-secondary)/20 border-2 border-(--border-primary)/30 rounded-xl p-4 sm:p-5 space-y-4">
+      <div className="bg-(--bg-secondary)/20 border-ui border-(--border-primary)/30 rounded-xl p-4 sm:p-5 space-y-4">
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="flex flex-1 gap-2">
             <input
@@ -206,12 +206,12 @@ const EmailConfigPanel: React.FC = () => {
               value={testEmail}
               onChange={(e) => setTestEmail(e.target.value)}
               placeholder="test@example.com"
-              className="flex-1 px-3 py-2 text-sm border-2 border-(--border-primary) rounded-lg bg-(--bg-primary) text-(--text-primary) focus:outline-none"
+              className="flex-1 px-3 py-2 text-sm border-ui border-(--border-primary) rounded-lg bg-(--bg-primary) text-(--text-primary) focus:outline-none"
             />
             <button
               onClick={handleSendTest}
               disabled={sending}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-50 transition-all border-2 border-(--accent-primary) text-(--accent-primary) hover:bg-(--accent-primary)/10"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-50 transition-all border-ui border-(--accent-primary) text-(--accent-primary) hover:bg-(--accent-primary)/10"
             >
               <Send size={16} />
               {sending ? 'Sending...' : 'Send Test'}
@@ -229,7 +229,7 @@ const EmailConfigPanel: React.FC = () => {
       </div>
 
       {/* Live preview (right) */}
-      <div className="lg:sticky lg:top-4 bg-(--bg-secondary)/20 border-2 border-(--border-primary)/30 rounded-xl p-4 sm:p-5">
+      <div className="lg:sticky lg:top-4 bg-(--bg-secondary)/20 border-ui border-(--border-primary)/30 rounded-xl p-4 sm:p-5">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
             <Eye size={16} className="text-(--text-secondary)" />
@@ -240,7 +240,7 @@ const EmailConfigPanel: React.FC = () => {
         {previewError && (
           <div className="p-3 mb-3 rounded-lg text-sm bg-red-500/10 text-red-500">Preview error: {previewError}</div>
         )}
-        <div className="border-2 border-(--border-primary) rounded-lg overflow-hidden bg-white">
+        <div className="border-ui border-(--border-primary) rounded-lg overflow-hidden bg-white">
           <iframe
             srcDoc={previewHtml ?? ''}
             className="w-full h-[70vh] border-0"

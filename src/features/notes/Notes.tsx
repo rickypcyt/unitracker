@@ -346,7 +346,7 @@ const Notes: React.FC = () => {
                   </p>
                   <button
                     onClick={() => openCreate()}
-                    className="inline-flex items-center gap-2 rounded-xl border-2 border-(--accent-primary) px-4 py-2 text-sm font-semibold text-(--accent-primary)"
+                    className="inline-flex items-center gap-2 rounded-xl border-ui border-(--accent-primary) px-4 py-2 text-sm font-semibold text-(--accent-primary)"
                   >
                     <Plus size={16} />
                     {t('notes.newNote')}

@@ -320,7 +320,7 @@ const StatsChartsPanel = memo(() => {
         }
       >
         {/* Summary: KPI strip with hairline dividers (same language as the Study time card) */}
-        <div className="mb-4 grid grid-cols-2 gap-0.5 overflow-hidden rounded-xl border-2 border-(--border-primary) bg-(--border-primary) bg-clip-padding lg:grid-cols-4">
+        <div className="mb-4 grid grid-cols-2 gap-0.5 overflow-hidden rounded-xl border-ui border-(--border-primary) bg-(--border-primary) bg-clip-padding lg:grid-cols-4">
           <SummaryStat
             label="Total focus"
             value={fmtDuration(summary.total)}

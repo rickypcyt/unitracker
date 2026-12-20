@@ -53,7 +53,7 @@ const SessionIdleCard = () => {
       <button
         type="button"
         onClick={() => window.dispatchEvent(new CustomEvent("study-open-start-session"))}
-        className="inline-flex items-center gap-2 rounded-xl border-2 border-(--accent-primary) px-7 py-3 text-base font-semibold text-(--accent-primary) transition-colors hover:bg-(--accent-primary)/10"
+        className="inline-flex items-center gap-2 rounded-xl border-ui border-(--accent-primary) px-7 py-3 text-base font-semibold text-(--accent-primary) transition-colors hover:bg-(--accent-primary)/10"
       >
         <Plus size={18} />
         {t("session.studyTimer.startNewSession")}

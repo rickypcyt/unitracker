@@ -360,7 +360,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ columnCount = 1, query
           {isLoggedIn ? (
             <button
               onClick={() => window.dispatchEvent(new Event('openWorkspaceModal'))}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold active:scale-95 transition-all border-2 border-(--accent-primary) text-(--accent-primary) hover:bg-(--accent-primary)/10"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold active:scale-95 transition-all border-ui border-(--accent-primary) text-(--accent-primary) hover:bg-(--accent-primary)/10"
             >
               <Plus size={18} />
               Create your first workspace
@@ -397,7 +397,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ columnCount = 1, query
           {isLoggedIn ? (
             <button
               onClick={() => handleAddTask(null)}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border-2 border-(--accent-primary) text-(--accent-primary) bg-transparent text-sm font-semibold hover:bg-(--accent-primary)/10 active:scale-95 transition-all"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border-ui border-(--accent-primary) text-(--accent-primary) bg-transparent text-sm font-semibold hover:bg-(--accent-primary)/10 active:scale-95 transition-all"
             >
               <Plus size={18} />
               Click here to create your first task

@@ -115,7 +115,7 @@ const StatisticsGrid = ({ statsData, leading }: { statsData: StatData; leading?:
   return (
     <section
       aria-label="Overview"
-      className="overflow-hidden rounded-2xl border-2 border-(--border-primary) bg-(--bg-secondary)"
+      className="overflow-hidden rounded-2xl border-ui border-(--border-primary) bg-(--bg-secondary)"
     >
       {/* Card header — same style as the "Charts" card */}
       <div className="flex items-center gap-2 border-b border-(--border-primary) px-4 py-3">

@@ -342,7 +342,7 @@ const TaskForm = ({
   const renderDifficultySelector = () => {
     return <div>
         <label className="block text-sm font-medium text-(--text-secondary) mb-1.5">Difficulty</label>
-        <div className="flex rounded-lg border-2 border-(--border-primary) overflow-hidden divide-x divide-(--border-primary)">
+        <div className="flex rounded-lg border-ui border-(--border-primary) overflow-hidden divide-x divide-(--border-primary)">
           {DIFFICULTY_OPTIONS.map(option => {
             const isSelected = option.value === formData.difficulty;
             return <button key={option.value} type="button" onClick={() => handleChange('difficulty', option.value)} className={`flex-1 px-3 py-2 text-sm font-medium transition-all ${isSelected ? `${option.activeClass} font-semibold` : 'text-(--text-secondary) hover:text-(--text-primary) hover:bg-(--bg-secondary)'}`}>
@@ -378,7 +378,7 @@ const TaskForm = ({
   const WEEKDAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const WEEKDAY_VALUES = [1, 2, 3, 4, 5, 6, 0]; // Mon=1 ... Sun=0 (JS getDay())
 
-  const renderToggleChip = (active: boolean, icon: ReactNode, label: string, onToggle: () => void) => <button type="button" aria-pressed={active} onClick={onToggle} className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border-2 text-sm font-medium whitespace-nowrap transition-colors ${active ? 'border-(--accent-primary) text-(--accent-primary) bg-(--accent-primary)/10' : 'border-(--border-primary) text-(--text-secondary) hover:text-(--text-primary) hover:bg-(--bg-secondary)'}`}>
+  const renderToggleChip = (active: boolean, icon: ReactNode, label: string, onToggle: () => void) => <button type="button" aria-pressed={active} onClick={onToggle} className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border-ui text-sm font-medium whitespace-nowrap transition-colors ${active ? 'border-(--accent-primary) text-(--accent-primary) bg-(--accent-primary)/10' : 'border-(--border-primary) text-(--text-secondary) hover:text-(--text-primary) hover:bg-(--bg-secondary)'}`}>
       {icon}
       {label}
     </button>;
@@ -400,7 +400,7 @@ const TaskForm = ({
       {formData.isRecurring && <div>
           <p className="text-sm text-(--text-secondary) mb-2">Repeat on:</p>
           <div className="flex flex-wrap gap-1">
-            {WEEKDAY_VALUES.map((d, i) => <label key={d} className={`inline-flex items-center justify-center w-12 h-12 rounded-lg cursor-pointer transition-all text-base font-medium ${(formData.recurrence_weekdays || []).includes(d) ? 'border-2 border-(--accent-primary) text-(--accent-primary) font-semibold bg-transparent' : 'border-2 border-(--border-primary) text-(--text-secondary) hover:bg-(--bg-secondary) hover:text-(--text-primary)'}`}>
+            {WEEKDAY_VALUES.map((d, i) => <label key={d} className={`inline-flex items-center justify-center w-12 h-12 rounded-lg cursor-pointer transition-all text-base font-medium ${(formData.recurrence_weekdays || []).includes(d) ? 'border-ui border-(--accent-primary) text-(--accent-primary) font-semibold bg-transparent' : 'border-ui border-(--border-primary) text-(--text-secondary) hover:bg-(--bg-secondary) hover:text-(--text-primary)'}`}>
                 <input type="checkbox" className="sr-only" checked={(formData.recurrence_weekdays || []).includes(d)} onChange={e => {
             form.clearErrors('recurrence' as keyof TaskFormValues);
             const current = (formData.recurrence_weekdays || []) as number[];
@@ -489,7 +489,7 @@ const TaskForm = ({
           handleChange('start_at', v ? `${v}:00` : null);
           setDisplayStartTime(v ? to12Hour(v) : '');
           setTimeout(() => setIsManualTimeUpdate(false), 100);
-        }} className="w-full px-3 py-2 bg-(--bg-primary) border-2 border-(--border-primary) rounded-lg text-(--text-primary) focus:outline-none focus:border-(--accent-primary) transition-all leading-6" />
+        }} className="w-full px-3 py-2 bg-(--bg-primary) border-ui border-(--border-primary) rounded-lg text-(--text-primary) focus:outline-none focus:border-(--accent-primary) transition-all leading-6" />
         </div>
         {displayErrors.start_at && <p className="mt-1 text-base text-red-500">{displayErrors.start_at}</p>}
       </div>;
@@ -504,7 +504,7 @@ const TaskForm = ({
           handleChange('end_at', v ? `${v}:00` : null);
           setDisplayEndTime(v ? to12Hour(v) : '');
           setTimeout(() => setIsManualTimeUpdate(false), 100);
-        }} className="w-full px-3 py-2 bg-(--bg-primary) border-2 border-(--border-primary) rounded-lg text-(--text-primary) focus:outline-none focus:border-(--accent-primary) transition-all leading-6" />
+        }} className="w-full px-3 py-2 bg-(--bg-primary) border-ui border-(--border-primary) rounded-lg text-(--text-primary) focus:outline-none focus:border-(--accent-primary) transition-all leading-6" />
         </div>
         {displayErrors.end_at && <p className="mt-1 text-base text-red-500">{displayErrors.end_at}</p>}
       </div>;
@@ -538,7 +538,7 @@ const TaskForm = ({
               <label htmlFor="title" className="block text-sm font-medium text-(--text-secondary) mb-1">
                 Title:
               </label>
-              <textarea id="title" ref={titleRef} rows={1} value={formData.title} onChange={e => handleChange('title', e.target.value)} className={`w-full px-3 py-2 bg-(--bg-primary) border-2 ${displayErrors.title ? 'border-red-500' : 'border-(--border-primary)'} rounded-lg text-(--text-primary) placeholder-(--text-secondary) focus:outline-none focus:border-(--accent-primary) transition-all resize-none overflow-hidden leading-6`} required placeholder="Enter task title" />
+              <textarea id="title" ref={titleRef} rows={1} value={formData.title} onChange={e => handleChange('title', e.target.value)} className={`w-full px-3 py-2 bg-(--bg-primary) border-ui ${displayErrors.title ? 'border-red-500' : 'border-(--border-primary)'} rounded-lg text-(--text-primary) placeholder-(--text-secondary) focus:outline-none focus:border-(--accent-primary) transition-all resize-none overflow-hidden leading-6`} required placeholder="Enter task title" />
               {displayErrors.title && <p className="mt-1 text-base text-red-500">{displayErrors.title}</p>}
             </div>
 
@@ -624,7 +624,7 @@ const TaskForm = ({
           <button type="button" onClick={handleCancel} className="px-4 py-2 rounded-lg text-(--text-secondary) hover:text-(--text-primary) hover:bg-(--bg-secondary) transition-colors text-base font-medium">
             Cancel
           </button>
-          <button type="submit" className="px-5 py-2 rounded-lg border-2 border-(--accent-primary) text-(--accent-primary) hover:bg-(--accent-primary)/10 transition-colors text-base font-semibold flex items-center gap-2">
+          <button type="submit" className="px-5 py-2 rounded-lg border-ui border-(--accent-primary) text-(--accent-primary) hover:bg-(--accent-primary)/10 transition-colors text-base font-semibold flex items-center gap-2">
             {initialTask ? 'Save Changes' : 'Add Task'}
           </button>
         </div>

@@ -147,7 +147,7 @@ export const AssignmentColumns: React.FC<AssignmentColumnsProps & { children?: R
   const renderColumn = (column: { id: string; title: string; tasks: any[]; assignmentName: string }) => (
           <div
             key={column.id}
-            className="task-column group/column w-full h-full overflow-hidden rounded-2xl border-2 border-(--border-primary) bg-(--bg-secondary)"
+            className="task-column group/column w-full h-full overflow-hidden rounded-2xl border-ui border-(--border-primary) bg-(--bg-secondary)"
             onDoubleClick={() => onAssignmentDoubleClick?.(column.assignmentName)}
           >
             <AssignmentCard

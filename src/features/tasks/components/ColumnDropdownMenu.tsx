@@ -49,7 +49,7 @@ const ColumnDropdownMenu = ({
         </Dropdown.Trigger>
 
       <Dropdown.Popover
-        className="min-w-[220px] bg-(--bg-secondary) rounded-lg p-1 shadow-lg border-2 border-(--border-primary) z-9999"
+        className="min-w-[220px] bg-(--bg-secondary) rounded-lg p-1 shadow-lg border-ui border-(--border-primary) z-9999"
         offset={5}
         placement="bottom end"
         containerPadding={10}

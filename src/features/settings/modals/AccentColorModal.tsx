@@ -82,7 +82,7 @@ const AccentColorModal: React.FC<AccentColorModalProps> = ({ onClose, onAccentCo
               key={color.value}
               onClick={() => handleColorSelect(color.value)}
               aria-pressed={selectedColor.toLowerCase() === color.value.toLowerCase()}
-              className={`group relative aspect-square flex flex-col items-center justify-center p-1.5 sm:p-3 rounded-xl sm:rounded-2xl bg-(--bg-secondary)/30 border-2 transition-all duration-100 hover:shadow-lg hover:shadow-(--accent-primary)/10 active:scale-[0.98] ${
+              className={`group relative aspect-square flex flex-col items-center justify-center p-1.5 sm:p-3 rounded-xl sm:rounded-2xl bg-(--bg-secondary)/30 border-ui transition-all duration-100 hover:shadow-lg hover:shadow-(--accent-primary)/10 active:scale-[0.98] ${
                 selectedColor.toLowerCase() === color.value.toLowerCase()
                   ? 'border-(--accent-primary) bg-(--accent-primary)/10'
                   : 'border-(--border-primary)/30 hover:border-(--accent-primary)/30 hover:bg-(--bg-secondary)/50'
@@ -120,7 +120,7 @@ const AccentColorModal: React.FC<AccentColorModalProps> = ({ onClose, onAccentCo
         <div className="flex flex-col items-center gap-3 sm:gap-4 relative z-10">
           <button
             onClick={() => onAccentColorSelect(selectedColor)}
-            className="rounded-xl border-2 border-(--accent-primary) px-6 py-2.5 sm:py-3 text-base sm:text-lg font-semibold text-(--accent-primary) transition-transform active:scale-[0.98]"
+            className="rounded-xl border-ui border-(--accent-primary) px-6 py-2.5 sm:py-3 text-base sm:text-lg font-semibold text-(--accent-primary) transition-transform active:scale-[0.98]"
           >
             {t('accentColors.choose')}
           </button>

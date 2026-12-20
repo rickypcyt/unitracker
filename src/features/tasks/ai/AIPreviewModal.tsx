@@ -130,7 +130,7 @@ const AIPreviewModal = ({ isOpen, actions = [], onApply, onCancel }: Props) => {
     }
   };
 
-  const inputClass = 'w-full min-w-0 px-2 py-1.5 bg-(--bg-primary) border-2 border-(--border-primary) rounded-lg text-(--text-primary) text-sm focus:outline-none focus:border-(--accent-primary)';
+  const inputClass = 'w-full min-w-0 px-2 py-1.5 bg-(--bg-primary) border-ui border-(--border-primary) rounded-lg text-(--text-primary) text-sm focus:outline-none focus:border-(--accent-primary)';
   const labelClass = 'text-xs font-semibold text-(--text-secondary)';
 
   const renderEditor = () => draft && (
@@ -171,7 +171,7 @@ const AIPreviewModal = ({ isOpen, actions = [], onApply, onCancel }: Props) => {
               key={d}
               type="button"
               onClick={() => setDraft({ ...draft, difficulty: d })}
-              className={`flex-1 flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg border-2 text-sm transition-colors ${draft.difficulty === d ? 'border-(--accent-primary) text-(--text-primary)' : 'border-(--border-primary) text-(--text-secondary)'}`}
+              className={`flex-1 flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg border-ui text-sm transition-colors ${draft.difficulty === d ? 'border-(--accent-primary) text-(--text-primary)' : 'border-(--border-primary) text-(--text-secondary)'}`}
             >
               <Circle size={12} strokeWidth={3} className={DIFFICULTY_COLOR[d]} />
               {t(`aiPreview.${d}`)}
@@ -180,10 +180,10 @@ const AIPreviewModal = ({ isOpen, actions = [], onApply, onCancel }: Props) => {
         </div>
       </div>
       <div className="sm:col-span-2 flex justify-end gap-2 mt-1">
-        <button type="button" onClick={() => setEditKey(null)} className="px-3 py-1.5 text-sm rounded-lg border-2 border-(--border-primary) text-(--text-secondary) active:scale-95 transition-transform">
+        <button type="button" onClick={() => setEditKey(null)} className="px-3 py-1.5 text-sm rounded-lg border-ui border-(--border-primary) text-(--text-secondary) active:scale-95 transition-transform">
           {t('common.cancel')}
         </button>
-        <button type="button" onClick={saveEdit} className="px-3 py-1.5 text-sm rounded-lg border-2 border-(--accent-primary) text-(--accent-primary) font-medium active:scale-95 transition-transform">
+        <button type="button" onClick={saveEdit} className="px-3 py-1.5 text-sm rounded-lg border-ui border-(--accent-primary) text-(--accent-primary) font-medium active:scale-95 transition-transform">
           {t('common.save')}
         </button>
       </div>
@@ -210,7 +210,7 @@ const AIPreviewModal = ({ isOpen, actions = [], onApply, onCancel }: Props) => {
     return (
       <div
         key={item.key}
-        className={`rounded-xl border-2 p-3 sm:p-4 transition-all ${ignored ? 'border-dashed border-(--border-primary) bg-transparent' : 'border-(--border-primary) bg-(--bg-secondary)'}`}
+        className={`rounded-xl border-ui p-3 sm:p-4 transition-all ${ignored ? 'border-dashed border-(--border-primary) bg-transparent' : 'border-(--border-primary) bg-(--bg-secondary)'}`}
       >
         <div className="flex items-start gap-2">
           <div className={`flex-1 min-w-0 flex items-start gap-2 ${ignored ? 'opacity-50' : ''}`}>
@@ -341,7 +341,7 @@ const AIPreviewModal = ({ isOpen, actions = [], onApply, onCancel }: Props) => {
           <button
             type="button"
             onClick={onCancel}
-            className="px-4 py-2 rounded-lg text-sm font-medium text-(--text-secondary) hover:text-(--text-primary) border-2 border-(--border-primary) active:scale-95 transition-transform"
+            className="px-4 py-2 rounded-lg text-sm font-medium text-(--text-secondary) hover:text-(--text-primary) border-ui border-(--border-primary) active:scale-95 transition-transform"
           >
             {t('common.cancel')}
           </button>
@@ -349,7 +349,7 @@ const AIPreviewModal = ({ isOpen, actions = [], onApply, onCancel }: Props) => {
             type="button"
             onClick={handleApply}
             disabled={selected === 0 || applying}
-            className="px-4 py-2 rounded-lg flex items-center gap-2 text-sm font-semibold border-2 border-(--accent-primary) text-(--accent-primary) hover:bg-(--accent-primary)/10 active:scale-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+            className="px-4 py-2 rounded-lg flex items-center gap-2 text-sm font-semibold border-ui border-(--accent-primary) text-(--accent-primary) hover:bg-(--accent-primary)/10 active:scale-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <Check size={16} />
             {applying ? t('aiPreview.saving') : selected === 0 ? t('aiPreview.nothing') : t('aiPreview.apply', { count: selected })}

@@ -126,7 +126,7 @@ const DeadlinePicker = ({ deadline, time, noDeadline, error, autoOpen = false, e
             e.stopPropagation();
             setQuery('');
           }
-        }} placeholder='Type a date — "tomorrow 5pm", "next fri", "15 dec", "in 3 days"' aria-label="Type a deadline" className="w-full pl-9 pr-3 py-2 bg-(--bg-primary) border-2 border-(--border-primary) rounded-lg text-sm text-(--text-primary) placeholder-(--text-secondary) focus:outline-none focus:border-(--accent-primary) transition-all" />
+        }} placeholder='Type a date — "tomorrow 5pm", "next fri", "15 dec", "in 3 days"' aria-label="Type a deadline" className="w-full pl-9 pr-3 py-2 bg-(--bg-primary) border-ui border-(--border-primary) rounded-lg text-sm text-(--text-primary) placeholder-(--text-secondary) focus:outline-none focus:border-(--accent-primary) transition-all" />
         </div>
         {query.trim() && <p className={`mt-1 text-xs ${parsed ? 'text-(--text-secondary)' : 'text-(--text-secondary) italic'}`}>
             {parsed ? <>
@@ -178,7 +178,7 @@ const DeadlinePicker = ({ deadline, time, noDeadline, error, autoOpen = false, e
               <Clock size={14} />
               Time
             </label>
-            <input id="deadline-time" type="time" disabled={!selectedDate} value={hhmm} onClick={e => { try { e.currentTarget.showPicker(); } catch { /* picker already open or unsupported */ } }} onChange={e => pickTime(e.target.value)} className="w-full px-3 py-2 bg-(--bg-primary) border-2 border-(--border-primary) rounded-lg text-(--text-primary) focus:outline-none focus:border-(--accent-primary) transition-all leading-6 disabled:opacity-40 disabled:cursor-not-allowed" />
+            <input id="deadline-time" type="time" disabled={!selectedDate} value={hhmm} onClick={e => { try { e.currentTarget.showPicker(); } catch { /* picker already open or unsupported */ } }} onChange={e => pickTime(e.target.value)} className="w-full px-3 py-2 bg-(--bg-primary) border-ui border-(--border-primary) rounded-lg text-(--text-primary) focus:outline-none focus:border-(--accent-primary) transition-all leading-6 disabled:opacity-40 disabled:cursor-not-allowed" />
           </div>
         </div>
       </div>

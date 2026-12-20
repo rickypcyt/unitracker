@@ -30,7 +30,7 @@ const DemoBanner: FC = () => {
       <span className="min-w-0 truncate text-(--text-secondary)">{t('demo.banner.text')}</span>
       <Link
         to="/login"
-        className="shrink-0 rounded-full border-2 border-(--accent-primary) px-3 py-0.5 font-semibold text-(--accent-primary) transition-colors hover:bg-(--accent-primary)/10"
+        className="shrink-0 rounded-full border-ui border-(--accent-primary) px-3 py-0.5 font-semibold text-(--accent-primary) transition-colors hover:bg-(--accent-primary)/10"
       >
         {t('demo.banner.cta')}
       </Link>

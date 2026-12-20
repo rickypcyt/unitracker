@@ -283,7 +283,7 @@ const TasksPage = memo(() => {
         <button
           data-tour="add-task"
           onClick={handleAddTask}
-          className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-full border-2 border-(--accent-primary) text-(--accent-primary) bg-transparent shadow-lg shadow-(--accent-primary)/20 transition-all duration-300 flex items-center justify-center hover:scale-110 active:scale-95 overflow-hidden fab-shine"
+          className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-full border-ui border-(--accent-primary) text-(--accent-primary) bg-transparent shadow-lg shadow-(--accent-primary)/20 transition-all duration-300 flex items-center justify-center hover:scale-110 active:scale-95 overflow-hidden fab-shine"
           aria-label="Add new task"
         >
           <Plus className="w-6 h-6 sm:w-7 sm:h-7 transition-transform duration-300" />

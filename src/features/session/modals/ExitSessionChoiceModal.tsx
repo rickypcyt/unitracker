@@ -30,19 +30,19 @@ const ExitSessionChoiceModal: React.FC<ExitSessionChoiceModalProps> = ({
         <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 justify-end pt-2">
           <button
             onClick={onJustExit}
-            className="px-4 border-2 py-2 rounded-lg border-2 border-(--accent-primary) hover:bg-(--accent-primary-500-10) text-(--accent-primary)  transition-colors"
+            className="px-4 border-ui py-2 rounded-lg border-ui border-(--accent-primary) hover:bg-(--accent-primary-500-10) text-(--accent-primary)  transition-colors"
           >
             Just Exit
           </button>
           <button
             onClick={onExitAndDelete}
-            className="px-4 py-2 border-2 rounded-lg border-2 border-red-500 text-red-500 hover:bg-red-500/10 transition-colors"
+            className="px-4 py-2 border-ui rounded-lg border-ui border-red-500 text-red-500 hover:bg-red-500/10 transition-colors"
           >
             Exit and Delete
           </button>
           <button
             onClick={onClose}
-            className="px-4 border-2 py-2 rounded-lg border-2 border-(--border-primary) hover:bg-(--bg-secondary) transition-colors"
+            className="px-4 border-ui py-2 rounded-lg border-ui border-(--border-primary) hover:bg-(--bg-secondary) transition-colors"
           >
             Cancel
           </button>

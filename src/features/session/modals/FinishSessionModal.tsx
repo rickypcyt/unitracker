@@ -230,7 +230,7 @@ const FinishSessionModal: React.FC<FinishSessionModalProps> = ({
   if (!isOpen) return null;
   return <BaseModal isOpen={isOpen} onClose={onClose} title="Finish Session" closeOnEsc={false} closeOnOverlayClick={false} maxWidth="max-w-3xl">
       {/* Session Statistics */}
-      <div className="mb-6 p-4 bg-(--bg-secondary) rounded-lg border-2 border-(--border-primary)">
+      <div className="mb-6 p-4 bg-(--bg-secondary) rounded-lg border-ui border-(--border-primary)">
         <h3 className="text-lg font-medium text-(--text-primary) mb-3 flex items-center gap-2">
           <Target size={18} />
           Session Statistics
@@ -252,8 +252,8 @@ const FinishSessionModal: React.FC<FinishSessionModalProps> = ({
         <div>
           <label htmlFor="sessionTitle" className="block text-base font-medium text-(--text-secondary) mb-2">Session Title</label>
           <div className="flex items-center gap-2">
-            <input type="text" id="sessionTitle" value={sessionTitle} onChange={e => setSessionTitle(e.target.value)} className="flex-1 min-w-0 px-3 py-2 bg-(--bg-secondary) border-2 border-(--border-primary) rounded-lg text-(--text-primary) focus:outline-none focus:border-(--accent-primary) transition-colors" placeholder="Session title" maxLength={100} />
-            {sessionAssignment && <span className="inline-flex max-w-[45%] shrink-0 items-center gap-2 px-3 py-2 rounded-lg border-2 border-(--accent-primary)/40 bg-(--accent-primary)/10 text-(--accent-primary) font-medium" title={`Assignment: ${sessionAssignment}`}>
+            <input type="text" id="sessionTitle" value={sessionTitle} onChange={e => setSessionTitle(e.target.value)} className="flex-1 min-w-0 px-3 py-2 bg-(--bg-secondary) border-ui border-(--border-primary) rounded-lg text-(--text-primary) focus:outline-none focus:border-(--accent-primary) transition-colors" placeholder="Session title" maxLength={100} />
+            {sessionAssignment && <span className="inline-flex max-w-[45%] shrink-0 items-center gap-2 px-3 py-2 rounded-lg border-ui border-(--accent-primary)/40 bg-(--accent-primary)/10 text-(--accent-primary) font-medium" title={`Assignment: ${sessionAssignment}`}>
                 <BookOpen size={16} className="shrink-0" />
                 <span className="truncate">{sessionAssignment}</span>
               </span>}
@@ -261,7 +261,7 @@ const FinishSessionModal: React.FC<FinishSessionModalProps> = ({
         </div>
         <div>
           <label htmlFor="sessionDescription" className="block text-base font-medium text-(--text-secondary) mb-2">Session Notes</label>
-          <textarea id="sessionDescription" value={sessionDescription} onChange={e => setSessionDescription(e.target.value)} className="w-full px-3 py-2 bg-(--bg-secondary) border-2 border-(--border-primary) rounded-lg text-(--text-primary) focus:outline-none focus:border-(--accent-primary) transition-colors" rows={3} placeholder="Add notes about this session..." />
+          <textarea id="sessionDescription" value={sessionDescription} onChange={e => setSessionDescription(e.target.value)} className="w-full px-3 py-2 bg-(--bg-secondary) border-ui border-(--border-primary) rounded-lg text-(--text-primary) focus:outline-none focus:border-(--accent-primary) transition-colors" rows={3} placeholder="Add notes about this session..." />
         </div>
       </div>
 
@@ -272,7 +272,7 @@ const FinishSessionModal: React.FC<FinishSessionModalProps> = ({
             <CheckCircle size={18} />
             Tasks this session
           </h3>
-          <button onClick={() => { setPickerQuery(''); setShowPicker(true); }} className="shrink-0 px-3 py-1 text-sm border-2 border-(--accent-primary) text-(--accent-primary) rounded-lg hover:bg-(--accent-primary)/10 transition-colors flex items-center gap-1">
+          <button onClick={() => { setPickerQuery(''); setShowPicker(true); }} className="shrink-0 px-3 py-1 text-sm border-ui border-(--accent-primary) text-(--accent-primary) rounded-lg hover:bg-(--accent-primary)/10 transition-colors flex items-center gap-1">
             <Plus size={14} />
             Add task
           </button>
@@ -282,27 +282,27 @@ const FinishSessionModal: React.FC<FinishSessionModalProps> = ({
           <span>Choose what happened with each task. Tasks marked <span className="font-semibold text-green-500">Done</span> are completed, saved to this session and counted in your stats.</span>
         </p>
 
-        {rows.length === 0 ? <div className="text-center py-6 px-4 bg-(--bg-secondary) rounded-lg border-2 border-dashed border-(--border-primary)">
+        {rows.length === 0 ? <div className="text-center py-6 px-4 bg-(--bg-secondary) rounded-lg border-ui border-dashed border-(--border-primary)">
             <p className="text-base font-medium text-(--text-primary)">No tasks linked to this session yet</p>
             <p className="text-sm mt-1 text-(--text-secondary)">
               Click <span className="font-semibold">Add task</span> to log what you worked on. Tip: right-click a task and choose
               <span className="font-semibold"> Working on this</span> before studying and it will show up here automatically.
             </p>
           </div> : <ul className="space-y-2">
-            {rows.map(({ task, outcome, alreadyDone }) => <li key={task.id} className="flex flex-col sm:flex-row sm:items-center gap-2 p-3 bg-(--bg-secondary) rounded-lg border-2 border-(--border-primary)">
+            {rows.map(({ task, outcome, alreadyDone }) => <li key={task.id} className="flex flex-col sm:flex-row sm:items-center gap-2 p-3 bg-(--bg-secondary) rounded-lg border-ui border-(--border-primary)">
                 <div className="min-w-0 flex-1">
                   <div className={`truncate font-medium ${outcome === 'done' ? 'text-(--text-secondary) line-through' : 'text-(--text-primary)'}`}>{task.title}</div>
                   <div className="text-xs text-(--text-secondary) truncate">
                     {task.assignment}{alreadyDone && <span className="text-green-500"> · completed during this session</span>}
                   </div>
                 </div>
-                {alreadyDone ? <span className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border-2 border-green-500 text-green-500 bg-green-500/10 text-sm font-medium">
+                {alreadyDone ? <span className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border-ui border-green-500 text-green-500 bg-green-500/10 text-sm font-medium">
                     <CheckCircle2 size={14} /> Done
                   </span> : <div role="radiogroup" aria-label={`What happened with ${task.title}`} className="shrink-0 flex gap-1">
                     {OUTCOMES.map(o => {
                 const Icon = o.icon;
                 const selected = outcome === o.id;
-                return <button key={o.id} type="button" role="radio" aria-checked={selected} title={o.hint} onClick={() => setOutcome(task.id, o.id)} className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border-2 text-sm font-medium transition-colors ${selected ? o.active : 'border-(--border-primary) text-(--text-secondary) hover:text-(--text-primary)'}`}>
+                return <button key={o.id} type="button" role="radio" aria-checked={selected} title={o.hint} onClick={() => setOutcome(task.id, o.id)} className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border-ui text-sm font-medium transition-colors ${selected ? o.active : 'border-(--border-primary) text-(--text-secondary) hover:text-(--text-primary)'}`}>
                           <Icon size={14} /> {o.label}
                         </button>;
               })}
@@ -318,11 +318,11 @@ const FinishSessionModal: React.FC<FinishSessionModalProps> = ({
       {showPicker && <BaseModal isOpen onClose={() => setShowPicker(false)} title="Add task to this session" maxWidth="max-w-xl" maxHeight="max-h-[80vh]">
           <div className="relative mb-3">
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-(--text-secondary)" />
-            <input autoFocus value={pickerQuery} onChange={e => setPickerQuery(e.target.value)} placeholder="Search pending tasks…" className="w-full pl-9 pr-3 py-2 bg-(--bg-primary) border-2 border-(--border-primary) rounded-lg text-(--text-primary) focus:outline-none focus:border-(--accent-primary)" />
+            <input autoFocus value={pickerQuery} onChange={e => setPickerQuery(e.target.value)} placeholder="Search pending tasks…" className="w-full pl-9 pr-3 py-2 bg-(--bg-primary) border-ui border-(--border-primary) rounded-lg text-(--text-primary) focus:outline-none focus:border-(--accent-primary)" />
           </div>
           {pickerTasks.length === 0 ? <div className="text-center py-8 text-(--text-secondary)">No pending tasks to add.</div> : <ul className="space-y-2 max-h-[50vh] overflow-y-auto pr-1">
               {pickerTasks.map(task => <li key={task.id}>
-                  <button onClick={() => addTask(task)} className="w-full flex items-center gap-3 p-3 text-left bg-(--bg-secondary) rounded-lg border-2 border-(--border-primary) hover:border-(--accent-primary) transition-colors">
+                  <button onClick={() => addTask(task)} className="w-full flex items-center gap-3 p-3 text-left bg-(--bg-secondary) rounded-lg border-ui border-(--border-primary) hover:border-(--accent-primary) transition-colors">
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-(--text-primary)">{task.title}</span>
                       {task.assignment && <span className="block truncate text-xs text-(--text-secondary)">{task.assignment}</span>}
@@ -332,11 +332,11 @@ const FinishSessionModal: React.FC<FinishSessionModalProps> = ({
                 </li>)}
             </ul>}
           <div className="mt-4 flex justify-end">
-            <button onClick={() => setShowPicker(false)} className="px-4 py-2 border-2 border-(--border-primary) rounded-lg hover:bg-(--bg-secondary) transition-colors">Done</button>
+            <button onClick={() => setShowPicker(false)} className="px-4 py-2 border-ui border-(--border-primary) rounded-lg hover:bg-(--bg-secondary) transition-colors">Done</button>
           </div>
         </BaseModal>}
 
-      {error && <div className="mt-4 p-3 bg-red-50 dark:bg-red-900/20 border-2 border-red-200 dark:border-red-800 rounded-lg">
+      {error && <div className="mt-4 p-3 bg-red-50 dark:bg-red-900/20 border-ui border-red-200 dark:border-red-800 rounded-lg">
           <div className="flex items-center gap-2 text-red-600 dark:text-red-400">
             <AlertCircle size={16} />
             <span className="text-sm">{error}</span>
@@ -344,11 +344,11 @@ const FinishSessionModal: React.FC<FinishSessionModalProps> = ({
         </div>}
 
       <div className="mt-6 flex justify-end gap-3">
-        <button onClick={onClose} disabled={isFinishing} className="cancel-button border-2 disabled:opacity-50 disabled:cursor-not-allowed">Cancel</button>
-        <button onClick={() => setIsShareOpen(true)} disabled={isLoading || !sessionStats} className="cancel-button border-2 disabled:opacity-50 disabled:cursor-not-allowed" title="Share this session as an image">
+        <button onClick={onClose} disabled={isFinishing} className="cancel-button border-ui disabled:opacity-50 disabled:cursor-not-allowed">Cancel</button>
+        <button onClick={() => setIsShareOpen(true)} disabled={isLoading || !sessionStats} className="cancel-button border-ui disabled:opacity-50 disabled:cursor-not-allowed" title="Share this session as an image">
           <Share2 size={16} /> Share
         </button>
-        <button onClick={handleFinish} disabled={isFinishing || isLoading} className="px-4 py-2 rounded-lg font-medium transition-colors duration-200 flex items-center justify-center gap-2 border-2 border-(--accent-primary) bg-transparent text-(--accent-primary) hover:bg-(--accent-primary)/10 disabled:opacity-50 disabled:cursor-not-allowed">
+        <button onClick={handleFinish} disabled={isFinishing || isLoading} className="px-4 py-2 rounded-lg font-medium transition-colors duration-200 flex items-center justify-center gap-2 border-ui border-(--accent-primary) bg-transparent text-(--accent-primary) hover:bg-(--accent-primary)/10 disabled:opacity-50 disabled:cursor-not-allowed">
           {isFinishing ? <><Loader2 size={16} className="animate-spin" /> Finishing...</> : <span>Finish Session</span>}
         </button>
       </div>

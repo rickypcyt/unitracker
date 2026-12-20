@@ -30,13 +30,13 @@ const DeleteNoteModal = ({ isOpen, onClose, onConfirm, noteTitle = '' }: DeleteN
         <div className="grid grid-cols-2 gap-3">
           <button
             onClick={onClose}
-            className="cancel-button border-2"
+            className="cancel-button border-ui"
           >
             {t('common.cancel')}
           </button>
           <button
             onClick={onConfirm}
-            className="px-4 py-3 sm:py-2 border-2 border-red-500 text-red-500 bg-transparent rounded-lg hover:bg-red-500 hover:text-white transition-colors font-medium"
+            className="px-4 py-3 sm:py-2 border-ui border-red-500 text-red-500 bg-transparent rounded-lg hover:bg-red-500 hover:text-white transition-colors font-medium"
           >
             {t('notes.deleteTitle')}
           </button>

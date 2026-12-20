@@ -70,13 +70,13 @@ const WorkspaceDropdown = ({ id, workspaces, value, onChange }: WorkspaceDropdow
   };
 
   return <div ref={rootRef} className="relative" onKeyDown={onKeyDown}>
-      <button id={id} type="button" onClick={() => (open ? setOpen(false) : openMenu())} aria-haspopup="listbox" aria-expanded={open} className={`w-full flex items-center gap-2.5 px-3 py-2 bg-(--bg-primary) border-2 ${open ? 'border-(--accent-primary)' : 'border-(--border-primary)'} rounded-lg text-left leading-6 focus:outline-none focus:border-(--accent-primary) transition-all`}>
+      <button id={id} type="button" onClick={() => (open ? setOpen(false) : openMenu())} aria-haspopup="listbox" aria-expanded={open} className={`w-full flex items-center gap-2.5 px-3 py-2 bg-(--bg-primary) border-ui ${open ? 'border-(--accent-primary)' : 'border-(--border-primary)'} rounded-lg text-left leading-6 focus:outline-none focus:border-(--accent-primary) transition-all`}>
         <WorkspaceIcon icon={selected?.icon} className="text-(--accent-primary) shrink-0" />
         <span className="flex-1 truncate text-(--text-primary)">{selected?.name ?? 'Select workspace'}</span>
         <ChevronDown size={18} className={`text-(--text-secondary) shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
 
-      {open && <ul role="listbox" aria-labelledby={id} className="absolute z-50 mt-1 w-full max-h-60 overflow-y-auto p-1 bg-(--bg-primary) border-2 border-(--border-primary) rounded-lg shadow-lg">
+      {open && <ul role="listbox" aria-labelledby={id} className="absolute z-50 mt-1 w-full max-h-60 overflow-y-auto p-1 bg-(--bg-primary) border-ui border-(--border-primary) rounded-lg shadow-lg">
           {workspaces.map((w, i) => {
           const isSelected = w.id === value;
           return <li key={w.id} role="option" aria-selected={isSelected} onMouseEnter={() => setActive(i)} onMouseDown={e => {

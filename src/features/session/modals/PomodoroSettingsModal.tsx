@@ -320,7 +320,7 @@ const PomodoroSettingsModal: React.FC<PomodoroSettingsModalProps> = ({ isOpen, o
           </button>
           <button
             onClick={handleSave}
-            className="px-3.5 py-1.5 rounded-lg text-sm font-medium transition-opacity border-2 border-(--accent-primary) text-(--accent-primary) hover:bg-(--accent-primary)/10"
+            className="px-3.5 py-1.5 rounded-lg text-sm font-medium transition-opacity border-ui border-(--accent-primary) text-(--accent-primary) hover:bg-(--accent-primary)/10"
           >
             Apply
           </button>

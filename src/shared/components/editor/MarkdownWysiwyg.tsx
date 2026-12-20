@@ -52,7 +52,7 @@ const MarkdownWysiwyg = React.forwardRef<{ getCurrentContent: () => string }, Ma
         return {
           placeholder: placeholder || "Describe your task in detail (supports markdown formatting)",
           minHeight: "min-h-[80px] sm:min-h-[100px]",
-          border: "border-2 border-(--border-primary) rounded-lg focus-within:border-(--accent-primary) transition-all",
+          border: "border-ui border-(--border-primary) rounded-lg focus-within:border-(--accent-primary) transition-all",
           extensions: [StarterKit, Placeholder.configure({ placeholder: placeholder || "Describe your task in detail (supports markdown formatting)" })]
         };
       default:
@@ -213,7 +213,7 @@ const MarkdownWysiwyg = React.forwardRef<{ getCurrentContent: () => string }, Ma
       {header}
       {showTitleInput && (
         <input
-          className="w-full px-4 py-3 bg-(--bg-primary) text-(--text-primary) placeholder-(--text-secondary) focus:outline-none text-xl sm:text-2xl font-bold border-b-2 border-transparent focus:border-(--accent-primary) transition-colors"
+          className="w-full px-4 py-3 bg-(--bg-primary) text-(--text-primary) placeholder-(--text-secondary) focus:outline-none text-xl sm:text-2xl font-bold border-b-ui border-transparent focus:border-(--accent-primary) transition-colors"
           type="text"
           placeholder="Note Title"
           value={title}

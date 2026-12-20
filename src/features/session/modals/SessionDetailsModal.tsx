@@ -111,7 +111,7 @@ const SessionDetailsModal: React.FC<SessionDetailsModalProps> = ({ session, onCl
                                         type="text"
                                         value={editedSession.name}
                                         onChange={(e) => handleEditChange('name', e.target.value)}
-                                        className="bg-white/20 border-2 border-white/30 rounded-lg px-3 py-1 text-white placeholder-white/70 w-full max-w-md"
+                                        className="bg-white/20 border-ui border-white/30 rounded-lg px-3 py-1 text-white placeholder-white/70 w-full max-w-md"
                                         placeholder="Session title"
                                     />
                                 ) : (
@@ -136,13 +136,13 @@ const SessionDetailsModal: React.FC<SessionDetailsModalProps> = ({ session, onCl
                                 <div className="flex gap-2">
                                     <button
                                         onClick={() => setIsEditing(false)}
-                                        className="border-2 border-white/40 hover:bg-white/15 rounded-lg px-3 py-2 text-sm font-medium transition-colors"
+                                        className="border-ui border-white/40 hover:bg-white/15 rounded-lg px-3 py-2 text-sm font-medium transition-colors"
                                     >
                                         Cancel
                                     </button>
                                     <button
                                         onClick={handleSaveEdit}
-                                        className="border-2 border-white text-white hover:bg-white/15 rounded-lg px-3 py-2 text-sm font-semibold transition-colors"
+                                        className="border-ui border-white text-white hover:bg-white/15 rounded-lg px-3 py-2 text-sm font-semibold transition-colors"
                                     >
                                         Save
                                     </button>
@@ -178,7 +178,7 @@ const SessionDetailsModal: React.FC<SessionDetailsModalProps> = ({ session, onCl
                             <textarea
                                 value={editedSession.description || ''}
                                 onChange={(e) => handleEditChange('description', e.target.value)}
-                                className="w-full p-3 border-2 border-(--border-primary) rounded-lg bg-(--bg-secondary) text-(--text-primary) resize-none"
+                                className="w-full p-3 border-ui border-(--border-primary) rounded-lg bg-(--bg-secondary) text-(--text-primary) resize-none"
                                 rows={3}
                                 placeholder="Add session description..."
                             />
@@ -197,7 +197,7 @@ const SessionDetailsModal: React.FC<SessionDetailsModalProps> = ({ session, onCl
                         <h3 className="text-lg font-semibold text-(--text-primary) mb-4 lg:col-span-2">Session Information</h3>
                         
                         {/* Duration */}
-                        <div className="flex items-center justify-between p-4 bg-(--bg-secondary) rounded-lg border-2 border-(--border-primary) hover:bg-(--bg-tertiary) transition-colors">
+                        <div className="flex items-center justify-between p-4 bg-(--bg-secondary) rounded-lg border-ui border-(--border-primary) hover:bg-(--bg-tertiary) transition-colors">
                             <div className="flex items-center gap-3">
                                 <div className="bg-blue-100 dark:bg-blue-900/30 p-2 rounded-lg">
                                     <Clock className="w-5 h-5 text-blue-600 dark:text-blue-400" />
@@ -213,7 +213,7 @@ const SessionDetailsModal: React.FC<SessionDetailsModalProps> = ({ session, onCl
                         </div>
 
                         {/* Tasks Completed */}
-                        <div className="flex items-center justify-between p-4 bg-(--bg-secondary) rounded-lg border-2 border-(--border-primary) hover:bg-(--bg-tertiary) transition-colors">
+                        <div className="flex items-center justify-between p-4 bg-(--bg-secondary) rounded-lg border-ui border-(--border-primary) hover:bg-(--bg-tertiary) transition-colors">
                             <div className="flex items-center gap-3">
                                 <div className="bg-green-100 dark:bg-green-900/30 p-2 rounded-lg">
                                     <Target className="w-5 h-5 text-green-600 dark:text-green-400" />
@@ -229,7 +229,7 @@ const SessionDetailsModal: React.FC<SessionDetailsModalProps> = ({ session, onCl
                         </div>
 
                         {/* Pomodoros */}
-                        <div className="flex items-center justify-between p-4 bg-(--bg-secondary) rounded-lg border-2 border-(--border-primary) hover:bg-(--bg-tertiary) transition-colors">
+                        <div className="flex items-center justify-between p-4 bg-(--bg-secondary) rounded-lg border-ui border-(--border-primary) hover:bg-(--bg-tertiary) transition-colors">
                             <div className="flex items-center gap-3">
                                 <div className="bg-orange-100 dark:bg-orange-900/30 p-2 rounded-lg">
                                     <Flame className="w-5 h-5 text-orange-600 dark:text-orange-400" />
@@ -245,7 +245,7 @@ const SessionDetailsModal: React.FC<SessionDetailsModalProps> = ({ session, onCl
                         </div>
 
                         {/* Session Date */}
-                        <div className="flex items-center justify-between p-4 bg-(--bg-secondary) rounded-lg border-2 border-(--border-primary) hover:bg-(--bg-tertiary) transition-colors">
+                        <div className="flex items-center justify-between p-4 bg-(--bg-secondary) rounded-lg border-ui border-(--border-primary) hover:bg-(--bg-tertiary) transition-colors">
                             <div className="flex items-center gap-3">
                                 <div className="bg-indigo-100 dark:bg-indigo-900/30 p-2 rounded-lg">
                                     <Calendar className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
@@ -274,7 +274,7 @@ const SessionDetailsModal: React.FC<SessionDetailsModalProps> = ({ session, onCl
                         ) : (
                             <ul className="space-y-2">
                                 {sessionTasks.map(task => (
-                                    <li key={task.id} className="flex items-center gap-3 p-3 bg-(--bg-secondary) rounded-lg border-2 border-(--border-primary)">
+                                    <li key={task.id} className="flex items-center gap-3 p-3 bg-(--bg-secondary) rounded-lg border-ui border-(--border-primary)">
                                         {task.done
                                             ? <CheckCircle2 size={18} className="shrink-0 text-green-500" aria-label="Done" />
                                             : <Circle size={18} className="shrink-0 text-(--text-secondary)" aria-label="Worked on" />}

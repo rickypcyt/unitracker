@@ -1237,7 +1237,7 @@ const StudyTimer = ({
         <div
           id={tooltipId}
           role="tooltip"
-          className="fixed z-100000 pointer-events-none rounded-xl border-2 border-(--border-primary) bg-(--bg-primary) shadow-2xl p-4 w-[280px]"
+          className="fixed z-100000 pointer-events-none rounded-xl border-ui border-(--border-primary) bg-(--bg-primary) shadow-2xl p-4 w-[280px]"
           style={{ left: sessionTitleTooltip.left, top: sessionTitleTooltip.top, transform: 'translateX(-50%)' }}
         >
           <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-0 h-0 border-l-8 border-r-8 border-b-8 border-transparent border-b-(--border-primary)" />
@@ -1346,7 +1346,7 @@ const StudyTimer = ({
         </div>
 
         {!isSynced && (!isStudyRunningRedux ? (
-          !currentSessionId ? <button onClick={() => start(Date.now(), false)} className="mx-1 shrink-0 px-4 py-1.5 rounded-lg border-2 border-(--accent-primary) text-(--accent-primary) text-xs font-semibold whitespace-nowrap hover:bg-(--accent-primary)/10 transition-colors" aria-label={t("session.studyTimer.startNewSession")}>
+          !currentSessionId ? <button onClick={() => start(Date.now(), false)} className="mx-1 shrink-0 px-4 py-1.5 rounded-lg border-ui border-(--accent-primary) text-(--accent-primary) text-xs font-semibold whitespace-nowrap hover:bg-(--accent-primary)/10 transition-colors" aria-label={t("session.studyTimer.startNewSession")}>
               {t("session.studyTimer.startNewSession")}
             </button> : <button onClick={() => start(Date.now(), false)} className="timer-ctrl-btn timer-ctrl-btn-primary mx-1 shrink-0" aria-label={t("session.studyTimer.resumeTimer")}>
               <Play size={18} />

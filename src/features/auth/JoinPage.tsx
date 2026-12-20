@@ -77,7 +77,7 @@ const JoinPage: FC = () => {
 
   return (
     <div className="min-h-screen bg-(--bg-primary) flex items-center justify-center p-4">
-      <div className="w-full max-w-sm rounded-2xl border-2 border-(--border-primary) bg-(--bg-secondary) p-6 text-center shadow-xl">
+      <div className="w-full max-w-sm rounded-2xl border-ui border-(--border-primary) bg-(--bg-secondary) p-6 text-center shadow-xl">
         {state.kind === 'loading' && (
           <div className="flex flex-col items-center gap-3 py-8 text-(--text-secondary)">
             <Loader2 className="w-6 h-6 animate-spin" />
@@ -91,7 +91,7 @@ const JoinPage: FC = () => {
             <p className="text-sm text-(--text-secondary) mb-6">{t('sharing.join.invalidText')}</p>
             <button
               onClick={() => navigate('/', { replace: true })}
-              className="w-full px-4 py-2.5 rounded-lg border-2 border-(--border-primary) text-(--text-primary) font-medium hover:border-(--accent-primary) transition-colors"
+              className="w-full px-4 py-2.5 rounded-lg border-ui border-(--border-primary) text-(--text-primary) font-medium hover:border-(--accent-primary) transition-colors"
             >
               {t('sharing.join.goHome')}
             </button>
@@ -127,7 +127,7 @@ const JoinPage: FC = () => {
                 <button
                   onClick={() => void join(state.invite)}
                   disabled={joining}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border-2 border-(--accent-primary) bg-transparent text-(--accent-primary) font-semibold hover:bg-(--accent-primary)/10 transition-colors disabled:opacity-60"
+                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border-ui border-(--accent-primary) bg-transparent text-(--accent-primary) font-semibold hover:bg-(--accent-primary)/10 transition-colors disabled:opacity-60"
                 >
                   {joining && <Loader2 className="w-4 h-4 animate-spin" />}
                   {joining ? t('sharing.join.joining') : t('sharing.join.joinButton')}
@@ -135,7 +135,7 @@ const JoinPage: FC = () => {
               ) : (
                 <button
                   onClick={handleSignIn}
-                  className="w-full px-4 py-2.5 rounded-lg border-2 border-(--accent-primary) bg-transparent text-(--accent-primary) font-semibold hover:bg-(--accent-primary)/10 transition-colors"
+                  className="w-full px-4 py-2.5 rounded-lg border-ui border-(--accent-primary) bg-transparent text-(--accent-primary) font-semibold hover:bg-(--accent-primary)/10 transition-colors"
                 >
                   {t('sharing.join.signInToJoin')}
                 </button>

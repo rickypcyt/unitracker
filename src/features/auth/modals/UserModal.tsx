@@ -42,7 +42,7 @@ const UserModal = ({ isOpen, onClose }: UserModalProps) => {
           <button
             type="button"
             onClick={onClose}
-            className="w-full px-4 py-2.5 rounded-lg border-2 border-(--accent-primary) bg-transparent text-(--accent-primary) font-semibold hover:bg-(--accent-primary)/10 transition-colors"
+            className="w-full px-4 py-2.5 rounded-lg border-ui border-(--accent-primary) bg-transparent text-(--accent-primary) font-semibold hover:bg-(--accent-primary)/10 transition-colors"
           >
             {t('profile.continue')}
           </button>

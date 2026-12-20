@@ -3,7 +3,7 @@
 /* Datepicker Overrides */
 .react-datepicker {
   font-family: inherit !important;
-  border: 2px solid var(--accent-primary) !important;
+  border: var(--ui-border-width) solid var(--accent-primary) !important;
   border-radius: 0.5rem !important;
   background-color: var(--bg-primary) !important;
   color: var(--text-primary) !important;
@@ -54,7 +54,7 @@
 .react-datepicker__day--selected {
   background-color: transparent !important;
   color: var(--accent-primary) !important;
-  border: 2px solid var(--accent-primary) !important;
+  border: var(--ui-border-width) solid var(--accent-primary) !important;
   font-weight: 600 !important;
   text-align: center !important;
   display: inline-flex !important;
@@ -65,7 +65,7 @@
 .react-datepicker__day--keyboard-selected {
   background-color: transparent !important;
   color: var(--accent-primary) !important;
-  border: 2px solid var(--accent-primary) !important;
+  border: var(--ui-border-width) solid var(--accent-primary) !important;
   font-weight: 600 !important;
   text-align: center !important;
   display: inline-flex !important;

@@ -263,7 +263,7 @@ const StartSessionModal = ({
                   id="workspace"
                   value={workspaceId ?? ""}
                   onChange={(e) => setWorkspaceId(e.target.value || null)}
-                  className="w-full px-3 py-2.5 rounded-lg bg-(--bg-primary) border-2 border-(--border-primary) text-(--text-primary) text-sm focus:outline-none focus:border-(--accent-primary) transition-colors"
+                  className="w-full px-3 py-2.5 rounded-lg bg-(--bg-primary) border-ui border-(--border-primary) text-(--text-primary) text-sm focus:outline-none focus:border-(--accent-primary) transition-colors"
                 >
                   <option value="">{t("session.startSession.noWorkspace")}</option>
                   {workspaces.map((ws) => (
@@ -283,8 +283,8 @@ const StartSessionModal = ({
                     onClick={() => setSyncPomo(v => !v)}
                     className={`flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
                       syncPomo
-                        ? "border-2 border-[#ef4444] text-[#ef4444] bg-(--bg-primary)"
-                        : "border-2 border-(--border-primary) text-(--text-secondary) hover:border-[#ef4444]/50 bg-(--bg-primary)"
+                        ? "border-ui border-[#ef4444] text-[#ef4444] bg-(--bg-primary)"
+                        : "border-ui border-(--border-primary) text-(--text-secondary) hover:border-[#ef4444]/50 bg-(--bg-primary)"
                     }`}
                   >
                     <Timer size={15} />
@@ -296,8 +296,8 @@ const StartSessionModal = ({
                     onClick={() => setSyncCountdown(v => !v)}
                     className={`flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
                       syncCountdown
-                        ? "border-2 border-[#22c55e] text-[#22c55e] bg-(--bg-primary)"
-                        : "border-2 border-(--border-primary) text-(--text-secondary) hover:border-[#22c55e]/50 bg-(--bg-primary)"
+                        ? "border-ui border-[#22c55e] text-[#22c55e] bg-(--bg-primary)"
+                        : "border-ui border-(--border-primary) text-(--text-secondary) hover:border-[#22c55e]/50 bg-(--bg-primary)"
                     }`}
                   >
                     <Clock size={15} />
@@ -315,14 +315,14 @@ const StartSessionModal = ({
             <button
               onClick={onClose}
               disabled={isSubmitting}
-              className="cancel-button border-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="cancel-button border-ui disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {t("common.cancel", { defaultValue: "Cancel" })}
             </button>
             <button
               onClick={handleStart}
               disabled={isSubmitting || !sessionTitle.trim()}
-              className="px-4 py-2 border-2 rounded-lg font-medium transition-colors duration-200 flex items-center justify-center gap-2 border-(--accent-primary) bg-transparent text-(--accent-primary) shadow-none hover:bg-transparent hover:text-(--accent-primary) focus:bg-transparent focus:text-(--accent-primary) disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-4 py-2 border-ui rounded-lg font-medium transition-colors duration-200 flex items-center justify-center gap-2 border-(--accent-primary) bg-transparent text-(--accent-primary) shadow-none hover:bg-transparent hover:text-(--accent-primary) focus:bg-transparent focus:text-(--accent-primary) disabled:opacity-50 disabled:cursor-not-allowed"
               aria-label={isSubmitting ? t("session.startSession.startingAria") : t("session.startSession.startSessionAria")}
             >
               {isSubmitting ? <>

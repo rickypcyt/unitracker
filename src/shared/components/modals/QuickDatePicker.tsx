@@ -158,7 +158,7 @@ export const QuickDatePicker: React.FC<QuickDatePickerProps> = ({
                   type="text"
                   value={startTime}
                   onChange={(e) => setStartTime(e.target.value)}
-                  className="flex-1 px-2 py-1 text-sm bg-(--bg-primary) border-2 border-(--border-primary) rounded text-(--text-primary) text-center"
+                  className="flex-1 px-2 py-1 text-sm bg-(--bg-primary) border-ui border-(--border-primary) rounded text-(--text-primary) text-center"
                   placeholder="8:00 AM"
                 />
                 <button
@@ -186,7 +186,7 @@ export const QuickDatePicker: React.FC<QuickDatePickerProps> = ({
                   type="text"
                   value={endTime}
                   onChange={(e) => setEndTime(e.target.value)}
-                  className="flex-1 px-2 py-1 text-sm bg-(--bg-primary) border-2 border-(--border-primary) rounded text-(--text-primary) text-center"
+                  className="flex-1 px-2 py-1 text-sm bg-(--bg-primary) border-ui border-(--border-primary) rounded text-(--text-primary) text-center"
                   placeholder="9:00 AM"
                 />
                 <button
@@ -211,7 +211,7 @@ export const QuickDatePicker: React.FC<QuickDatePickerProps> = ({
         </button>
         <button
           onClick={handleSave}
-          className="flex-1 px-3 py-2 text-sm text-(--accent-primary) border-2 border-(--accent-primary) bg-transparent hover:bg-(--accent-primary)/10 rounded-md transition-colors"
+          className="flex-1 px-3 py-2 text-sm text-(--accent-primary) border-ui border-(--accent-primary) bg-transparent hover:bg-(--accent-primary)/10 rounded-md transition-colors"
         >
           Save
         </button>

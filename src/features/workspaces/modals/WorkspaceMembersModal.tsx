@@ -211,7 +211,7 @@ const SharePanel = ({
               <button
                 onClick={handleCopyLink}
                 disabled={linkBusy}
-                className="flex-1 min-w-40 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border-2 border-(--accent-primary) bg-transparent text-(--accent-primary) font-semibold hover:bg-(--accent-primary)/10 transition-colors disabled:opacity-60"
+                className="flex-1 min-w-40 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border-ui border-(--accent-primary) bg-transparent text-(--accent-primary) font-semibold hover:bg-(--accent-primary)/10 transition-colors disabled:opacity-60"
               >
                 {copied ? <Check className="w-4 h-4" /> : <Link2 className="w-4 h-4" />}
                 {copied ? t('sharing.copied') : t('sharing.copyLink')}
@@ -220,7 +220,7 @@ const SharePanel = ({
                 <button
                   onClick={handleNativeShare}
                   disabled={linkBusy}
-                  className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border-2 border-(--accent-primary) text-(--accent-primary) font-semibold hover:bg-(--accent-primary)/10 transition-colors disabled:opacity-60"
+                  className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border-ui border-(--accent-primary) text-(--accent-primary) font-semibold hover:bg-(--accent-primary)/10 transition-colors disabled:opacity-60"
                 >
                   <Share2 className="w-4 h-4" />
                   {t('sharing.shareLink')}
@@ -393,7 +393,7 @@ const WorkspaceMembersModal = ({
     }
   };
 
-  const chipBase = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 text-sm font-medium transition-colors max-w-full';
+  const chipBase = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-ui text-sm font-medium transition-colors max-w-full';
 
   return (
     <BaseModal isOpen={isOpen} onClose={onClose} title={t('sharing.modalTitle')} maxWidth="max-w-md">
@@ -451,12 +451,12 @@ const WorkspaceMembersModal = ({
                   onChange={e => setNewName(e.target.value)}
                   maxLength={60}
                   placeholder={t('sharing.newWorkspacePlaceholder')}
-                  className="flex-1 min-w-0 px-3 py-2 rounded-lg border-2 border-(--border-primary) bg-(--bg-secondary) text-(--text-primary) placeholder-(--text-secondary) focus:outline-none focus:border-(--accent-primary)"
+                  className="flex-1 min-w-0 px-3 py-2 rounded-lg border-ui border-(--border-primary) bg-(--bg-secondary) text-(--text-primary) placeholder-(--text-secondary) focus:outline-none focus:border-(--accent-primary)"
                 />
                 <button
                   type="submit"
                   disabled={!newName.trim() || savingNew}
-                  className="flex items-center gap-1.5 px-4 py-2 rounded-lg border-2 border-(--accent-primary) bg-transparent text-(--accent-primary) font-semibold hover:bg-(--accent-primary)/10 transition-colors disabled:opacity-50 whitespace-nowrap"
+                  className="flex items-center gap-1.5 px-4 py-2 rounded-lg border-ui border-(--accent-primary) bg-transparent text-(--accent-primary) font-semibold hover:bg-(--accent-primary)/10 transition-colors disabled:opacity-50 whitespace-nowrap"
                 >
                   {savingNew && <Loader2 className="w-4 h-4 animate-spin" />}
                   {t('sharing.createAndShare')}

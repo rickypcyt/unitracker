@@ -24,7 +24,7 @@ export const TasksSkeleton = ({ columnCount = 1 }: { columnCount?: ColumnCount }
         key={column}
         aria-hidden
         style={order(column)}
-        className="skeleton-column aspect-square min-h-72 overflow-hidden rounded-2xl border-2 border-(--border-primary) bg-(--bg-secondary) p-3"
+        className="skeleton-column aspect-square min-h-72 overflow-hidden rounded-2xl border-ui border-(--border-primary) bg-(--bg-secondary) p-3"
       >
         <div className="skeleton-bar mb-3 h-4 w-1/3 rounded-full" />
         <div className="space-y-1.5">

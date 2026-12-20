@@ -41,7 +41,7 @@ export const FormInput: React.FC<FormInputProps> = ({
           type={type}
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className={`w-full px-3 py-2 bg-(--bg-primary) border-2 ${
+          className={`w-full px-3 py-2 bg-(--bg-primary) border-ui ${
             error ? 'border-red-500' : 'border-(--border-primary)'
           } rounded-lg text-(--text-primary) placeholder-(--text-secondary) focus:outline-none focus:border-(--accent-primary) ${className}`}
           placeholder={placeholder}
@@ -89,7 +89,7 @@ export const FormTextarea: React.FC<FormTextareaProps> = ({
       id={id}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className={`w-full px-3 py-2 bg-(--bg-primary) border-2 ${
+      className={`w-full px-3 py-2 bg-(--bg-primary) border-ui ${
         error ? 'border-red-500' : 'border-(--border-primary)'
       } rounded-lg text-(--text-primary) placeholder-(--text-secondary) focus:outline-none focus:border-(--accent-primary) ${className}`}
       placeholder={placeholder}

@@ -56,14 +56,14 @@ const WorkspaceSelectionModal: React.FC<WorkspaceSelectionModalProps> = ({
             <button
               key={workspace.id}
               onClick={() => handleWorkspaceSelect(workspace)}
-              className={`w-full flex items-center justify-between p-3 rounded-lg border-2 transition-all duration-200 ${
+              className={`w-full flex items-center justify-between p-3 rounded-lg border-ui transition-all duration-200 ${
                 activeWorkspace?.id === workspace.id
                   ? 'border-(--accent-primary) bg-(--accent-primary)/10'
                   : 'border-(--border-primary) bg-(--bg-secondary) hover:border-(--accent-primary) hover:bg-(--accent-primary)/5'
               }`}
             >
               <div className="flex items-center gap-3">
-                <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
+                <div className={`w-4 h-4 rounded-full border-ui flex items-center justify-center ${
                   activeWorkspace?.id === workspace.id
                     ? 'border-(--accent-primary) bg-(--accent-primary)'
                     : 'border-(--border-primary)'
@@ -93,7 +93,7 @@ const WorkspaceSelectionModal: React.FC<WorkspaceSelectionModalProps> = ({
         <div className="flex justify-end gap-2 pt-2 pb-4">
           <button
             onClick={onClose}
-            className="px-4 py-2 rounded-lg border-2 border-(--border-primary) text-(--text-secondary) hover:text-(--text-primary) transition-colors"
+            className="px-4 py-2 rounded-lg border-ui border-(--border-primary) text-(--text-secondary) hover:text-(--text-primary) transition-colors"
           >
             Cancel
           </button>

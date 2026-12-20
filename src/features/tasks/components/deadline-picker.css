@@ -3,7 +3,7 @@
 
 /* Same frame as the form inputs next to it */
 .deadline-cal {
-  border: 2px solid var(--border-primary);
+  border: var(--ui-border-width) solid var(--border-primary);
   border-radius: 0.5rem;
   padding: 0.5rem 0.75rem 0.75rem;
   background: var(--bg-primary);

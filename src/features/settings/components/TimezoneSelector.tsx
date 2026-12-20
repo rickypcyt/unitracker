@@ -94,7 +94,7 @@ const TimezoneSelector: React.FC<TimezoneSelectorProps> = ({
       {/* Trigger Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 w-full h-11 px-3 bg-(--bg-secondary) border-2 border-(--border-primary) rounded-lg hover:bg-(--bg-tertiary) transition-colors text-base text-(--text-primary)"
+        className="flex items-center gap-2 w-full h-11 px-3 bg-(--bg-secondary) border-ui border-(--border-primary) rounded-lg hover:bg-(--bg-tertiary) transition-colors text-base text-(--text-primary)"
         aria-label="Select timezone"
       >
         <Globe size={18} className="shrink-0" />
@@ -126,7 +126,7 @@ const TimezoneSelector: React.FC<TimezoneSelectorProps> = ({
           
           {/* Dropdown Content */}
           <div 
-            className="fixed z-50 w-80 bg-(--bg-secondary) border-2 border-(--border-primary) rounded-lg shadow-lg max-h-96 overflow-hidden"
+            className="fixed z-50 w-80 bg-(--bg-secondary) border-ui border-(--border-primary) rounded-lg shadow-lg max-h-96 overflow-hidden"
             style={{
               top: `${getDropdownPosition().top}px`,
               left: `${getDropdownPosition().left}px`,
@@ -139,7 +139,7 @@ const TimezoneSelector: React.FC<TimezoneSelectorProps> = ({
                 placeholder="Search timezone..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full px-3 py-2 bg-(--bg-primary) border-2 border-(--border-primary) rounded-md text-sm text-(--text-primary) placeholder-(--text-secondary) focus:outline-none"
+                className="w-full px-3 py-2 bg-(--bg-primary) border-ui border-(--border-primary) rounded-md text-sm text-(--text-primary) placeholder-(--text-secondary) focus:outline-none"
                 autoFocus
               />
             </div>

@@ -85,7 +85,7 @@ const LoginPage: FC = () => {
   };
 
   const providerBtn =
-    'group relative flex w-full items-center justify-center gap-2.5 rounded-lg border-2 border-white/15 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-white/6 hover:border-white/30 disabled:opacity-60';
+    'group relative flex w-full items-center justify-center gap-2.5 rounded-lg border-ui border-white/15 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-white/6 hover:border-white/30 disabled:opacity-60';
 
   return (
     <>
@@ -185,7 +185,7 @@ const LoginPage: FC = () => {
                 <button
                   type="submit"
                   disabled={!!busy || !email.trim()}
-                  className="flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-all disabled:opacity-60 border-2 border-(--accent-primary) text-(--accent-primary) hover:bg-(--accent-primary)/10"
+                  className="flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-all disabled:opacity-60 border-ui border-(--accent-primary) text-(--accent-primary) hover:bg-(--accent-primary)/10"
                 >
                   {busy === 'email' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}
                   Continue with email

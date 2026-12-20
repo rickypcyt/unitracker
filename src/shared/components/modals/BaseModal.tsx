@@ -196,7 +196,7 @@ const BaseModal = ({
           <Drawer.Content
             aria-describedby={undefined}
             onEscapeKeyDown={(e) => { if (!closeOnEsc) e.preventDefault(); }}
-            className={`BaseModal fixed inset-x-0 bottom-0 ${zIndex} flex max-h-[92dvh] ${height !== "h-auto" ? height : ""} flex-col rounded-t-2xl border-t-2 border-(--border-primary) bg-(--bg-primary) shadow-xl outline-none pb-[env(safe-area-inset-bottom)] ${className}`}
+            className={`BaseModal fixed inset-x-0 bottom-0 ${zIndex} flex max-h-[92dvh] ${height !== "h-auto" ? height : ""} flex-col rounded-t-2xl border-t-ui border-(--border-primary) bg-(--bg-primary) shadow-xl outline-none pb-[env(safe-area-inset-bottom)] ${className}`}
           >
             <div aria-hidden className="mx-auto mt-2.5 mb-1 h-1.5 w-10 shrink-0 rounded-full bg-(--border-primary)" />
             {showHeader ? (
@@ -241,8 +241,8 @@ const BaseModal = ({
   `.trim();
 
   const modalClasses = `
-    bg-(--bg-primary) border-2 border-(--border-primary) 
-    sm:border-2 rounded-lg sm:rounded-xl 
+    bg-(--bg-primary) border-ui border-(--border-primary) 
+    sm:border-ui rounded-lg sm:rounded-xl 
     ${paddingClass} w-full ${maxWidth} mx-auto ${className} 
     shadow-xl ${maxHeight} ${height}
     pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] 

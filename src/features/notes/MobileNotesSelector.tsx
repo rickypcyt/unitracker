@@ -118,7 +118,7 @@ const MobileNotesSelector: React.FC<MobileNotesSelectorProps> = ({
               <p className="text-(--text-secondary) mb-4">{t('notes.noNotesYet')}</p>
               <button
                 onClick={onCreateNote}
-                className="inline-flex items-center gap-2 px-4 py-2 border-2 border-(--accent-primary) text-(--accent-primary) bg-transparent rounded-lg hover:bg-(--accent-primary)/10 transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2 border-ui border-(--accent-primary) text-(--accent-primary) bg-transparent rounded-lg hover:bg-(--accent-primary)/10 transition-colors"
               >
                 <Plus size={16} />
                 {t('notes.createFirstNote')}
@@ -127,7 +127,7 @@ const MobileNotesSelector: React.FC<MobileNotesSelectorProps> = ({
           ) : (
             <div className="p-4 space-y-3">
               {Object.entries(notesByAssignment).map(([assignment, assignmentNotes]) => (
-                <div key={assignment} className="border-2 border-(--border-primary) rounded-xl overflow-hidden bg-(--bg-secondary)">
+                <div key={assignment} className="border-ui border-(--border-primary) rounded-xl overflow-hidden bg-(--bg-secondary)">
                   <button
                     onClick={() => toggleAssignment(assignment)}
                     className="w-full px-4 py-3 bg-(--bg-primary) hover:bg-(--bg-secondary) transition-colors flex items-center justify-between text-left"
@@ -161,7 +161,7 @@ const MobileNotesSelector: React.FC<MobileNotesSelectorProps> = ({
                             }}
                             className={`px-4 py-3 cursor-pointer transition-colors ${
                               selectedNoteId === note.id
-                                ? 'bg-(--accent-primary)/10 border-l-2 border-l-(--accent-primary)'
+                                ? 'bg-(--accent-primary)/10 border-l-ui border-l-(--accent-primary)'
                                 : 'hover:bg-(--bg-primary)/50'
                             }`}
                           >
@@ -207,7 +207,7 @@ const MobileNotesSelector: React.FC<MobileNotesSelectorProps> = ({
                 onCreateNote();
                 onClose();
               }}
-              className="w-full flex items-center justify-center gap-2 px-4 py-3 border-2 border-(--accent-primary) text-(--accent-primary) bg-transparent rounded-lg hover:bg-(--accent-primary)/10 transition-colors"
+              className="w-full flex items-center justify-center gap-2 px-4 py-3 border-ui border-(--accent-primary) text-(--accent-primary) bg-transparent rounded-lg hover:bg-(--accent-primary)/10 transition-colors"
             >
               <Plus size={16} />
               {t('notes.createNewNote')}

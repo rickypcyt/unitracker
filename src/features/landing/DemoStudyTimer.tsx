@@ -201,7 +201,7 @@ const DemoStudyTimer: FC = () => {
               maxLength={60}
               autoFocus
               placeholder={t('landing.demoSession.name', { defaultValue: 'Example session' })}
-              className="w-full rounded-lg border-2 border-(--border-primary) bg-transparent px-3 py-2 text-sm text-(--text-primary) placeholder:text-(--text-secondary)/60 focus:border-(--accent-primary) focus:outline-none"
+              className="w-full rounded-lg border-ui border-(--border-primary) bg-transparent px-3 py-2 text-sm text-(--text-primary) placeholder:text-(--text-secondary)/60 focus:border-(--accent-primary) focus:outline-none"
             />
           </label>
           <div>
@@ -216,7 +216,7 @@ const DemoStudyTimer: FC = () => {
                 onChange={(e) => setSessionAssignment(e.target.value)}
                 maxLength={40}
                 placeholder="Mathematics"
-                className="w-full rounded-lg border-2 border-(--border-primary) bg-transparent px-3 py-2 text-sm text-(--text-primary) placeholder:text-(--text-secondary)/60 focus:border-(--accent-primary) focus:outline-none"
+                className="w-full rounded-lg border-ui border-(--border-primary) bg-transparent px-3 py-2 text-sm text-(--text-primary) placeholder:text-(--text-secondary)/60 focus:border-(--accent-primary) focus:outline-none"
               />
             </label>
             <div className="mt-2 flex flex-wrap gap-1.5">
@@ -241,13 +241,13 @@ const DemoStudyTimer: FC = () => {
             <button
               type="button"
               onClick={() => setPhase('idle')}
-              className="flex-1 rounded-lg border-2 border-(--border-primary) px-3 py-2 text-xs font-semibold text-(--text-primary) transition-colors hover:bg-(--bg-secondary)"
+              className="flex-1 rounded-lg border-ui border-(--border-primary) px-3 py-2 text-xs font-semibold text-(--text-primary) transition-colors hover:bg-(--bg-secondary)"
             >
               {t('common.cancel')}
             </button>
             <button
               type="submit"
-              className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border-2 border-(--accent-primary) px-3 py-2 text-xs font-semibold text-(--accent-primary) transition-colors hover:bg-(--accent-primary)/10"
+              className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border-ui border-(--accent-primary) px-3 py-2 text-xs font-semibold text-(--accent-primary) transition-colors hover:bg-(--accent-primary)/10"
             >
               <Play size={14} />
               {t('landing.demoSession.start', { defaultValue: 'Start' })}
@@ -272,14 +272,14 @@ const DemoStudyTimer: FC = () => {
           <div className="flex flex-wrap items-center justify-center gap-2">
             <Link
               to="/login"
-              className="rounded-lg border-2 border-(--accent-primary) px-4 py-1.5 text-xs font-semibold text-(--accent-primary) transition-colors hover:bg-(--accent-primary)/10"
+              className="rounded-lg border-ui border-(--accent-primary) px-4 py-1.5 text-xs font-semibold text-(--accent-primary) transition-colors hover:bg-(--accent-primary)/10"
             >
               {t('landing.demoSession.cta', { defaultValue: 'Sign up' })}
             </Link>
             <button
               type="button"
               onClick={cancel}
-              className="rounded-lg border-2 border-(--border-primary) px-4 py-1.5 text-xs font-semibold text-(--text-primary) transition-colors hover:bg-(--bg-secondary)"
+              className="rounded-lg border-ui border-(--border-primary) px-4 py-1.5 text-xs font-semibold text-(--text-primary) transition-colors hover:bg-(--bg-secondary)"
             >
               {t('landing.demoSession.again', { defaultValue: 'Try again' })}
             </button>
@@ -400,7 +400,7 @@ const DemoStudyTimer: FC = () => {
               <button
                 type="button"
                 onClick={() => setPhase('setup')}
-                className="mx-1 shrink-0 whitespace-nowrap rounded-lg border-2 border-(--accent-primary) px-4 py-1.5 text-xs font-semibold text-(--accent-primary) transition-colors hover:bg-(--accent-primary)/10"
+                className="mx-1 shrink-0 whitespace-nowrap rounded-lg border-ui border-(--accent-primary) px-4 py-1.5 text-xs font-semibold text-(--accent-primary) transition-colors hover:bg-(--accent-primary)/10"
               >
                 {t('session.studyTimer.startNewSession')}
               </button>

@@ -145,7 +145,7 @@ function SoundControl({
 
           <ReactSlider
             className="h-2 w-full bg-(--border-primary) rounded-full"
-            thumbClassName={`h-5 w-5 rounded-full ${theme.thumb} border-2 border-(--bg-primary) shadow-md cursor-pointer -translate-y-1.5 transition-transform hover:scale-110 focus:outline-none`}
+            thumbClassName={`h-5 w-5 rounded-full ${theme.thumb} border-ui border-(--bg-primary) shadow-md cursor-pointer -translate-y-1.5 transition-transform hover:scale-110 focus:outline-none`}
             trackClassName="h-2 rounded-full"
             renderTrack={(
               props: { key?: React.Key } & React.HTMLProps<HTMLDivElement>,

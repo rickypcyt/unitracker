@@ -135,7 +135,7 @@ const AutocompleteInput: React.FC<AutocompleteInputProps> = ({
         onBlur={() => setTimeout(() => setShowSuggestions(false), 100)}
         onKeyDown={handleKeyDown}
         placeholder={placeholder}
-        className={`w-full px-3 py-2 bg-(--bg-primary) border-2 ${
+        className={`w-full px-3 py-2 bg-(--bg-primary) border-ui ${
           error ? 'border-red-500' : 'border-(--border-primary)'
         } rounded-lg text-(--text-primary) placeholder-(--text-secondary) focus:outline-none focus:border-(--accent-primary) transition-all resize-none overflow-hidden leading-6 ${inputClassName}`}
         autoComplete="off"
@@ -144,7 +144,7 @@ const AutocompleteInput: React.FC<AutocompleteInputProps> = ({
       {showSuggestions && filtered.length > 0 && (
         <ul
           ref={listRef}
-          className="absolute z-9999 mt-1 w-full bg-(--bg-primary) border-2 border-(--border-primary) rounded-lg shadow-lg max-h-48 overflow-y-auto"
+          className="absolute z-9999 mt-1 w-full bg-(--bg-primary) border-ui border-(--border-primary) rounded-lg shadow-lg max-h-48 overflow-y-auto"
         >
           {filtered.map((suggestion, idx) => (
             <li
@@ -152,7 +152,7 @@ const AutocompleteInput: React.FC<AutocompleteInputProps> = ({
               key={suggestion}
               className={`px-4 py-2 cursor-pointer select-none ${
                 idx === activeIndex
-                  ? 'text-(--accent-primary) border-l-2 border-(--accent-primary)'
+                  ? 'text-(--accent-primary) border-l-ui border-(--accent-primary)'
                   : 'text-(--text-primary) hover:bg-(--bg-secondary)'
               }`}
               onMouseDown={() => handleSuggestionClick(suggestion)}

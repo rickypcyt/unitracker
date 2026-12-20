@@ -103,7 +103,7 @@ export const TaskListMenu: React.FC<TaskListMenuProps> = ({
     position: 'fixed',
     left: menuPosition?.x ?? contextMenu.x,
     top: menuPosition?.y ?? contextMenu.y,
-    border: '2px solid var(--border-primary)',
+    border: 'var(--ui-border-width) solid var(--border-primary)',
     boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)'
   }}>
       <div className="space-y-1">

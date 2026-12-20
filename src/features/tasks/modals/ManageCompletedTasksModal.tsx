@@ -158,7 +158,7 @@ const ManageCompletedTasksModal: React.FC<ManageCompletedTasksModalProps> = ({
                               }}
                               onBlur={commitEditing}
                               autoFocus
-                              className="w-full border-b-2 border-(--accent-primary) bg-transparent text-sm font-medium text-(--text-primary) focus:outline-none"
+                              className="w-full border-b-ui border-(--accent-primary) bg-transparent text-sm font-medium text-(--text-primary) focus:outline-none"
                             /> : <p className="truncate text-sm font-medium text-(--text-primary) line-through decoration-(--text-secondary)/50">
                               {task.title}
                             </p>}

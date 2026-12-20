@@ -132,7 +132,7 @@ const AITaskForm = ({
             <textarea id="aiPrompt" ref={aiTextareaRef} value={aiPrompt} maxLength={MAX_TEXT_CHARS} onChange={e => {
             setAiPrompt(e.target.value);
             localStorage.setItem('aiPromptDraft', e.target.value);
-          }} className="w-full min-h-[150px] sm:min-h-[120px] px-3 py-2 text-sm sm:text-base bg-(--bg-primary) border-2 border-(--border-primary) rounded-lg text-(--text-primary) focus:outline-none" placeholder={'Paste your deadlines, e.g.:\n- Hand in the math exercises on the 4th\n- Biology midterm (chapters 3 and 4) on the 14th\nTasks you already have are detected and not duplicated.'} disabled={aiLoading} />
+          }} className="w-full min-h-[150px] sm:min-h-[120px] px-3 py-2 text-sm sm:text-base bg-(--bg-primary) border-ui border-(--border-primary) rounded-lg text-(--text-primary) focus:outline-none" placeholder={'Paste your deadlines, e.g.:\n- Hand in the math exercises on the 4th\n- Biology midterm (chapters 3 and 4) on the 14th\nTasks you already have are detected and not duplicated.'} disabled={aiLoading} />
             <div className="flex justify-between text-xs text-(--text-secondary) mt-1">
               <span>
                 {quota?.day_remaining !== undefined && `${quota.day_remaining} AI uses left today · ${quota.month_remaining} this month`}
@@ -144,7 +144,7 @@ const AITaskForm = ({
           {aiError && <div className="text-red-500 text-xs sm:text-sm text-center">{aiError}</div>}
 
           <div className="w-full">
-            <button type="submit" onClick={aiLoading ? handleCancelAI : handleAISubmit} disabled={false} title={aiLoading ? "Click to cancel" : "Send"} className={`w-full px-4 py-2 border-2 rounded-lg font-medium transition-colors duration-200 text-base sm:text-lg shadow-none ${aiLoading ? 'border-red-500 bg-transparent text-red-500 hover:text-red-600 focus:text-red-600' : 'border-(--accent-primary) bg-transparent text-(--accent-primary) hover:bg-transparent hover:text-(--accent-primary) focus:bg-transparent focus:text-(--accent-primary) disabled:opacity-70'}`}>
+            <button type="submit" onClick={aiLoading ? handleCancelAI : handleAISubmit} disabled={false} title={aiLoading ? "Click to cancel" : "Send"} className={`w-full px-4 py-2 border-ui rounded-lg font-medium transition-colors duration-200 text-base sm:text-lg shadow-none ${aiLoading ? 'border-red-500 bg-transparent text-red-500 hover:text-red-600 focus:text-red-600' : 'border-(--accent-primary) bg-transparent text-(--accent-primary) hover:bg-transparent hover:text-(--accent-primary) focus:bg-transparent focus:text-(--accent-primary) disabled:opacity-70'}`}>
               {aiLoading ? 'Cancel' : 'Send'}
             </button>
           </div>

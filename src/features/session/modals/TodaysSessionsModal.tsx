@@ -154,7 +154,7 @@ const SessionsModal = ({
 
         {/* Tabs */}
         <div className="flex border-b border-(--border-primary)">
-          <button onClick={() => setActiveTab('unfinished')} className={`flex-1 px-4 py-3 text-sm font-medium transition-colors ${activeTab === 'unfinished' ? 'text-(--accent-primary) border-b-2 border-(--accent-primary)' : 'text-(--text-secondary) hover:text-(--text-primary)'}`}>
+          <button onClick={() => setActiveTab('unfinished')} className={`flex-1 px-4 py-3 text-sm font-medium transition-colors ${activeTab === 'unfinished' ? 'text-(--accent-primary) border-b-ui border-(--accent-primary)' : 'text-(--text-secondary) hover:text-(--text-primary)'}`}>
             <div className="flex items-center justify-center gap-2">
               <AlertCircle size={16} />
               Unfinished
@@ -163,7 +163,7 @@ const SessionsModal = ({
                 </span>}
             </div>
           </button>
-          <button onClick={() => setActiveTab('today')} className={`flex-1 px-4 py-3 text-sm font-medium transition-colors ${activeTab === 'today' ? 'text-(--accent-primary) border-b-2 border-(--accent-primary)' : 'text-(--text-secondary) hover:text-(--text-primary)'}`}>
+          <button onClick={() => setActiveTab('today')} className={`flex-1 px-4 py-3 text-sm font-medium transition-colors ${activeTab === 'today' ? 'text-(--accent-primary) border-b-ui border-(--accent-primary)' : 'text-(--text-secondary) hover:text-(--text-primary)'}`}>
             <div className="flex items-center justify-center gap-2">
               <CheckCircle size={16} />
               Today's
@@ -188,7 +188,7 @@ const SessionsModal = ({
           <p className="text-sm mt-1">Start a new study session to begin tracking!</p>
         </>}
     </div> : <div className="space-y-3">
-      {currentSessions.map(session => <div key={session.id} className={`animate-in fade-in slide-in-from-bottom-2 duration-200 bg-(--bg-secondary) rounded-lg p-4 border-2 border-(--border-primary) ${activeTab === 'today' ? 'hover:border-(--accent-primary)/30 transition-colors cursor-pointer' : ''}`} onClick={() => activeTab === 'today' && handleContinueSession(session.id)}>
+      {currentSessions.map(session => <div key={session.id} className={`animate-in fade-in slide-in-from-bottom-2 duration-200 bg-(--bg-secondary) rounded-lg p-4 border-ui border-(--border-primary) ${activeTab === 'today' ? 'hover:border-(--accent-primary)/30 transition-colors cursor-pointer' : ''}`} onClick={() => activeTab === 'today' && handleContinueSession(session.id)}>
           <div className="flex justify-between items-start">
             <div className="flex-1">
               <div className="flex items-center gap-2 mb-1">
@@ -259,11 +259,11 @@ const SessionsModal = ({
         </div>
         
         <div className="p-4 border-t border-(--border-primary) flex justify-between flex-wrap gap-2 sticky bottom-0 bg-(--bg-primary) z-10">
-          {activeTab === 'unfinished' && onFinishAllSessions && unfinishedSessions.length > 0 && <button onClick={onFinishAllSessions} className="px-4 py-2 rounded-lg border-2 border-amber-500 text-amber-500 hover:bg-amber-500/10 transition-colors">
+          {activeTab === 'unfinished' && onFinishAllSessions && unfinishedSessions.length > 0 && <button onClick={onFinishAllSessions} className="px-4 py-2 rounded-lg border-ui border-amber-500 text-amber-500 hover:bg-amber-500/10 transition-colors">
               Finish All Sessions
             </button>}
           <div className="flex space-x-3 ml-auto">
-            <button onClick={onClose} className="px-4 py-2 rounded-lg border-2 border-(--border-primary) text-(--text-primary) hover:bg-(--bg-secondary) transition-colors">
+            <button onClick={onClose} className="px-4 py-2 rounded-lg border-ui border-(--border-primary) text-(--text-primary) hover:bg-(--bg-secondary) transition-colors">
               Cancel
             </button>
             <button onClick={() => {
@@ -272,7 +272,7 @@ const SessionsModal = ({
             if (onStartNewSession) {
               onStartNewSession();
             }
-          }} className="px-4 py-2 rounded-lg border-2 border-(--accent-primary) text-(--accent-primary) hover:bg-(--accent-primary)/10 transition-colors">
+          }} className="px-4 py-2 rounded-lg border-ui border-(--accent-primary) text-(--accent-primary) hover:bg-(--accent-primary)/10 transition-colors">
               New
             </button>
           </div>

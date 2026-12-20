@@ -186,7 +186,7 @@ const ManageAssignmentsModal: React.FC<ManageAssignmentsModalProps> = ({ isOpen,
                     value={query}
                     onChange={e => setQuery(e.target.value)}
                     placeholder={t('assignments.search')}
-                    className="w-full pl-9 pr-3 py-2 rounded-lg border-2 border-(--border-primary) bg-(--bg-secondary) text-sm text-(--text-primary) placeholder-(--text-secondary) focus:outline-none focus:border-(--accent-primary)"
+                    className="w-full pl-9 pr-3 py-2 rounded-lg border-ui border-(--border-primary) bg-(--bg-secondary) text-sm text-(--text-primary) placeholder-(--text-secondary) focus:outline-none focus:border-(--accent-primary)"
                   />
                 </div>
               )}
@@ -203,7 +203,7 @@ const ManageAssignmentsModal: React.FC<ManageAssignmentsModalProps> = ({ isOpen,
                         role="option"
                         aria-selected={isSelected}
                         onClick={() => setSelected(a.name)}
-                        className={`w-full text-left rounded-xl border-2 px-3.5 py-3 transition-colors ${
+                        className={`w-full text-left rounded-xl border-ui px-3.5 py-3 transition-colors ${
                           isSelected
                             ? 'border-(--accent-primary) bg-(--accent-primary)/5'
                             : 'border-(--border-primary) hover:border-(--accent-primary)/50'
@@ -235,7 +235,7 @@ const ManageAssignmentsModal: React.FC<ManageAssignmentsModalProps> = ({ isOpen,
             </div>
 
             {/* Detail */}
-            <div className="lg:w-3/5 min-w-0 rounded-xl border-2 border-(--border-primary) p-4 sm:p-5 flex flex-col">
+            <div className="lg:w-3/5 min-w-0 rounded-xl border-ui border-(--border-primary) p-4 sm:p-5 flex flex-col">
               {current ? (
                 <>
                   <div className="flex items-start gap-2 mb-4">
@@ -251,7 +251,7 @@ const ManageAssignmentsModal: React.FC<ManageAssignmentsModalProps> = ({ isOpen,
                           maxLength={80}
                           autoFocus
                           aria-label={t('assignments.rename')}
-                          className="flex-1 min-w-0 px-3 py-1.5 rounded-lg border-2 border-(--accent-primary) bg-(--bg-secondary) text-lg font-semibold text-(--text-primary) focus:outline-none"
+                          className="flex-1 min-w-0 px-3 py-1.5 rounded-lg border-ui border-(--accent-primary) bg-(--bg-secondary) text-lg font-semibold text-(--text-primary) focus:outline-none"
                         />
                         <button type="submit" disabled={!renaming.trim()} className={`${iconButton} text-(--accent-primary) hover:bg-(--accent-primary)/10`} title={t('common.save')} aria-label={t('common.save')}>
                           <Check size={18} />

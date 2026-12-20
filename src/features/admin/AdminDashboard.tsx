@@ -209,8 +209,8 @@ const AdminDashboard = () => {
           onClick={() => setActiveTab('stats')}
           className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
             activeTab === 'stats'
-              ? 'border-2 border-(--accent-primary) text-(--accent-primary) bg-(--accent-primary)/10'
-              : 'border-2 border-(--border-primary) text-(--text-primary) hover:bg-(--bg-secondary)/30'
+              ? 'border-ui border-(--accent-primary) text-(--accent-primary) bg-(--accent-primary)/10'
+              : 'border-ui border-(--border-primary) text-(--text-primary) hover:bg-(--bg-secondary)/30'
           }`}
         >
           <TrendingUp size={16} />
@@ -220,8 +220,8 @@ const AdminDashboard = () => {
           onClick={() => setActiveTab('email')}
           className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
             activeTab === 'email'
-              ? 'border-2 border-(--accent-primary) text-(--accent-primary) bg-(--accent-primary)/10'
-              : 'border-2 border-(--border-primary) text-(--text-primary) hover:bg-(--bg-secondary)/30'
+              ? 'border-ui border-(--accent-primary) text-(--accent-primary) bg-(--accent-primary)/10'
+              : 'border-ui border-(--border-primary) text-(--text-primary) hover:bg-(--bg-secondary)/30'
           }`}
         >
           <Mail size={16} />
@@ -238,7 +238,7 @@ const AdminDashboard = () => {
         {cards.map((card) => (
           <div
             key={card.label}
-            className="bg-(--bg-secondary)/30 border-2 border-(--border-primary)/30 rounded-xl p-4 sm:p-5"
+            className="bg-(--bg-secondary)/30 border-ui border-(--border-primary)/30 rounded-xl p-4 sm:p-5"
           >
             <div className="flex items-center gap-3 mb-2">
               <div className={`w-10 h-10 rounded-lg ${card.bg} flex items-center justify-center`}>
@@ -256,7 +256,7 @@ const AdminDashboard = () => {
         {signInCards.map((card) => (
           <div
             key={card.label}
-            className="bg-(--bg-secondary)/30 border-2 border-(--border-primary)/30 rounded-xl p-4 sm:p-5"
+            className="bg-(--bg-secondary)/30 border-ui border-(--border-primary)/30 rounded-xl p-4 sm:p-5"
           >
             <div className="flex items-center gap-3 mb-2">
               <div className={`w-10 h-10 rounded-lg ${card.bg} flex items-center justify-center`}>
@@ -270,7 +270,7 @@ const AdminDashboard = () => {
       </div>
 
       {/* Chart */}
-      <div className="bg-(--bg-secondary)/20 border-2 border-(--border-primary)/30 rounded-xl p-4 sm:p-6 mb-6">
+      <div className="bg-(--bg-secondary)/20 border-ui border-(--border-primary)/30 rounded-xl p-4 sm:p-6 mb-6">
         <h2 className="text-lg font-semibold text-(--text-primary) mb-4">
           New Users (Last 30 Days)
         </h2>
@@ -301,7 +301,7 @@ const AdminDashboard = () => {
       </div>
 
       {/* Recent users table */}
-      <div className="bg-(--bg-secondary)/20 border-2 border-(--border-primary)/30 rounded-xl p-4 sm:p-6">
+      <div className="bg-(--bg-secondary)/20 border-ui border-(--border-primary)/30 rounded-xl p-4 sm:p-6">
         <h2 className="text-lg font-semibold text-(--text-primary) mb-4">
           Recent Users
         </h2>

@@ -83,7 +83,7 @@ export default function UsernameInput({
         value={username}
         onChange={handleChange}
         disabled={disabled}
-        className={`px-3 py-2 rounded-lg border-2 transition-colors bg-(--bg-secondary) border-(--border-primary) focus:border-(--accent-primary) focus:bg-(--bg-secondary) focus:outline-none ${
+        className={`px-3 py-2 rounded-lg border-ui transition-colors bg-(--bg-secondary) border-(--border-primary) focus:border-(--accent-primary) focus:bg-(--bg-secondary) focus:outline-none ${
           error
             ? 'border-red-500'
             : success

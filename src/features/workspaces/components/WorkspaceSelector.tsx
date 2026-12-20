@@ -67,7 +67,7 @@ const WorkspaceSelector: React.FC<WorkspaceSelectorProps> = ({ className = '' })
     <div className={`relative ${className}`}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between p-3 rounded-lg border-2 border-(--border-primary) bg-(--bg-secondary) hover:bg-(--bg-primary) transition-colors"
+        className="w-full flex items-center justify-between p-3 rounded-lg border-ui border-(--border-primary) bg-(--bg-secondary) hover:bg-(--bg-primary) transition-colors"
       >
         <div className="flex items-center gap-3">
           {getWorkspaceIcon(activeWorkspace?.icon || 'Briefcase', true)}
@@ -84,7 +84,7 @@ const WorkspaceSelector: React.FC<WorkspaceSelectorProps> = ({ className = '' })
             className="fixed inset-0 z-10"
             onClick={() => setIsOpen(false)}
           />
-          <div className="absolute top-full left-0 right-0 mt-1 bg-(--bg-primary) border-2 border-(--border-primary) rounded-lg shadow-lg z-20 max-h-60 overflow-y-auto">
+          <div className="absolute top-full left-0 right-0 mt-1 bg-(--bg-primary) border-ui border-(--border-primary) rounded-lg shadow-lg z-20 max-h-60 overflow-y-auto">
             {allWorkspaces.map((workspace) => (
               <button
                 key={workspace.id}

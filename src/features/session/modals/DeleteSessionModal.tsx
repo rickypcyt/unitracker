@@ -36,14 +36,14 @@ const DeleteSessionModal = ({ isOpen, onClose, onConfirm }: DeleteSessionModalPr
         <div className="flex justify-end gap-2">
           <button
             onClick={onClose}
-            className="cancel-button border-2"
+            className="cancel-button border-ui"
           >
             Cancel
           </button>
           <button
             onClick={handleConfirm}
             disabled={isDeleting}
-            className={`px-4 py-2 rounded-lg border-2 border-red-500 text-red-500 transition-colors ${
+            className={`px-4 py-2 rounded-lg border-ui border-red-500 text-red-500 transition-colors ${
               isDeleting ? 'opacity-50 cursor-not-allowed' : 'hover:bg-red-500/10'
             }`}
           >

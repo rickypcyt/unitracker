@@ -471,7 +471,7 @@ const App: FC = () => {
             color: "var(--text-primary)",
             padding: "12px 16px",
             borderRadius: "8px",
-            border: "2px solid var(--border-primary)",
+            border: "var(--ui-border-width) solid var(--border-primary)",
           },
         }}
       />

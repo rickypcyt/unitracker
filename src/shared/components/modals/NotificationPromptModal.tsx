@@ -76,7 +76,7 @@ const NotificationPromptModal = () => {
           <button
             type="button"
             onClick={handleEnable}
-            className="flex-1 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors border-2 border-(--accent-primary) text-(--accent-primary) hover:bg-(--accent-primary)/10"
+            className="flex-1 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors border-ui border-(--accent-primary) text-(--accent-primary) hover:bg-(--accent-primary)/10"
           >
             {t('notifications.title')}
           </button>

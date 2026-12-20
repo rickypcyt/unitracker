@@ -150,11 +150,11 @@ const ProfileHeader = ({ userId, email, onUsernameChange }: ProfileHeaderProps) 
           <img
             src={avatarUrl}
             alt=""
-            className="w-16 h-16 rounded-full object-cover border-2 border-(--border-primary)"
+            className="w-16 h-16 rounded-full object-cover border-ui border-(--border-primary)"
             onError={() => setBrokenUrl(avatarUrl)}
           />
         ) : (
-          <span className="w-16 h-16 rounded-full border-2 border-(--border-primary) bg-(--bg-secondary) flex items-center justify-center text-2xl font-semibold text-(--accent-primary)">
+          <span className="w-16 h-16 rounded-full border-ui border-(--border-primary) bg-(--bg-secondary) flex items-center justify-center text-2xl font-semibold text-(--accent-primary)">
             {initial}
           </span>
         )}
@@ -189,7 +189,7 @@ const ProfileHeader = ({ userId, email, onUsernameChange }: ProfileHeaderProps) 
                 type="button"
                 onClick={() => void handleSaveUsername()}
                 disabled={!draftValid || !draft || savingUsername}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 border-(--accent-primary) bg-transparent text-(--accent-primary) text-sm font-semibold hover:bg-(--accent-primary)/10 transition-colors disabled:opacity-50"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-ui border-(--accent-primary) bg-transparent text-(--accent-primary) text-sm font-semibold hover:bg-(--accent-primary)/10 transition-colors disabled:opacity-50"
               >
                 {savingUsername ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
                 {t('profile.saveUsername')}

@@ -56,7 +56,7 @@ export const CompletedTasksSection: React.FC<CompletedTasksSectionProps> = ({
     /* Floating footer island — anchored bottom-left at the same level as the
        FABs, always visible; click the header to expand the list upward */
     <div className="fixed z-40 bottom-36 left-3 right-3 sm:left-6 sm:right-auto sm:bottom-6 sm:w-[24rem]">
-      <div className="w-full bg-(--bg-secondary) rounded-xl border-2 border-(--border-primary) shadow-xl overflow-hidden">
+      <div className="w-full bg-(--bg-secondary) rounded-xl border-ui border-(--border-primary) shadow-xl overflow-hidden">
         {/* Collapsible task list sorted most recent first — expands upward */}
         <div
           className="relative hide-scrollbar max-h-[50vh] overflow-y-auto px-3"

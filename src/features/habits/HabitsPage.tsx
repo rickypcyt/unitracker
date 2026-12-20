@@ -373,7 +373,7 @@ const HabitsPage = memo(() => {
       {displayHabits.length > 0 && (
         <section
           aria-label={t('habits.title')}
-          className="mb-5 grid grid-cols-2 gap-0.5 overflow-hidden rounded-2xl border-2 border-(--border-primary) bg-(--border-primary) bg-clip-padding sm:grid-cols-4"
+          className="mb-5 grid grid-cols-2 gap-0.5 overflow-hidden rounded-2xl border-ui border-(--border-primary) bg-(--border-primary) bg-clip-padding sm:grid-cols-4"
         >
           {[
             { icon: Flame, value: stats.topStreak, label: t('habits.currentStreak'), sub: t('habits.statDays', { count: stats.topStreak }) },

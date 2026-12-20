@@ -142,6 +142,34 @@
   }
 }
 
+/*
+  UI border width: one knob for every "thick" border in the app.
+  1px = new look, 2px = previous look. Flip it here, or live with
+  <html data-borders="2"> (dev: Alt+Shift+B toggles it).
+*/
+:root {
+  --ui-border-width: 1px;
+}
+:root[data-borders='2'] {
+  --ui-border-width: 2px;
+}
+
+@utility border-ui {
+  border-width: var(--ui-border-width);
+}
+@utility border-t-ui {
+  border-top-width: var(--ui-border-width);
+}
+@utility border-b-ui {
+  border-bottom-width: var(--ui-border-width);
+}
+@utility border-l-ui {
+  border-left-width: var(--ui-border-width);
+}
+@utility border-r-ui {
+  border-right-width: var(--ui-border-width);
+}
+
 /* Custom button utilities (used with @apply) */
 @utility btn-base {
   @apply transition-colors duration-75;
@@ -677,7 +705,7 @@
   .textinput {
     @apply w-full p-3 rounded-lg text-base focus:outline-hidden;
     background-color: var(--bg-primary);
-    border: 2px solid var(--border-primary);
+    border: var(--ui-border-width) solid var(--border-primary);
     color: var(--text-primary);
     -webkit-font-smoothing: subpixel-antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -694,7 +722,7 @@
   .tasks {
     @apply p-5 rounded-xl cursor-pointer transition-colors duration-75 flex items-center justify-between text-base;
     background-color: var(--bg-secondary);
-    border: 2px solid var(--border-primary);
+    border: var(--ui-border-width) solid var(--border-primary);
     text-rendering: optimizeLegibility;
     will-change: transform;
     backface-visibility: hidden;
@@ -824,7 +852,7 @@
   }
 
   .textinput:focus {
-    border: 2px solid var(--accent-primary);
+    border: var(--ui-border-width) solid var(--accent-primary);
     box-shadow: 0px var(--accent-primary);
   }
   .infomenu:hover {
@@ -939,7 +967,7 @@
   .task-item-base {
     @apply p-5 rounded-xl cursor-pointer transition-colors duration-75;
     background-color: var(--bg-secondary);
-    border: 2px solid var(--border-primary);
+    border: var(--ui-border-width) solid var(--border-primary);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -951,7 +979,7 @@
 
   .task-item-default {
     background-color: var(--bg-secondary);
-    border: 2px solid var(--border-primary);
+    border: var(--ui-border-width) solid var(--border-primary);
     font-weight: 500;
     letter-spacing: 0.01em;
   }
@@ -963,7 +991,7 @@
 
   .task-item-active {
     background-color: var(--bg-secondary);
-    border: 2px solid;
+    border: var(--ui-border-width) solid;
     border-color: var(--accent-primary);
   }
 
@@ -1182,7 +1210,7 @@
   border-radius: 9999px;
   background-color: transparent;
   color: var(--text-secondary);
-  border: 2px solid var(--border-primary);
+  border: var(--ui-border-width) solid var(--border-primary);
   transition: all 0.2s ease;
   cursor: pointer;
 }
@@ -1206,7 +1234,7 @@
   width: 3rem;
   height: 3rem;
   color: var(--accent-primary);
-  border: 2px solid var(--accent-primary);
+  border: var(--ui-border-width) solid var(--accent-primary);
   border-radius: 9999px;
 }
 
@@ -1224,7 +1252,7 @@
   width: 3rem;
   height: 3rem;
   color: #ef4444;
-  border: 2px solid #ef4444;
+  border: var(--ui-border-width) solid #ef4444;
   border-radius: 9999px;
 }
 
@@ -1240,7 +1268,7 @@
   width: 3rem;
   height: 3rem;
   color: #22c55e;
-  border: 2px solid #22c55e;
+  border: var(--ui-border-width) solid #22c55e;
   border-radius: 9999px;
 }
 
@@ -1267,7 +1295,7 @@
   white-space: nowrap;
   background-color: transparent;
   color: var(--text-secondary);
-  border: 2px solid var(--border-primary);
+  border: var(--ui-border-width) solid var(--border-primary);
   transition: all 0.2s ease;
   cursor: pointer;
 }
@@ -1525,14 +1553,14 @@
 [data-sonner-toast].pomo-toast-break {
   background: var(--bg-primary) !important;
   color: var(--text-primary) !important;
-  border: 1.5px solid #22c55e !important;
+  border: var(--ui-border-width) solid #22c55e !important;
   box-shadow: 0 4px 24px rgba(34,197,94,0.15) !important;
   font-weight: 500 !important;
 }
 [data-sonner-toast].pomo-toast-longBreak {
   background: var(--bg-primary) !important;
   color: var(--text-primary) !important;
-  border: 1.5px solid #3b82f6 !important;
+  border: var(--ui-border-width) solid #3b82f6 !important;
   box-shadow: 0 4px 24px rgba(59,130,246,0.15) !important;
   font-weight: 500 !important;
 }
@@ -1542,7 +1570,7 @@
    ========================= */
 .dashboard-stat-card {
   background-color: var(--bg-primary);
-  border: 2px solid var(--border-primary);
+  border: var(--ui-border-width) solid var(--border-primary);
   border-radius: 0.75rem;
   padding: 0.875rem 1rem;
   display: flex;
@@ -1634,7 +1662,7 @@
 .timer-panel-drag-over {
   border-color: var(--accent-primary);
   border-style: dashed;
-  border-width: 2px;
+  border-width: var(--ui-border-width);
 }
 
 /* Panel labels */
@@ -1862,7 +1890,7 @@
 .utp-tile {
   aspect-ratio: 1 / 1;
   min-height: 13.5rem;
-  border: 2px solid color-mix(in srgb, var(--zone) 55%, transparent);
+  border: var(--ui-border-width) solid color-mix(in srgb, var(--zone) 55%, transparent);
   border-radius: 1rem;
   background: color-mix(in srgb, var(--zone) 2.5%, transparent);
 }
@@ -1953,7 +1981,7 @@
   height: 1.75rem;
   border-radius: 9999px;
   color: var(--text-secondary);
-  border: 2px solid color-mix(in srgb, var(--text-primary) 14%, transparent);
+  border: var(--ui-border-width) solid color-mix(in srgb, var(--text-primary) 14%, transparent);
   background: var(--bg-primary);
   cursor: pointer;
   transition: all 0.2s ease;
@@ -2226,7 +2254,7 @@
 .utp-body .timer-ctrl-btn-pomo,
 .utp-body .timer-ctrl-btn-countdown {
   color: var(--zone);
-  border-width: 1.5px;
+  border-width: var(--ui-border-width);
   border-color: var(--zone);
   background: color-mix(in srgb, var(--zone) 8%, transparent);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--zone) 8%, transparent);
@@ -2309,7 +2337,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid color-mix(in srgb, var(--text-primary) 14%, transparent);
+  border: var(--ui-border-width) solid color-mix(in srgb, var(--text-primary) 14%, transparent);
   color: var(--text-secondary);
   background: transparent;
   font-family: "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
@@ -2332,7 +2360,7 @@
   align-items: center;
   justify-content: center;
   color: #0A84FF;
-  border: 2px solid #0A84FF;
+  border: var(--ui-border-width) solid #0A84FF;
   background: color-mix(in srgb, #0A84FF 8%, transparent);
   transition: all 0.2s ease;
   cursor: pointer;

@@ -139,7 +139,7 @@ const MiniTimerPlayer = ({ onExpand, onClose }: MiniTimerPlayerProps) => {
         <div className="flex items-center gap-0.5 shrink-0">
           <button
             onClick={handleToggle}
-            className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center border-2 border-(--border-primary) text-(--text-primary) hover:border-(--accent-primary) hover:text-(--accent-primary) transition-colors"
+            className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center border-ui border-(--border-primary) text-(--text-primary) hover:border-(--accent-primary) hover:text-(--accent-primary) transition-colors"
             aria-label={isRunning ? t("session.studyTimer.pauseTimer") : t("session.studyTimer.resumeTimer")}
             title={isRunning ? t("session.studyTimer.pauseTimer") : t("session.studyTimer.resumeTimer")}
           >

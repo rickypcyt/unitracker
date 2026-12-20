@@ -237,7 +237,7 @@ const NoteView: React.FC<NoteViewProps> = ({
               <button
                 onClick={handleSave}
                 disabled={!hasUnsavedChanges || isSaving}
-                className="flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-1.5 sm:py-2 border-2 border-(--accent-primary) text-(--accent-primary) bg-transparent rounded-lg hover:bg-(--accent-primary)/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-xs sm:text-sm"
+                className="flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-1.5 sm:py-2 border-ui border-(--accent-primary) text-(--accent-primary) bg-transparent rounded-lg hover:bg-(--accent-primary)/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-xs sm:text-sm"
               >
                 <Save size={14} className="w-3.5 h-3.5 sm:w-4.5 sm:h-4.5" />
                 <span className="hidden xs:inline">{isSaving ? t('notes.saving') : t('common.save')}</span>
@@ -254,7 +254,7 @@ const NoteView: React.FC<NoteViewProps> = ({
                   type="text"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="w-full px-3 py-2 bg-(--bg-primary) border-2 border-(--border-primary) rounded-lg text-(--text-primary) placeholder-(--text-secondary) focus:outline-none focus:border-(--accent-primary) text-lg sm:text-xl font-bold transition-colors"
+                  className="w-full px-3 py-2 bg-(--bg-primary) border-ui border-(--border-primary) rounded-lg text-(--text-primary) placeholder-(--text-secondary) focus:outline-none focus:border-(--accent-primary) text-lg sm:text-xl font-bold transition-colors"
                   placeholder={t('notes.noteTitlePlaceholder')}
                 />
               </div>
@@ -263,14 +263,14 @@ const NoteView: React.FC<NoteViewProps> = ({
                   type="text"
                   value={assignment}
                   onChange={(e) => setAssignment(e.target.value)}
-                  className="px-3 py-2 bg-(--bg-primary) border-2 border-(--border-primary) rounded-lg text-(--text-primary) placeholder-(--text-secondary) focus:outline-none focus:border-(--accent-primary) transition-colors text-sm sm:text-base"
+                  className="px-3 py-2 bg-(--bg-primary) border-ui border-(--border-primary) rounded-lg text-(--text-primary) placeholder-(--text-secondary) focus:outline-none focus:border-(--accent-primary) transition-colors text-sm sm:text-base"
                   placeholder={t('notes.assignmentPlaceholder')}
                 />
                 <input
                   type="date"
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
-                  className="px-3 py-2 bg-(--bg-primary) border-2 border-(--border-primary) rounded-lg text-(--text-primary) focus:outline-none focus:border-(--accent-primary) transition-colors text-sm sm:text-base"
+                  className="px-3 py-2 bg-(--bg-primary) border-ui border-(--border-primary) rounded-lg text-(--text-primary) focus:outline-none focus:border-(--accent-primary) transition-colors text-sm sm:text-base"
                 />
               </div>
             </div>

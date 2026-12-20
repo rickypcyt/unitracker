@@ -178,7 +178,7 @@ const IndiaLandingPage = () => {
               <Link
                 to="/app"
                 onClick={startOnboarding}
-                className="text-[13px] font-semibold px-4 py-1.5 rounded-md transition-opacity border-2 border-(--accent-primary) text-(--accent-primary) hover:bg-(--accent-primary)/10"
+                className="text-[13px] font-semibold px-4 py-1.5 rounded-md transition-opacity border-ui border-(--accent-primary) text-(--accent-primary) hover:bg-(--accent-primary)/10"
               >
                 {t('india.nav.getStarted')}
               </Link>
@@ -205,7 +205,7 @@ const IndiaLandingPage = () => {
                 <Link
                   to="/app"
                   onClick={startOnboarding}
-                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-md font-semibold text-sm transition-opacity border-2 border-(--accent-primary) text-(--accent-primary) hover:bg-(--accent-primary)/10"
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-md font-semibold text-sm transition-opacity border-ui border-(--accent-primary) text-(--accent-primary) hover:bg-(--accent-primary)/10"
                 >
                   {t('india.hero.cta')}
                   <ArrowRight className="w-4 h-4" />
@@ -341,7 +341,7 @@ const IndiaLandingPage = () => {
               <Link
                 to="/app"
                 onClick={startOnboarding}
-                className="inline-flex items-center gap-1.5 px-6 py-3 rounded-md font-semibold text-sm transition-opacity border-2 border-(--accent-primary) text-(--accent-primary) hover:bg-(--accent-primary)/10"
+                className="inline-flex items-center gap-1.5 px-6 py-3 rounded-md font-semibold text-sm transition-opacity border-ui border-(--accent-primary) text-(--accent-primary) hover:bg-(--accent-primary)/10"
               >
                 {t('india.cta.button')}
                 <ArrowRight className="w-4 h-4" />

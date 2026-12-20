@@ -23,7 +23,7 @@ interface ProfileModalProps {
 }
 
 const sectionTitle = 'text-xs font-semibold uppercase tracking-wide text-(--text-secondary) mb-2';
-const outlineButton = 'flex items-center justify-center gap-1.5 rounded-lg border-2 border-(--accent-primary) bg-transparent text-(--accent-primary) font-semibold hover:bg-(--accent-primary)/10 transition-colors disabled:opacity-50';
+const outlineButton = 'flex items-center justify-center gap-1.5 rounded-lg border-ui border-(--accent-primary) bg-transparent text-(--accent-primary) font-semibold hover:bg-(--accent-primary)/10 transition-colors disabled:opacity-50';
 const iconButton = 'p-1.5 rounded-md transition-colors disabled:opacity-50';
 
 /**
@@ -192,7 +192,7 @@ const ProfileModal = ({ isOpen, onClose }: ProfileModalProps) => {
                 autoCapitalize="none"
                 autoCorrect="off"
                 spellCheck={false}
-                className="flex-1 min-w-0 px-3 py-2 rounded-lg border-2 border-(--border-primary) bg-(--bg-secondary) text-(--text-primary) placeholder-(--text-secondary) focus:outline-none focus:border-(--accent-primary)"
+                className="flex-1 min-w-0 px-3 py-2 rounded-lg border-ui border-(--border-primary) bg-(--bg-secondary) text-(--text-primary) placeholder-(--text-secondary) focus:outline-none focus:border-(--accent-primary)"
               />
               <button type="submit" disabled={!query.trim() || sending} className={`${outlineButton} px-4 py-2 whitespace-nowrap`}>
                 {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
@@ -209,7 +209,7 @@ const ProfileModal = ({ isOpen, onClose }: ProfileModalProps) => {
           {receivedRequests.length > 0 && (
             <section>
               <h3 className={sectionTitle}>{t('profile.requestsTitle', { count: receivedRequests.length })}</h3>
-              <ul className="space-y-1 rounded-lg border-2 border-(--accent-primary)/40 p-1">
+              <ul className="space-y-1 rounded-lg border-ui border-(--accent-primary)/40 p-1">
                 {receivedRequests.map(req => requestRow(req, 'received'))}
               </ul>
             </section>
@@ -221,7 +221,7 @@ const ProfileModal = ({ isOpen, onClose }: ProfileModalProps) => {
             {loading && friends.length === 0 ? (
               <div className="h-12 rounded-lg bg-(--bg-secondary) animate-pulse" />
             ) : friends.length === 0 ? (
-              <div className="rounded-lg border-2 border-dashed border-(--border-primary) p-4 text-center">
+              <div className="rounded-lg border-ui border-dashed border-(--border-primary) p-4 text-center">
                 <p className="text-sm text-(--text-secondary)">{t('profile.noFriends')}</p>
                 <button onClick={() => setShareOpen(true)} className={`${outlineButton} mx-auto mt-3 px-4 py-2 text-sm`}>
                   <Share2 className="w-4 h-4" />
@@ -272,7 +272,7 @@ const ProfileModal = ({ isOpen, onClose }: ProfileModalProps) => {
           <div className="border-t border-(--border-primary) pt-4">
             <button
               onClick={() => void handleLogout()}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-lg border-2 border-red-500/30 text-sm font-medium text-red-500 hover:bg-red-500/10 transition-colors"
+              className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-lg border-ui border-red-500/30 text-sm font-medium text-red-500 hover:bg-red-500/10 transition-colors"
             >
               <LogOut className="w-4 h-4" />
               {t('settings.account.logOut')}

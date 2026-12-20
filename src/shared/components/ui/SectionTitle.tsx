@@ -86,7 +86,7 @@ const SectionTitle: React.FC<SectionTitleProps> = ({
         <div
           id={tooltipId}
           role="tooltip"
-          className="fixed z-100000 pointer-events-none rounded-lg border-2 border-(--accent-primary) bg-(--bg-primary) p-3 shadow-xl"
+          className="fixed z-100000 pointer-events-none rounded-lg border-ui border-(--accent-primary) bg-(--bg-primary) p-3 shadow-xl"
           style={{
             left: anchor.left,
             top: anchor.top,

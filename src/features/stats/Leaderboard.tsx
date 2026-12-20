@@ -109,7 +109,7 @@ const Leaderboard = () => {
   return (
     <section
       aria-labelledby="leaderboard-title"
-      className="overflow-hidden rounded-2xl border-2 border-(--border-primary) bg-(--bg-secondary)"
+      className="overflow-hidden rounded-2xl border-ui border-(--border-primary) bg-(--bg-secondary)"
     >
       {/* Card header */}
       <div className="grid gap-3 border-b border-(--border-primary) px-4 py-3 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
@@ -156,7 +156,7 @@ const Leaderboard = () => {
           <p className="mb-3 text-sm text-(--text-secondary)">{t('leaderboard.error')}</p>
           <button
             onClick={() => refetch()}
-            className="rounded-lg px-4 py-2 text-sm font-semibold border-2 border-(--accent-primary) text-(--accent-primary) hover:bg-(--accent-primary)/10"
+            className="rounded-lg px-4 py-2 text-sm font-semibold border-ui border-(--accent-primary) text-(--accent-primary) hover:bg-(--accent-primary)/10"
           >
             {t('leaderboard.retry')}
           </button>

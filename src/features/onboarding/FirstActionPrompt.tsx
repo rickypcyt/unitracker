@@ -151,7 +151,7 @@ const FirstActionPrompt: React.FC = () => {
               type="button"
               onClick={() => handlePick(opt.goal)}
               autoFocus={i === 0}
-              className="flex items-center gap-3 rounded-xl border-2 border-(--border-primary)/40 bg-(--bg-secondary)/30 p-3 text-left transition-colors hover:border-(--accent-primary) hover:bg-(--accent-primary)/10 focus-visible:border-(--accent-primary) focus-visible:outline-none"
+              className="flex items-center gap-3 rounded-xl border-ui border-(--border-primary)/40 bg-(--bg-secondary)/30 p-3 text-left transition-colors hover:border-(--accent-primary) hover:bg-(--accent-primary)/10 focus-visible:border-(--accent-primary) focus-visible:outline-none"
             >
               <span className="shrink-0 w-9 h-9 rounded-lg bg-(--accent-primary)/15 flex items-center justify-center">
                 <opt.icon className="w-4 h-4 text-(--accent-primary)" />

@@ -25,14 +25,14 @@ const LoginPromptModal: React.FC<LoginPromptModalProps> = ({ isOpen, onClose }) 
               onClose();
               navigate('/login');
             }}
-            className="w-full px-4 py-2 rounded-lg transition-colors flex items-center justify-center gap-2 border-2 border-(--accent-primary) text-(--accent-primary) hover:bg-(--accent-primary)/10"
+            className="w-full px-4 py-2 rounded-lg transition-colors flex items-center justify-center gap-2 border-ui border-(--accent-primary) text-(--accent-primary) hover:bg-(--accent-primary)/10"
           >
             <LogIn size={20} />
             {t('settings.account.logIn')}
           </button>
           <button
             onClick={onClose}
-            className="w-full px-4 py-2 text-(--text-primary) rounded-lg transition-colors border-2 border-(--border-primary) hover:bg-(--bg-secondary)"
+            className="w-full px-4 py-2 text-(--text-primary) rounded-lg transition-colors border-ui border-(--border-primary) hover:bg-(--bg-secondary)"
           >
             {t('common.cancel')}
           </button>
