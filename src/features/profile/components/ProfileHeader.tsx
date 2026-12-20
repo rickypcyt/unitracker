@@ -150,11 +150,11 @@ const ProfileHeader = ({ userId, email, onUsernameChange }: ProfileHeaderProps) 
           <img
             src={avatarUrl}
             alt=""
-            className="w-16 h-16 rounded-full object-cover border-ui border-(--border-primary)"
+            className="w-16 h-16 rounded-full object-cover border-2 border-(--border-primary)"
             onError={() => setBrokenUrl(avatarUrl)}
           />
         ) : (
-          <span className="w-16 h-16 rounded-full border-ui border-(--border-primary) bg-(--bg-secondary) flex items-center justify-center text-2xl font-semibold text-(--accent-primary)">
+          <span className="w-16 h-16 rounded-full border-2 border-(--border-primary) bg-(--bg-secondary) flex items-center justify-center text-2xl font-semibold text-(--accent-primary)">
             {initial}
           </span>
         )}

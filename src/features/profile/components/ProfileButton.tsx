@@ -70,11 +70,11 @@ const ProfileButton = () => {
           <img
             src={profile.avatarUrl}
             alt=""
-            className="h-8 w-8 rounded-full object-cover border-ui border-(--accent-primary)"
+            className="h-8 w-8 rounded-full object-cover border-2 border-(--accent-primary)"
             onError={() => setBrokenUrl(profile.avatarUrl)}
           />
         ) : userId && initial ? (
-          <span className="h-8 w-8 rounded-full border-ui border-(--accent-primary) text-(--accent-primary) text-sm font-semibold flex items-center justify-center">
+          <span className="h-8 w-8 rounded-full border-2 border-(--accent-primary) text-(--accent-primary) text-sm font-semibold flex items-center justify-center">
             {initial}
           </span>
         ) : (
