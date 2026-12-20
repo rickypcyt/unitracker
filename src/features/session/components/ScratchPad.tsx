@@ -598,11 +598,14 @@ const ScratchPad = memo(() => {
       </div>
 
       {/* Body — one selectable surface: a transparent textarea over a mirror layer that draws the checkboxes */}
-      <div className="relative flex-1 min-h-[140px] overflow-hidden rounded-xl bg-(--bg-secondary)/50">
+      {/* One scroll for everything: the editor grows with its text (it never scrolls by itself) and the
+          Completed section sits right below it inside the same scroll container. */}
+      <div className="custom-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain rounded-xl bg-(--bg-secondary)/50">
+      <div className="relative min-h-[140px] shrink-0 grow">
         <div
           ref={mirrorRef}
           aria-hidden="true"
-          className="scratchpad-mono pointer-events-none absolute inset-0 overflow-hidden text-(--text-primary)"
+          className="scratchpad-mono pointer-events-none relative text-(--text-primary)"
           style={surfaceFont}
         >
           {lines.map((line, i) => {
@@ -657,9 +660,6 @@ const ScratchPad = memo(() => {
           ref={textareaRef}
           value={active}
           onChange={(e) => setActive(e.target.value)}
-          onScroll={(e) => {
-            if (mirrorRef.current) mirrorRef.current.scrollTop = e.currentTarget.scrollTop;
-          }}
           onMouseDown={handleSurfaceMouseDown}
           onMouseMove={handleSurfaceMouseMove}
           onMouseLeave={() => setHoverLine(null)}
@@ -667,47 +667,47 @@ const ScratchPad = memo(() => {
           spellCheck={false}
           placeholder={t('session.scratchpad.textPlaceholder', { defaultValue: 'Write everything you need to do. Start a line with [ ] to make it a checkbox.' })}
           aria-label={t('session.scratchpad.title')}
-          className="scratchpad-mono hide-scrollbar absolute inset-0 h-full w-full resize-none overflow-y-auto border-0 bg-transparent text-transparent caret-(--text-primary) outline-none placeholder:text-(--text-secondary)/50 selection:bg-(--accent-primary)/30 focus:outline-none"
+          className="scratchpad-mono hide-scrollbar absolute inset-0 h-full w-full resize-none overflow-hidden border-0 bg-transparent text-transparent caret-(--text-primary) outline-none placeholder:text-(--text-secondary)/50 selection:bg-(--accent-primary)/30 focus:outline-none"
           style={surfaceFont}
         />
       </div>
 
       {/* Completed: checked items live here instead of staying crossed out in the note */}
       {done.length > 0 && (
-        <div className="mt-2 shrink-0 rounded-xl border border-(--border-primary)">
+        // Keep-style: no box, just a divider, a quiet "N completed" toggle and rows that look like the editor's lines
+        <div className="mx-2 mb-2 shrink-0 border-t border-(--border-primary) pt-1">
           <button
             type="button"
             onClick={toggleShowDone}
             aria-expanded={showDone}
-            className="flex w-full items-center gap-2 px-3 py-2 select-none"
+            className="flex w-full items-center gap-1.5 rounded-lg px-1 py-1.5 text-(--text-secondary) select-none hover:text-(--text-primary)"
           >
-            <CheckCircle2 size={16} className="shrink-0 text-emerald-400" />
-            <span className="text-sm font-semibold text-emerald-400">
-              {t('session.scratchpad.completed', { defaultValue: 'Completed' })}
-            </span>
-            <span className="text-xs tabular-nums text-(--text-secondary)">{done.length}</span>
             <ChevronDown
               size={16}
-              className={`ml-auto shrink-0 text-(--text-secondary) transition-transform duration-200 ${showDone ? "rotate-180" : ""}`}
+              className={`shrink-0 transition-transform duration-200 ${showDone ? "" : "-rotate-90"}`}
             />
+            <span className="text-sm">
+              <span className="tabular-nums">{done.length}</span>{" "}
+              {t('session.scratchpad.completed', { defaultValue: 'Completed' }).toLowerCase()}
+            </span>
           </button>
           {showDone && (
-            <ul className="max-h-36 overflow-y-auto border-t border-(--border-primary) px-1 py-1 hide-scrollbar">
+            <ul>
               {done.map((line, i) => {
                 const p = parseLine(line);
                 if (p.type !== "checkbox") return null;
                 return (
-                  <li key={`${i}-${line}`} className="group flex items-center gap-2 rounded-lg px-2 py-1 hover:bg-(--bg-secondary)">
+                  <li key={`${i}-${line}`} className="group flex h-7 items-center gap-2 rounded-md pl-3 pr-1 hover:bg-(--bg-secondary)/60">
                     <button
                       type="button"
                       onClick={() => uncheckDone(i)}
-                      className="shrink-0"
+                      className="shrink-0 opacity-60 hover:opacity-100"
                       title={t('session.scratchpad.markNotDone')}
                       aria-label={t('session.scratchpad.markNotDone')}
                     >
                       <CheckCircle2 size={16} strokeWidth={2.2} className="text-(--accent-primary)" />
                     </button>
-                    <span className="scratchpad-mono min-w-0 flex-1 truncate text-sm text-(--text-secondary)">{p.text}</span>
+                    <span className="scratchpad-mono min-w-0 flex-1 truncate text-sm text-(--text-secondary)/80 line-through decoration-(--text-secondary)/50">{p.text}</span>
                     {p.doneAt && <span className="shrink-0 text-xs tabular-nums text-(--text-secondary)/70">{p.doneAt}</span>}
                     <button
                       type="button"
@@ -725,7 +725,7 @@ const ScratchPad = memo(() => {
                     <button
                       type="button"
                       onClick={() => deleteDone(i)}
-                      className="shrink-0 text-(--text-secondary) opacity-40 hover:text-red-500 group-hover:opacity-100"
+                      className="shrink-0 text-(--text-secondary) opacity-0 hover:text-red-500 group-hover:opacity-100 focus-visible:opacity-100"
                       title={t('common.delete', { defaultValue: 'Delete' })}
                       aria-label={t('common.delete', { defaultValue: 'Delete' })}
                     >
@@ -738,6 +738,7 @@ const ScratchPad = memo(() => {
           )}
         </div>
       )}
+      </div>
     </div>
   );
 });

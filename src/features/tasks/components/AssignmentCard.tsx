@@ -148,7 +148,7 @@ export const AssignmentCard = ({
                   maxLength={60}
                   autoFocus
                   aria-label="Assignment name"
-                  className="min-w-0 flex-1 rounded-md border-ui border-(--accent-primary) bg-(--bg-primary) px-2 py-1 text-(length:--t-head,14px) font-bold uppercase tracking-wider text-(--text-primary) outline-none ring-0 focus:ring-0"
+                  className="min-w-0 flex-1 rounded-md border-2 border-(--accent-primary) bg-(--bg-primary) px-2 py-1 text-(length:--t-head,14px) font-bold uppercase tracking-wider text-(--text-primary) outline-none ring-0 focus:ring-0"
                 />
                 <button
                   type="button"
