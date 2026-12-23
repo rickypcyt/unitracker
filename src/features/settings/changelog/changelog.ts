@@ -18,6 +18,40 @@ export interface ChangelogEntry {
 
 export const changelogData: ChangelogEntry[] = [
   {
+    version: "4.2.0",
+    date: "December 23, 2026",
+    time: "6:00 PM",
+    type: "minor",
+    changes: {
+      added: [
+        "Set up Pomodoro and the time limit when you start a session with a dial you turn like a clock: one full turn is an hour, and it works with the mouse wheel and trackpad. You can also click the number and type it (50 or 1:20)",
+        "Pomodoro asks for your focus time, then your break, and remembers both. Next time you see a summary with Edit, and an On/Off switch that's also remembered",
+        "Each subject has its own colour, chosen from 24, and it syncs across your devices",
+        "Settings is now one window with a side panel: your profile, workspaces, sharing, assignments, sessions and completed tasks open inside it instead of in extra windows",
+        "Scratchpad: checked lines move to a collapsible Completed section, and lines can be copied"
+      ],
+      improved: [
+        "New minimal look across the whole app: cards without grey fill, thin borders, bigger and clearer text and no animations",
+        "Tasks: square subject cards, larger task rows with a round check, and an Add task button, column count and Completed tasks floating at the bottom of the screen",
+        "Session page: Pomodoro, study timer and countdown are shown again as three cards with their rings. The study card shows your session's name, and the buttons are bigger",
+        "Redesigned Start session window: the title is optional and every field is laid out the same way",
+        "New layout for tablets, and the noise generator sits in its own square card",
+        "Stats fit on one screen, with an overview, sharper bars and a 10-row leaderboard",
+        "Redesigned Session details and Manage assignments",
+        "Notes: the formatting bar is always visible and the margins around the page are shaded",
+        "Every window now has a Close button at the bottom",
+        "The greeting shows your name right away, without a blank moment while the page loads"
+      ],
+      fixed: [
+        "Your avatar border stays the same thickness everywhere"
+      ],
+      removed: [
+        "The Pomodoro settings window: you set Pomodoro when you start a session",
+        "Search and the summary bar at the top of the Tasks page"
+      ]
+    }
+  },
+  {
     version: "4.1.0",
     date: "December 19, 2026",
     time: "5:00 PM",

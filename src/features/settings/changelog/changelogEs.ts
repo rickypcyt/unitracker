@@ -2,6 +2,37 @@ import type { ChangelogEntry } from './changelog';
 
 // Spanish translations keyed by version. Entries missing here fall back to English.
 export const changelogEs: Record<string, Pick<ChangelogEntry, 'date' | 'changes'>> = {
+  "4.2.0": {
+    date: "23 de diciembre de 2026",
+    changes: {
+      added: [
+        "Configura el Pomodoro y el límite de tiempo al iniciar una sesión con una rueda que giras como un reloj: una vuelta completa es una hora, y funciona con la rueda del ratón y el trackpad. También puedes hacer clic en el número y escribirlo (50 o 1:20)",
+        "El Pomodoro te pregunta el tiempo de concentración y luego el descanso, y recuerda los dos. La próxima vez ves un resumen con Editar y un interruptor On/Off que también se recuerda",
+        "Cada asignatura tiene su propio color, a elegir entre 24, y se sincroniza entre tus dispositivos",
+        "Ajustes es ahora una sola ventana con panel lateral: tu perfil, workspaces, compartir, asignaturas, sesiones y tareas completadas se abren dentro en vez de en ventanas aparte",
+        "Scratchpad: las líneas marcadas pasan a una sección Completadas que se puede plegar, y las líneas se pueden copiar"
+      ],
+      improved: [
+        "Nuevo aspecto minimalista en toda la app: tarjetas sin fondo gris, bordes finos, texto más grande y claro, y sin animaciones",
+        "Tareas: tarjetas de asignatura cuadradas, filas de tarea más grandes con un check redondo, y el botón de añadir tarea, el número de columnas y las tareas completadas flotando abajo de la pantalla",
+        "Página de sesión: Pomodoro, temporizador de estudio y cuenta atrás vuelven a verse como tres tarjetas con sus círculos. La de estudio muestra el nombre de tu sesión y los botones son más grandes",
+        "Ventana de iniciar sesión rediseñada: el título es opcional y todos los campos se ven igual",
+        "Nueva disposición para tablets, y el generador de ruido va en su propia tarjeta cuadrada",
+        "Las estadísticas caben en una sola pantalla, con un resumen, barras más nítidas y un ranking de 10 filas",
+        "Detalles de sesión y Gestionar asignaturas rediseñados",
+        "Notas: la barra de formato siempre está visible y los márgenes alrededor de la hoja se ven sombreados",
+        "Todas las ventanas tienen ahora un botón Cerrar abajo",
+        "El saludo muestra tu nombre al instante, sin un momento en blanco mientras carga la página"
+      ],
+      fixed: [
+        "El borde de tu avatar tiene el mismo grosor en todas partes"
+      ],
+      removed: [
+        "La ventana de ajustes del Pomodoro: ahora el Pomodoro se configura al iniciar la sesión",
+        "La búsqueda y la barra de resumen de arriba de la página de Tareas"
+      ]
+    }
+  },
   "4.1.0": {
     date: "19 de diciembre de 2026",
     changes: {
