@@ -348,7 +348,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ columnCount = 1, query
     return (
       <div className="flex items-center justify-center py-6 min-h-[20vh]">
         <div className="text-center max-w-sm">
-          <div className="mx-auto mb-4 w-16 h-16 rounded-2xl bg-(--accent-primary)/10 flex items-center justify-center">
+          <div className="mx-auto mb-4 w-16 h-16 flex items-center justify-center">
             <ClipboardCheck className="w-8 h-8 text-(--accent-primary)" />
           </div>
           <h3 className="text-xl font-bold text-(--text-primary) mb-2">
@@ -360,7 +360,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ columnCount = 1, query
           {isLoggedIn ? (
             <button
               onClick={() => window.dispatchEvent(new Event('openWorkspaceModal'))}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold active:scale-95 transition-all border-ui border-(--accent-primary) text-(--accent-primary) hover:bg-(--accent-primary)/10"
+              className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-[17px] font-semibold tracking-tight text-(--accent-primary)"
             >
               <Plus size={18} />
               Create your first workspace
@@ -383,9 +383,9 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ columnCount = 1, query
 
   if (noTasks) {
     return (
-      <div data-tour="tasks-board" className="animate-in fade-in zoom-in-95 duration-500 flex min-h-[50vh] flex-col items-center justify-center gap-6 px-4 py-6">
+      <div data-tour="tasks-board" className="flex min-h-[50vh] flex-col items-center justify-center gap-6 px-4 py-6">
         <div className="max-w-sm text-center">
-          <div className="mx-auto mb-4 w-16 h-16 rounded-2xl bg-(--accent-primary)/10 flex items-center justify-center">
+          <div className="mx-auto mb-4 w-16 h-16 flex items-center justify-center">
             <ClipboardCheck className="w-8 h-8 text-(--accent-primary)" />
           </div>
           <h3 className="text-xl sm:text-2xl font-bold text-(--text-primary) mb-2">
@@ -397,7 +397,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ columnCount = 1, query
           {isLoggedIn ? (
             <button
               onClick={() => handleAddTask(null)}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border-ui border-(--accent-primary) text-(--accent-primary) bg-transparent text-sm font-semibold hover:bg-(--accent-primary)/10 active:scale-95 transition-all"
+              className="inline-flex items-center gap-2 rounded-full px-5 py-2 text-[17px] font-semibold tracking-tight text-(--accent-primary)"
             >
               <Plus size={18} />
               Click here to create your first task
@@ -450,7 +450,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ columnCount = 1, query
       <div className="flex flex-col kanban-board" data-tour="tasks-board">
         {/* Active Tasks */}
         {/* Keyed so the entrance replays when the workspace or view changes */}
-        <div key={activeWorkspace?.id ?? 'none'} className="tasks-reveal flex-1 min-h-0">
+        <div key={activeWorkspace?.id ?? 'none'} className="flex-1 min-h-0">
             <AssignmentColumns
             incompletedByAssignment={incompletedByAssignmentForAll}
             {...(workspaceSections ? { workspaceSections } : {})}

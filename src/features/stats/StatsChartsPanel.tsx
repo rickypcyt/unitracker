@@ -1,7 +1,6 @@
-import { ArrowDownRight, ArrowUpRight, BarChart3, ChevronLeft, ChevronRight, Minus } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, ChevronLeft, ChevronRight, Minus } from 'lucide-react';
 import { lazy, memo, type ReactNode, Suspense, useMemo, useState } from 'react';
 
-import ChartCard from './ChartCard';
 
 // Recharts is heavy: load it with the chart, not with the app (or the landing page)
 const StatsChart = lazy(() => import('./StatsChart'));
@@ -63,20 +62,20 @@ interface PeriodNavProps {
 }
 
 const PeriodNav = ({ label, onPrevious, onNext, isNextDisabled }: PeriodNavProps) => (
-  <div className="flex items-center gap-1 rounded-xl border border-(--border-primary) bg-(--bg-secondary) p-1">
+  <div className="flex items-center gap-1">
     <button
       onClick={onPrevious}
-      className="flex h-8 w-8 items-center justify-center rounded-lg text-(--text-secondary)"
+      className="flex h-8 w-8 items-center justify-center rounded-full text-(--text-secondary) hover:text-(--text-primary)"
       aria-label="Previous"
     >
       <ChevronLeft size={18} />
     </button>
-    <span className="min-w-[96px] select-none text-center text-sm font-semibold text-(--text-primary) sm:min-w-[132px]">
+    <span className="min-w-[96px] select-none text-center text-[17px] font-semibold tracking-tight text-(--text-primary) sm:min-w-[140px]">
       {label}
     </span>
     <button
       onClick={onNext}
-      className="flex h-8 w-8 items-center justify-center rounded-lg text-(--text-secondary) disabled:cursor-not-allowed disabled:opacity-30"
+      className="flex h-8 w-8 items-center justify-center rounded-full text-(--text-secondary) hover:text-(--text-primary) disabled:cursor-not-allowed disabled:opacity-30"
       aria-label="Next"
       disabled={isNextDisabled}
     >
@@ -92,18 +91,14 @@ const PeriodSelector = ({
   period: 'week' | 'month' | 'year';
   onChange: (period: 'week' | 'month' | 'year') => void;
 }) => (
-  <div className="flex w-full items-center gap-1 rounded-xl bg-(--bg-secondary) p-1 sm:w-auto" role="tablist" aria-label="Chart period">
+  <div className="seg flex! w-full sm:w-auto" role="tablist" aria-label="Chart period">
     {(['week', 'month', 'year'] as const).map(option => (
       <button
         key={option}
         role="tab"
         aria-selected={period === option}
         onClick={() => onChange(option)}
-        className={`flex-1 rounded-lg px-3 py-1.5 text-sm font-semibold capitalize transition-colors sm:flex-none sm:px-4 ${
-          period === option
-            ? 'bg-(--bg-primary) text-(--text-primary) shadow-sm'
-            : 'text-(--text-secondary)'
-        }`}
+        className="seg-item flex-1 capitalize sm:flex-none"
       >
         {option}
       </button>
@@ -121,12 +116,12 @@ const fmtDuration = (minutes: number) => {
 
 /** One KPI: small label, large value, muted context line. Cells sit in a divider grid. */
 const SummaryStat = ({ label, value, sub }: { label: string; value: ReactNode; sub?: ReactNode }) => (
-  <div className="flex min-w-0 flex-col gap-1 bg-(--bg-primary) px-4 py-3">
-    <span className="truncate text-xs font-medium text-(--text-secondary)">{label}</span>
-    <span className="truncate text-2xl font-semibold leading-tight tracking-tight tabular-nums text-(--text-primary)">
+  <div className="flex min-w-0 flex-col items-center justify-center gap-0.5 px-3 py-3 text-center">
+    <span className="max-w-full truncate text-[13px] font-semibold tracking-tight text-(--text-secondary)">{label}</span>
+    <span className="max-w-full truncate text-[22px] font-semibold leading-tight tracking-tight tabular-nums text-(--text-primary)">
       {value}
     </span>
-    {sub && <span className="truncate text-xs tabular-nums text-(--text-secondary)">{sub}</span>}
+    {sub && <span className="max-w-full truncate text-[13px] tabular-nums tracking-tight text-(--text-secondary)">{sub}</span>}
   </div>
 );
 
@@ -135,13 +130,13 @@ const DeltaBadge = ({ delta }: { delta: number | null }) => {
   if (delta === null) return <span className="text-(--text-secondary)">—</span>;
   const tone =
     delta > 0
-      ? 'text-green-600 dark:text-green-400 bg-green-500/10'
+      ? 'text-green-500'
       : delta < 0
-      ? 'text-red-600 dark:text-red-400 bg-red-500/10'
-      : 'text-(--text-secondary) bg-(--bg-secondary)';
+      ? 'text-red-400'
+      : 'text-(--text-secondary)';
   const Icon = delta > 0 ? ArrowUpRight : delta < 0 ? ArrowDownRight : Minus;
   return (
-    <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xl font-semibold ${tone}`}>
+    <span className={`inline-flex items-center gap-1 ${tone}`}>
       <Icon size={18} strokeWidth={2.5} />
       {delta > 0 ? '+' : delta < 0 ? '−' : ''}
       {Math.abs(delta)}%
@@ -297,30 +292,19 @@ const StatsChartsPanel = memo(() => {
   })();
 
   return (
-    <div className="w-full">
-      <ChartCard
-        paddingClass="p-3 sm:p-4"
-        isDemo={isDemo}
-        header={
-          <div className="grid w-full gap-3 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
-            <div className="flex items-center gap-2">
-              <BarChart3 size={16} className="text-(--accent-primary)" />
-              <h3 className="text-sm font-bold uppercase tracking-wider text-(--text-secondary)">Charts</h3>
-            </div>
-            <PeriodSelector period={period} onChange={setPeriod} />
-            <div className="flex sm:justify-self-end">
-              <PeriodNav
-                label={chartLabel}
-                onPrevious={handlePrevious}
-                onNext={handleNext}
-                isNextDisabled={isNextDisabled}
-              />
-            </div>
-          </div>
-        }
-      >
+    <section aria-label="Charts" className={`flex min-h-0 flex-col overflow-hidden rounded-3xl border border-(--text-primary)/15 ${isDemo ? 'ring-2 ring-inset ring-blue-500/20' : ''}`}>
+      {/* Header: period selector · navigation (no title) */}
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-(--text-primary)/10 px-3 py-2.5 sm:px-4">
+        <PeriodSelector period={period} onChange={setPeriod} />
+        <PeriodNav
+          label={chartLabel}
+          onPrevious={handlePrevious}
+          onNext={handleNext}
+          isNextDisabled={isNextDisabled}
+        />
+      </div>
         {/* Summary: KPI strip with hairline dividers (same language as the Study time card) */}
-        <div className="mb-4 grid grid-cols-2 gap-0.5 overflow-hidden rounded-xl border-ui border-(--border-primary) bg-(--border-primary) bg-clip-padding lg:grid-cols-4">
+        <div className="-mr-px grid shrink-0 grid-cols-2 border-b border-(--text-primary)/10 *:border-r *:border-(--text-primary)/10 max-lg:*:border-b lg:grid-cols-4">
           <SummaryStat
             label="Total focus"
             value={fmtDuration(summary.total)}
@@ -343,18 +327,20 @@ const StatsChartsPanel = memo(() => {
           />
         </div>
         {/* Fallback keeps the chart's height so the card doesn't jump when it loads */}
-        <Suspense fallback={<div className="mt-2 mb-2 h-56 w-full sm:h-64 lg:h-72" />}>
+        <div className="flex min-h-0 flex-1 flex-col px-3 pt-3 pb-3 sm:px-4">
+        <Suspense fallback={<div className="h-56 w-full sm:h-64 lg:h-full" />}>
           <StatsChart
             period={period}
             data={chartData}
             title={chartLabel}
             accentColor={accentColor}
             customTitle={<></>}
+            fill
             {...(chartTicks ? { xAxisTicks: chartTicks } : {})}
           />
         </Suspense>
-      </ChartCard>
-    </div>
+        </div>
+    </section>
   );
 });
 

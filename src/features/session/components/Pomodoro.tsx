@@ -1,11 +1,10 @@
-import { Bell, BellOff, MoreVertical, Pause, Play, RefreshCw, RefreshCwOff, RotateCcw, Timer as TimerIcon } from 'lucide-react';
+import { Bell, BellOff, Pause, Play, RefreshCw, RefreshCwOff, RotateCcw, Timer as TimerIcon } from 'lucide-react';
 import TimerPanelHeader, { timerHeaderBtn } from "@/features/session/components/TimerPanelHeader";
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useAppStore, usePomodoroModes, useUiActions } from '@/store/appStore';
 
 import { POMODORO_SOUNDS } from '@/features/session/pomodoro';
 import type { PomodoroModeType } from '@/types/pomodoro';
-import PomodoroSettingsModal from '@/features/session/modals/PomodoroSettingsModal';
 import { getLocalDateString } from '@/shared/utils/dateUtils';
 import { requestDesktopPermission, showDesktopNotification } from '@/shared/utils/desktopNotifications';
 import { supabase } from '@/lib/supabaseClient';
@@ -263,7 +262,6 @@ const Pomodoro: React.FC<PomodoroProps> = ({ hideHeader = false, hideControls = 
   // Use Zustand store for modes
   const modes = usePomodoroModes();
   const [pomoState, setLocalPomoState] = useState<LocalPomoState>(() => loadLocalPomoState(fresh));
-  const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
   const [lastSyncTimestamp, setLastSyncTimestamp] = useState<number | null>(null);
   const [localResetKey, setLocalResetKey] = useState(0);
   const [isCounting, setIsCounting] = useState(false); // Prevent double counting
@@ -278,12 +276,6 @@ const Pomodoro: React.FC<PomodoroProps> = ({ hideHeader = false, hideControls = 
     workSessionsRef.current = pomoState.workSessionsCompleted;
   }, [pomoState.workSessionsCompleted]);
 
-  // Listen for settings open from UnifiedTimer
-  useEffect(() => {
-    const handler = () => setIsSettingsModalOpen(true);
-    window.addEventListener("pomodoro-open-settings", handler);
-    return () => window.removeEventListener("pomodoro-open-settings", handler);
-  }, []);
   // const [pomodorosTodayLocal, setPomodorosTodayLocal] = useState(() =>
   //   parseInt(localStorage.getItem(`pomodoroDailyCount_${getLocalDateString()}`) || '0', 10)
   // ); // Not used
@@ -840,7 +832,6 @@ const Pomodoro: React.FC<PomodoroProps> = ({ hideHeader = false, hideControls = 
       }
       return newState;
     });
-    setIsSettingsModalOpen(false);
   }, [modes, updatePomodoroMode]);
   const handleTimeAdjustment = useCallback(async (adjustment: number) => {
     const now = Date.now();
@@ -909,6 +900,20 @@ const Pomodoro: React.FC<PomodoroProps> = ({ hideHeader = false, hideControls = 
   // EVENT LISTENERS
   // ============================================================================
 
+  // Work length picked in "Start session" (rotary dial): use a preset with that work length if one
+  // exists (keeping the current breaks when possible), otherwise save it as the Custom mode.
+  useEventListener('setPomodoroWork', useCallback((event: CustomEvent<{ seconds: number; breakSeconds?: number }>) => {
+    const seconds = event.detail?.seconds;
+    if (!seconds || seconds <= 0) return;
+    const current = modes[pomoState.modeIndex] ?? modes[0];
+    const brk = event.detail?.breakSeconds && event.detail.breakSeconds > 0 ? event.detail.breakSeconds : current?.break ?? 300;
+    if (current?.work === seconds && current?.break === brk) return;
+    const customIndex = modes.length - 1;
+    // Long breaks aren't asked for: a preset matches on focus + break alone
+    const presetIndex = modes.findIndex((m, i) => i < customIndex && m.work === seconds && m.break === brk);
+    if (presetIndex >= 0) handleModeChange(presetIndex);
+    else handleSaveCustomMode({ work: seconds, break: brk, longBreak: current?.longBreak ?? 900 });
+  }, [modes, pomoState.modeIndex, handleModeChange, handleSaveCustomMode]));
   useEventListener('startPomodoro', handleStart);
   useEventListener('stopPomodoro', handleStop);
   useEventListener('resetPomodoro', handleReset);
@@ -1289,9 +1294,6 @@ const Pomodoro: React.FC<PomodoroProps> = ({ hideHeader = false, hideControls = 
           title="Pomodoro"
           tooltip="The Pomodoro Technique is a time management method that uses focused work sessions (typically 25 minutes) followed by short breaks."
         >
-          <button onClick={() => setIsSettingsModalOpen(true)} className={timerHeaderBtn} aria-label="Configure pomodoro" title="Options">
-            <MoreVertical size={18} />
-          </button>
           <button onClick={toggleAlarm} className={timerHeaderBtn} title={alarmEnabled ? 'Disable alarm sound' : 'Enable alarm sound'} aria-label="Toggle alarm sound">
             {alarmEnabled ? <Bell size={18} /> : <BellOff size={18} />}
           </button>
@@ -1310,7 +1312,6 @@ const Pomodoro: React.FC<PomodoroProps> = ({ hideHeader = false, hideControls = 
           const secs = roundedSeconds % 60;
           const modeDuration = currentModeConfig?.[pomoState.currentMode] || (pomoState.currentMode === 'break' ? 600 : pomoState.currentMode === 'longBreak' ? 1800 : 3000);
           const progress = Math.max(0, Math.min(1, 1 - pomoState.timeLeft / modeDuration));
-          const isBreak = pomoState.currentMode !== 'work';
           const isPaused = pomoState.manuallyPaused;
           // Paused and not synced to the study timer: show it greyed out, like disabled
           const ringColor = isPaused && !syncPomodoroWithTimer ? 'var(--text-secondary)' : '#ef4444';
@@ -1325,27 +1326,25 @@ const Pomodoro: React.FC<PomodoroProps> = ({ hideHeader = false, hideControls = 
                 </button>
               )}
               <svg className="w-full h-full -rotate-90" viewBox="0 0 120 120">
-                <circle cx="60" cy="60" r={radius} fill="none" stroke="var(--border-primary)" strokeWidth="5" opacity="0.5" />
+                <circle cx="60" cy="60" r={radius} fill="none" stroke="var(--text-primary)" strokeOpacity="0.1" strokeWidth="5" />
                 <circle
                   cx="60" cy="60" r={radius} fill="none"
                   stroke={ringColor} strokeWidth="5" strokeLinecap="round"
-                  strokeDasharray={isPaused ? circumference * 0.25 : circumference}
-                  strokeDashoffset={isPaused ? circumference * 0.5 : circumference * (1 - progress)}
-                  className={`transition-[stroke-dasharray,stroke-dashoffset] duration-300 ${isPaused ? 'animate-spin origin-center' : isBreak ? 'pomo-ring-pulse' : ''}`}
-                  style={{ transformOrigin: '60px 60px', animationDuration: isPaused ? '2s' : undefined }}
+                  strokeDasharray={circumference}
+                  strokeDashoffset={circumference * (1 - progress)}
                 />
               </svg>
-              <div className={`absolute inset-0 flex flex-col items-center justify-center ${isBreak && !isPaused ? 'pomo-text-breath' : ''}`}>
+              <div className={`absolute inset-0 flex flex-col items-center justify-center`}>
                 <div className="flex items-center gap-0.5">
-                  <span className="text-lg font-mono font-bold tabular-nums leading-none" style={{ color: ringColor }}>
+                  <span className="text-lg font-mono font-semibold tabular-nums leading-none text-(--text-primary)">
                     {hrs.toString().padStart(2, '0')}
                   </span>
-                  <span className="text-base font-mono font-bold leading-none" style={{ color: ringColor }}>:</span>
-                  <span className="text-lg font-mono font-bold tabular-nums leading-none" style={{ color: ringColor }}>
+                  <span className="text-base font-mono font-semibold leading-none text-(--text-secondary)/60">:</span>
+                  <span className="text-lg font-mono font-semibold tabular-nums leading-none text-(--text-primary)">
                     {mins.toString().padStart(2, '0')}
                   </span>
-                  <span className="text-base font-mono font-bold leading-none" style={{ color: ringColor }}>:</span>
-                  <span className="text-lg font-mono font-bold tabular-nums leading-none" style={{ color: ringColor }}>
+                  <span className="text-base font-mono font-semibold leading-none text-(--text-secondary)/60">:</span>
+                  <span className="text-lg font-mono font-semibold tabular-nums leading-none text-(--text-primary)">
                     {secs.toString().padStart(2, '0')}
                   </span>
                 </div>
@@ -1366,9 +1365,9 @@ const Pomodoro: React.FC<PomodoroProps> = ({ hideHeader = false, hideControls = 
             </div>
             <div className="flex items-center gap-1 shrink-0">
               {!isPomodoroRunning ? <button onClick={() => handleStart()} className="timer-ctrl-btn timer-ctrl-btn-pomo" aria-label="Start timer">
-                  <Play size={18} />
+                  <Play size={24} fill="currentColor" className="ml-0.5" />
                 </button> : <button onClick={() => handleStop()} className="timer-ctrl-btn timer-ctrl-btn-pomo" aria-label="Pause timer">
-                  <Pause size={18} />
+                  <Pause size={24} fill="currentColor" />
                 </button>}
             </div>
             <div className="flex gap-1 shrink-0">
@@ -1380,8 +1379,6 @@ const Pomodoro: React.FC<PomodoroProps> = ({ hideHeader = false, hideControls = 
       </div>}
 
       
-      {/* Settings Modal */}
-      <PomodoroSettingsModal isOpen={isSettingsModalOpen} onClose={() => setIsSettingsModalOpen(false)} currentModeIndex={pomoState.modeIndex} onModeChange={handleModeChange} onSaveCustomMode={handleSaveCustomMode} />
     </div>;
 };
 export default Pomodoro;

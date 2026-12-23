@@ -140,7 +140,7 @@ const ShareSessionModal = ({ isOpen, onClose, sessionTitle, durationSeconds, pom
     'flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors';
 
   return (
-    <BaseModal isOpen={isOpen} onClose={onClose} title="Share your session" maxWidth="max-w-lg">
+    <BaseModal isOpen={isOpen} onClose={onClose} title="Share your session" maxWidth="max-w-lg" closeFooter>
       {/* offscreen render target — rasterized at native size */}
       <div style={{ position: 'fixed', left: -20000, top: 0, pointerEvents: 'none' }}>
         <div ref={cardRef}>

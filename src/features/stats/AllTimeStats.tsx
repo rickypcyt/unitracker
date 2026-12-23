@@ -61,17 +61,15 @@ const AllTimeStats = () => {
   return (
     <>
       {cells.map(cell => (
-        <div key={cell.label} className="flex flex-col gap-1.5 bg-(--bg-secondary) px-4 py-4">
-          <div className="flex min-w-0 items-center gap-2">
+        <div key={cell.label} className="flex min-w-0 flex-col items-center justify-center gap-0.5 px-3 py-3.5 text-center">
+          <span className="flex max-w-full items-center justify-center gap-1.5 text-[13px] font-semibold tracking-tight text-(--text-secondary)">
             {cell.icon}
-            <span className="truncate text-xs font-semibold uppercase tracking-wide text-(--text-secondary)">
-              {cell.label}
-            </span>
-          </div>
-          <span className="text-xl font-bold leading-tight tabular-nums text-(--text-primary) sm:text-2xl">
+            <span className="truncate">{cell.label}</span>
+          </span>
+          <span className="text-[24px] font-semibold leading-tight tracking-tight tabular-nums text-(--text-primary)">
             {cell.value}
           </span>
-          <span className="text-xs tabular-nums text-(--text-secondary)">{cell.sub}</span>
+          <span className="max-w-full truncate text-[13px] tabular-nums tracking-tight text-(--text-secondary)">{cell.sub}</span>
         </div>
       ))}
 

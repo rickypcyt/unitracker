@@ -1,4 +1,4 @@
-import { Calendar, CheckCircle2, Circle, Clock, Edit2, Flame, ListChecks, Target, Trash2 } from 'lucide-react';
+import { CalendarClock, Check, Clock, Flame, Target, Trash2 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { deleteLap, updateLap } from '@/store/LapActions';
 import { format, parseISO } from 'date-fns';
@@ -90,209 +90,130 @@ const SessionDetailsModal: React.FC<SessionDetailsModalProps> = ({ session, onCl
         return format(parseISO(dateString), 'h:mm a');
     };
 
+    const CAPTION = "mb-2 px-1 text-[15px] font-semibold tracking-tight text-(--text-secondary)";
+    const FIELD = "w-full rounded-xl border-none bg-(--text-primary)/6 px-3 py-2 text-(--text-primary) outline-none ring-2 ring-inset ring-transparent focus:ring-(--accent-primary)/50 placeholder:text-(--text-secondary)/60";
+    const doneCount = sessionTasks?.filter(t => t.done).length ?? 0;
+    const stats = [
+        { icon: <Clock size={15} className="text-(--accent-primary)" />, label: 'Duration', value: formatDuration(session.duration) },
+        { icon: <Flame size={15} className="text-orange-500" />, label: 'Pomodoros', value: String(session.pomodoros_completed || 0) },
+        { icon: <Target size={15} className="text-green-500" />, label: 'Tasks done', value: String(session.tasks_completed ?? 0) },
+        { icon: <CalendarClock size={15} className="text-(--text-secondary)" />, label: 'Started', value: formatTime(session.created_at) },
+    ];
+
     return (
         <BaseModal
             isOpen={true}
             onClose={onClose}
             title="Session Details"
             maxWidth="max-w-2xl"
-            className="overflow-visible"
+            footer={
+                <div className="flex items-center justify-between gap-2">
+                    {isEditing ? <span /> : (
+                        <button onClick={handleDelete} className="flex items-center gap-2 rounded-full px-3 py-2 text-[17px] font-semibold tracking-tight text-red-500">
+                            <Trash2 size={17} /> Delete
+                        </button>
+                    )}
+                    <div className="flex items-center gap-1">
+                        {isEditing ? (
+                            <>
+                                <button onClick={() => setIsEditing(false)} className="rounded-full px-4 py-2 text-[17px] font-semibold tracking-tight text-(--text-secondary) hover:text-(--text-primary)">Cancel</button>
+                                <button onClick={handleSaveEdit} className="rounded-full px-4 py-2 text-[17px] font-semibold tracking-tight text-(--accent-primary)">Save</button>
+                            </>
+                        ) : (
+                            <>
+                                <button onClick={handleStartEditing} className="rounded-full px-4 py-2 text-[17px] font-semibold tracking-tight text-(--text-secondary) hover:text-(--text-primary)">Edit</button>
+                                <button onClick={onClose} className="rounded-full px-4 py-2 text-[17px] font-semibold tracking-tight text-(--accent-primary)">Close</button>
+                            </>
+                        )}
+                    </div>
+                </div>
+            }
         >
-            <div className="text-(--text-primary)">
-                {/* Header */}
-                <div className="bg-linear-to-r from-(--accent-primary) to-(--accent-secondary) p-4 text-white">
-                    <div className="flex items-start justify-between">
-                        <div className="flex-1">
-                            <div className="flex items-center gap-3 mb-1">
-                                <span className="text-sm font-medium bg-white/20 px-3 py-1 rounded-full">
-                                    Session #{session.session_number}
-                                </span>
+            <div className="flex flex-col gap-5 p-4 text-(--text-primary) sm:p-6">
+                {/* Header: number · date, title, subject */}
+                <div className="flex flex-col gap-1.5 px-1">
+                    <span className="text-[15px] font-semibold tracking-tight text-(--text-secondary)">
+                        Session #{session.session_number} · {formatDate(session.created_at)}
+                    </span>
+                    {isEditing ? (
+                        <input
+                            type="text"
+                            value={editedSession.name}
+                            onChange={(e) => handleEditChange('name', e.target.value)}
+                            className={`${FIELD} text-[22px] font-semibold tracking-tight`}
+                            placeholder="Session title"
+                            autoFocus
+                        />
+                    ) : (
+                        <h2 className="text-[26px] font-semibold leading-tight tracking-tight">{session.name || 'Untitled Session'}</h2>
+                    )}
+                    <span className="flex items-center gap-2 text-[17px] font-semibold tracking-tight text-(--text-secondary)">
+                        <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: session.subject_color || pickedColor || '#9CA3AF' }} />
+                        {subjectName || 'No assignment'}
+                    </span>
+                </div>
+
+                {/* Numbers: one card, centered cells with hairlines */}
+                <div className="overflow-hidden rounded-3xl border border-(--text-primary)/15">
+                    <div className="-mr-px -mb-px grid grid-cols-2 *:border-r *:border-b *:border-(--text-primary)/10 sm:grid-cols-4">
+                        {stats.map(({ icon, label, value }) => (
+                            <div key={label} className="flex min-w-0 flex-col items-center justify-center gap-0.5 px-3 py-4 text-center">
+                                <span className="flex items-center gap-1.5 text-[13px] font-semibold tracking-tight text-(--text-secondary)">{icon}{label}</span>
+                                <span className="text-[22px] font-semibold leading-tight tracking-tight tabular-nums">{value}</span>
                             </div>
-                            <h2 className="text-xl font-bold mb-1">
-                                {isEditing ? (
-                                    <input
-                                        type="text"
-                                        value={editedSession.name}
-                                        onChange={(e) => handleEditChange('name', e.target.value)}
-                                        className="bg-white/20 border-ui border-white/30 rounded-lg px-3 py-1 text-white placeholder-white/70 w-full max-w-md"
-                                        placeholder="Session title"
-                                    />
-                                ) : (
-                                    session.name || 'Untitled Session'
-                                )}
-                            </h2>
-                            <div className="flex items-center gap-2 mb-1">
-                                <div 
-                                    className="w-4 h-4 rounded-full"
-                                    style={{ backgroundColor: session.subject_color || pickedColor || '#9CA3AF' }}
-                                />
-                                <span className="text-white/90 text-sm font-medium">
-                                    {subjectName || 'No assignment'}
-                                </span>
-                            </div>
-                            <p className="text-white/90 text-sm">
-                                {formatDate(session.created_at)} • {formatTime(session.created_at)}
-                            </p>
-                        </div>
-                        <div className="flex gap-2">
-                            {isEditing ? (
-                                <div className="flex gap-2">
-                                    <button
-                                        onClick={() => setIsEditing(false)}
-                                        className="border-ui border-white/40 hover:bg-white/15 rounded-lg px-3 py-2 text-sm font-medium transition-colors"
-                                    >
-                                        Cancel
-                                    </button>
-                                    <button
-                                        onClick={handleSaveEdit}
-                                        className="border-ui border-white text-white hover:bg-white/15 rounded-lg px-3 py-2 text-sm font-semibold transition-colors"
-                                    >
-                                        Save
-                                    </button>
-                                </div>
-                            ) : (
-                                <>
-                                    <button
-                                        onClick={handleStartEditing}
-                                        className="bg-white/20 hover:bg-white/30 rounded-lg p-2 transition-colors"
-                                    >
-                                        <Edit2 size={16} />
-                                    </button>
-                                    <button
-                                        onClick={handleDelete}
-                                        className="bg-red-500/80 hover:bg-red-500 rounded-lg p-2 transition-colors"
-                                    >
-                                        <Trash2 size={16} />
-                                    </button>
-                                </>
-                            )}
-                        </div>
+                        ))}
                     </div>
                 </div>
 
-                {/* Content */}
-                <div className="p-6 space-y-6">
-                    {/* Description */}
-                    {isEditing ? (
-                        <div>
-                            <label className="block text-sm font-medium text-(--text-secondary) mb-2">
-                                Description
-                            </label>
-                            <textarea
-                                value={editedSession.description || ''}
-                                onChange={(e) => handleEditChange('description', e.target.value)}
-                                className="w-full p-3 border-ui border-(--border-primary) rounded-lg bg-(--bg-secondary) text-(--text-primary) resize-none"
-                                rows={3}
-                                placeholder="Add session description..."
-                            />
-                        </div>
-                    ) : (
-                        session.description && (
-                            <div className="bg-(--bg-secondary) rounded-lg p-4">
-                                <h3 className="text-sm font-medium text-(--text-secondary) mb-2">Description</h3>
-                                <p className="text-(--text-primary) whitespace-pre-wrap">{session.description}</p>
-                            </div>
-                        )
-                    )}
-
-                    {/* Session Information List */}
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                        <h3 className="text-lg font-semibold text-(--text-primary) mb-4 lg:col-span-2">Session Information</h3>
-                        
-                        {/* Duration */}
-                        <div className="flex items-center justify-between p-4 bg-(--bg-secondary) rounded-lg border-ui border-(--border-primary) hover:bg-(--bg-tertiary) transition-colors">
-                            <div className="flex items-center gap-3">
-                                <div className="bg-blue-100 dark:bg-blue-900/30 p-2 rounded-lg">
-                                    <Clock className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-                                </div>
-                                <div>
-                                    <div className="font-medium text-(--text-primary)">Duration</div>
-                                    <div className="text-sm text-(--text-secondary)">Total session time</div>
-                                </div>
-                            </div>
-                            <div className="text-lg font-semibold text-(--text-primary)">
-                                {formatDuration(session.duration)}
-                            </div>
-                        </div>
-
-                        {/* Tasks Completed */}
-                        <div className="flex items-center justify-between p-4 bg-(--bg-secondary) rounded-lg border-ui border-(--border-primary) hover:bg-(--bg-tertiary) transition-colors">
-                            <div className="flex items-center gap-3">
-                                <div className="bg-green-100 dark:bg-green-900/30 p-2 rounded-lg">
-                                    <Target className="w-5 h-5 text-green-600 dark:text-green-400" />
-                                </div>
-                                <div>
-                                    <div className="font-medium text-(--text-primary)">Tasks Completed</div>
-                                    <div className="text-sm text-(--text-secondary)">Tasks finished during session</div>
-                                </div>
-                            </div>
-                            <div className="text-lg font-semibold text-(--text-primary)">
-                                {session.tasks_completed}
-                            </div>
-                        </div>
-
-                        {/* Pomodoros */}
-                        <div className="flex items-center justify-between p-4 bg-(--bg-secondary) rounded-lg border-ui border-(--border-primary) hover:bg-(--bg-tertiary) transition-colors">
-                            <div className="flex items-center gap-3">
-                                <div className="bg-orange-100 dark:bg-orange-900/30 p-2 rounded-lg">
-                                    <Flame className="w-5 h-5 text-orange-600 dark:text-orange-400" />
-                                </div>
-                                <div>
-                                    <div className="font-medium text-(--text-primary)">Pomodoros Completed</div>
-                                    <div className="text-sm text-(--text-secondary)">Focus sessions completed</div>
-                                </div>
-                            </div>
-                            <div className="text-lg font-semibold text-(--text-primary)">
-                                {session.pomodoros_completed || 0}
-                            </div>
-                        </div>
-
-                        {/* Session Date */}
-                        <div className="flex items-center justify-between p-4 bg-(--bg-secondary) rounded-lg border-ui border-(--border-primary) hover:bg-(--bg-tertiary) transition-colors">
-                            <div className="flex items-center gap-3">
-                                <div className="bg-indigo-100 dark:bg-indigo-900/30 p-2 rounded-lg">
-                                    <Calendar className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
-                                </div>
-                                <div>
-                                    <div className="font-medium text-(--text-primary)">Session Date</div>
-                                    <div className="text-sm text-(--text-secondary)">When the session took place</div>
-                                </div>
-                            </div>
-                            <div className="text-lg font-semibold text-(--text-primary)">
-                                {formatDate(session.created_at)}
-                            </div>
-                        </div>
-
-                        </div>
-
-                    {/* Tasks worked on in this session */}
+                {/* Description */}
+                {isEditing ? (
                     <div>
-                        <h3 className="text-lg font-semibold text-(--text-primary) mb-3 flex items-center gap-2">
-                            <ListChecks size={18} /> Tasks this session
-                        </h3>
-                        {sessionTasks === null ? (
-                            <p className="text-sm text-(--text-secondary)">Loading…</p>
-                        ) : sessionTasks.length === 0 ? (
-                            <p className="text-sm text-(--text-secondary)">No tasks were linked to this session.</p>
-                        ) : (
-                            <ul className="space-y-2">
-                                {sessionTasks.map(task => (
-                                    <li key={task.id} className="flex items-center gap-3 p-3 bg-(--bg-secondary) rounded-lg border-ui border-(--border-primary)">
-                                        {task.done
-                                            ? <CheckCircle2 size={18} className="shrink-0 text-green-500" aria-label="Done" />
-                                            : <Circle size={18} className="shrink-0 text-(--text-secondary)" aria-label="Worked on" />}
-                                        <div className="min-w-0 flex-1">
-                                            <div className="truncate font-medium text-(--text-primary)">{task.title}</div>
-                                            {task.assignment && <div className="truncate text-xs text-(--text-secondary)">{task.assignment}</div>}
-                                        </div>
-                                        <span className={`shrink-0 text-xs font-medium ${task.done ? 'text-green-500' : 'text-(--text-secondary)'}`}>
-                                            {task.done ? 'Done' : 'Worked on'}
-                                        </span>
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
+                        <h3 className={CAPTION}>Description</h3>
+                        <textarea
+                            value={editedSession.description || ''}
+                            onChange={(e) => handleEditChange('description', e.target.value)}
+                            className={`${FIELD} min-h-24 resize-none text-[17px] tracking-tight [field-sizing:content]`}
+                            placeholder="What did you work on?"
+                        />
                     </div>
+                ) : session.description ? (
+                    <div>
+                        <h3 className={CAPTION}>Description</h3>
+                        <p className="rounded-3xl border border-(--text-primary)/15 whitespace-pre-wrap px-5 py-4 text-[17px] leading-relaxed tracking-tight">{session.description}</p>
+                    </div>
+                ) : null}
+
+                {/* Tasks worked on in this session */}
+                <div>
+                    <h3 className={`${CAPTION} flex items-baseline justify-between`}>
+                        Tasks
+                        {!!sessionTasks?.length && <span className="text-[13px] tabular-nums">{doneCount}/{sessionTasks.length} done</span>}
+                    </h3>
+                    {sessionTasks === null ? (
+                        <p className="px-1 text-[15px] tracking-tight text-(--text-secondary)">Loading…</p>
+                    ) : sessionTasks.length === 0 ? (
+                        <p className="px-1 text-[15px] tracking-tight text-(--text-secondary)">No tasks were linked to this session.</p>
+                    ) : (
+                        <ul className="divide-y divide-(--text-primary)/10 overflow-hidden rounded-3xl border border-(--text-primary)/15">
+                            {sessionTasks.map(task => (
+                                <li key={task.id} className="flex items-center gap-3 px-5 py-3.5">
+                                    <span
+                                        className={`flex size-6 shrink-0 items-center justify-center rounded-full ring-2 ring-inset ${task.done ? 'text-green-500 ring-green-500' : 'ring-(--text-primary)/20'}`}
+                                        aria-label={task.done ? 'Done' : 'Worked on'}
+                                    >
+                                        {task.done && <Check size={14} strokeWidth={3.5} />}
+                                    </span>
+                                    <div className="min-w-0 flex-1">
+                                        <div className={`truncate text-[17px] font-semibold tracking-tight ${task.done ? 'text-(--text-secondary) line-through' : ''}`}>{task.title}</div>
+                                        {task.assignment && <div className="truncate text-[14px] font-semibold tracking-tight text-(--text-secondary)">{task.assignment}</div>}
+                                    </div>
+                                    <span className={`shrink-0 text-[14px] font-semibold tracking-tight ${task.done ? 'text-green-500' : 'text-(--text-secondary)'}`}>
+                                        {task.done ? 'Done' : 'Worked on'}
+                                    </span>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
                 </div>
             </div>
         </BaseModal>

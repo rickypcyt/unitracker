@@ -268,6 +268,7 @@
     }
   },
   "common": {
+    "title": "Title",
     "save": "Save",
     "cancel": "Cancel",
     "delete": "Delete",
@@ -301,6 +302,8 @@
     "notes": "Notes",
     "analytics": "Analytics",
     "settings": "Settings",
+    "arrowHint": "Tip: use the ← → arrow keys to switch tabs",
+    "arrowHintOk": "Got it",
     "home": "UniTracker home"
   },
   "leaderboard": {
@@ -410,7 +413,13 @@
       "modifyTooltip": "Modify the task title, details, status or due date.",
       "ignoreTooltip": "Hide this task only from Pending Tasks. It is not deleted or completed. Use Restore ignored to show it again.",
       "deleteTooltip": "Delete this task. You will be asked to confirm before it is removed.",
-      "daysAgo": "{{count}} days ago"
+      "daysAgo": "{{count}} days ago",
+      "daysLeft_one": "1 day left",
+      "daysLeft_other": "{{count}} days left",
+      "overdueBy_one": "1 day overdue",
+      "overdueBy_other": "{{count}} days overdue",
+      "dueToday": "Due today",
+      "dueTomorrow": "Due tomorrow"
     },
     "scratchpad": {
       "completed": "Completed",
@@ -454,7 +463,22 @@
         }
       }
     },
+    "greeter": {
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening",
+      "night": "Good night",
+      "streak": "{{count}}-day streak — keep going",
+      "today": "{{time}} studied today",
+      "notToday": "You haven't studied today yet",
+      "week": "{{time}} this week",
+      "notThisWeek": "You haven't studied this week — last session {{count}} days ago",
+      "firstSession": "Start your first session — 25 minutes is enough"
+    },
     "studyTimer": {
+      "paused": "Paused",
+      "readyToFocus": "Ready to focus? Press play",
+      "focusing": "Focusing",
       "title": "Sessions",
       "headerTooltip": "Track your focus sessions. Start a session, pick a task, and your time is automatically logged for analytics.",
       "emptyHint": "Your sessions will appear here. Start one to track your focus time.",
@@ -502,7 +526,7 @@
       "title": "Start Session",
       "details": "Session Details",
       "sessionTitle": "Session Title",
-      "titlePlaceholder": "e.g., Algebra Homework",
+      "titlePlaceholder": "e.g. Algebra homework",
       "titleRequired": "Session title is required",
       "assignmentOptional": "Assignment (optional)",
       "assignmentPlaceholder": "e.g., Math",
@@ -657,6 +681,14 @@
     "statDays_other": "{{count}} days",
     "statWeekDone": "{{done}} of {{total}} done",
     "statAllTime": "all time",
+    "statToday": "Today",
+    "statTodaySub": "habits done",
+    "statPerfectDays": "Perfect days",
+    "statPerfectDaysSub": "all habits done, this week",
+    "statNotes": "Journal",
+    "statNotesSub": "notes this week",
+    "statActive": "Habits",
+    "statActiveSub": "being tracked",
     "daysStreak": "{{count}}d streak",
     "editHabit": "Edit {{name}}",
     "daysBest": "{{count}}d best",

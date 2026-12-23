@@ -35,9 +35,9 @@ interface SessionTaskRow {
 }
 
 const OUTCOMES: { id: Outcome; label: string; hint: string; icon: typeof CheckCircle2; active: string }[] = [
-  { id: 'done', label: 'Done', hint: 'Mark the task as completed and save it to this session', icon: CheckCircle2, active: 'border-green-500 text-green-500 bg-green-500/10' },
-  { id: 'keep', label: 'Keep working', hint: 'Still in progress: it stays as "Working on this" for your next session', icon: Play, active: 'border-(--accent-primary) text-(--accent-primary) bg-(--accent-primary)/10' },
-  { id: 'pause', label: 'Pause', hint: 'Stop working on it for now: it stays pending', icon: Pause, active: 'border-amber-500 text-amber-500 bg-amber-500/10' },
+  { id: 'done', label: 'Done', hint: 'Mark the task as completed and save it to this session', icon: CheckCircle2, active: 'text-green-500!' },
+  { id: 'keep', label: 'Keep working', hint: 'Still in progress: it stays as "Working on this" for your next session', icon: Play, active: 'text-(--accent-primary)!' },
+  { id: 'pause', label: 'Pause', hint: 'Stop working on it for now: it stays pending', icon: Pause, active: 'text-amber-500!' },
 ];
 
 const getPomodorosToday = () => {
@@ -298,11 +298,11 @@ const FinishSessionModal: React.FC<FinishSessionModalProps> = ({
                 </div>
                 {alreadyDone ? <span className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border-ui border-green-500 text-green-500 bg-green-500/10 text-sm font-medium">
                     <CheckCircle2 size={14} /> Done
-                  </span> : <div role="radiogroup" aria-label={`What happened with ${task.title}`} className="shrink-0 flex gap-1">
+                  </span> : <div role="radiogroup" aria-label={`What happened with ${task.title}`} className="seg shrink-0 text-sm!">
                     {OUTCOMES.map(o => {
                 const Icon = o.icon;
                 const selected = outcome === o.id;
-                return <button key={o.id} type="button" role="radio" aria-checked={selected} title={o.hint} onClick={() => setOutcome(task.id, o.id)} className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border-ui text-sm font-medium transition-colors ${selected ? o.active : 'border-(--border-primary) text-(--text-secondary) hover:text-(--text-primary)'}`}>
+                return <button key={o.id} type="button" role="radio" aria-checked={selected} title={o.hint} onClick={() => setOutcome(task.id, o.id)} className={`seg-item gap-1! px-2.5! py-1! ${selected ? o.active : ''}`}>
                           <Icon size={14} /> {o.label}
                         </button>;
               })}

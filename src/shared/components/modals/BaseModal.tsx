@@ -1,11 +1,18 @@
 import type { MouseEvent as ReactMouseEvent, ReactNode } from "react";
-import { useCallback, useEffect, useRef } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
+import { useTranslation } from "react-i18next";
 
-import { X } from "lucide-react";
 import { Drawer } from "vaul";
 
 import { useMediaQuery } from "@/shared/hooks/useMediaQuery";
+
+/**
+ * true: the modal is rendered in place (e.g. as a section inside Settings) instead of as a
+ * dialog: no portal, overlay, focus trap or Esc handling, and no "Close" footer. Modals opened
+ * from inside it are real dialogs again (the provider is reset for its children).
+ */
+export const EmbedModalContext = createContext(false);
 
 type BaseModalProps = {
   isOpen: boolean;
@@ -29,6 +36,14 @@ type BaseModalProps = {
   backdropBlur?: boolean;
   /** On phones, render as a draggable bottom sheet (vaul). Set false to keep the centered modal. */
   mobileSheet?: boolean;
+  /** Fixed action bar at the bottom (e.g. Cancel · Add task). It stays visible while the body
+   *  scrolls. When omitted, no footer is shown. */
+  footer?: ReactNode;
+  /** No title bar / X anymore: true adds a footer with a single "Close" button (for modals that
+   *  have no actions of their own). Ignored when `footer` is given. */
+  closeFooter?: boolean;
+  /** false: open without the entry animation (e.g. when one modal replaces another). */
+  animate?: boolean;
 };
 
 // Constants
@@ -58,21 +73,24 @@ const BaseModal = ({
   overlayClassName,
   contentClassName = "",
   hasUnsavedChanges = false,
-  showCloseButton = true,
   maxWidth = "max-w-md",
   zIndex = "z-10001",
   closeOnEsc = true,
   closeOnOverlayClick = true,
-  showHeader = true,
   fullWidthOnMd = false,
   padding = "md",
-  maxHeight = "max-h-[90vh]",
+  maxHeight = "max-h-[90dvh]",
   height = "h-auto",
   backdropBlur = true,
   mobileSheet = true,
+  animate = true,
+  footer,
+  closeFooter = false,
 }: BaseModalProps) => {
+  const { t } = useTranslation();
+  const embedded = useContext(EmbedModalContext);
   const isPhone = useMediaQuery("(max-width: 639px)");
-  const asSheet = mobileSheet && isPhone;
+  const asSheet = mobileSheet && isPhone && !embedded;
   const lastActiveElement = useRef<HTMLElement | null>(null);
   const onCloseRef = useRef(onClose);
   const hasUnsavedChangesRef = useRef(hasUnsavedChanges);
@@ -151,7 +169,7 @@ const BaseModal = ({
 
   // Modal lifecycle effects
   useEffect(() => {
-    if (asSheet || !isOpen) return; // vaul handles focus, Escape and scroll lock
+    if (asSheet || !isOpen || embedded) return; // vaul handles focus, Escape and scroll lock
 
     const id = Symbol("modal");
     modalStack.push(id);
@@ -172,7 +190,36 @@ const BaseModal = ({
       if (modalStack.length === 0) document.body.classList.remove("overflow-hidden");
       restoreFocus();
     };
-  }, [asSheet, isOpen, handleKeyDown, manageFocus, restoreFocus]);
+  }, [asSheet, isOpen, embedded, handleKeyDown, manageFocus, restoreFocus]);
+
+  // No title bar and no X: the title is only for screen readers. Actions (Cancel · Add…) go in
+  // the fixed `footer`; modals without one close with Esc, a click outside or their own buttons.
+  const footerContent = footer ?? (closeFooter ? (
+    <button type="button" onClick={onClose} className="rounded-full px-4 py-2 text-[17px] font-semibold tracking-tight text-(--accent-primary)">
+      {t("common.close", { defaultValue: "Close" })}
+    </button>
+  ) : null);
+  const footerInner = footerContent ? (
+    <div className="flex items-center justify-end gap-1">{footerContent}</div>
+  ) : null;
+
+  if (embedded) {
+    if (!isOpen) return null;
+    return (
+      <EmbedModalContext.Provider value={false}>
+        <div className={`flex h-full min-h-0 flex-col ${className}`.trim()} aria-label={title}>
+          <div className={`min-h-0 flex-1 ${padding === "none" ? "flex flex-col overflow-y-auto" : "overflow-y-auto p-4 sm:p-6"} ${contentClassName}`.trim()}>
+            {children}
+          </div>
+          {footer && (
+            <footer className="shrink-0 border-t border-(--text-primary)/10 px-3 py-2">
+              <div className="flex items-center justify-end gap-1">{footer}</div>
+            </footer>
+          )}
+        </div>
+      </EmbedModalContext.Provider>
+    );
+  }
 
   if (asSheet) {
     const sheetPadding = {
@@ -199,24 +246,15 @@ const BaseModal = ({
             className={`BaseModal fixed inset-x-0 bottom-0 ${zIndex} flex max-h-[92dvh] ${height !== "h-auto" ? height : ""} flex-col rounded-t-2xl border-t-ui border-(--border-primary) bg-(--bg-primary) shadow-xl outline-none pb-[env(safe-area-inset-bottom)] ${className}`}
           >
             <div aria-hidden className="mx-auto mt-2.5 mb-1 h-1.5 w-10 shrink-0 rounded-full bg-(--border-primary)" />
-            {showHeader ? (
-              <header className="flex items-center justify-between px-2 pb-2">
-                <div className="shrink-0 w-9" />
-                <Drawer.Title className="text-lg font-semibold text-(--text-primary) truncate flex-1 text-center">
-                  {title ?? ''}
-                </Drawer.Title>
-                {showCloseButton ? (
-                  <button type="button" onClick={handleClose} aria-label="Close modal" title="Close" className="shrink-0 p-2 rounded-md text-(--text-secondary)">
-                    <X size={22} />
-                  </button>
-                ) : <div className="shrink-0 w-9" />}
-              </header>
-            ) : (
-              <Drawer.Title className="sr-only">{title ?? 'Dialog'}</Drawer.Title>
-            )}
-            <main className={`flex-1 min-h-0 overflow-y-auto ${sheetPadding} ${contentClassName}`.trim()}>
+            <Drawer.Title className="sr-only">{title || 'Dialog'}</Drawer.Title>
+            <main className={`flex-initial min-h-0 overflow-y-auto overscroll-contain pt-2 ${sheetPadding} ${contentClassName}`.trim()}>
               {children}
             </main>
+            {footerInner && (
+              <footer className="sticky bottom-0 z-10 shrink-0 border-t border-(--text-primary)/10 bg-(--bg-primary) px-3 py-2">
+                {footerInner}
+              </footer>
+            )}
           </Drawer.Content>
         </Drawer.Portal>
       </Drawer.Root>
@@ -234,7 +272,7 @@ const BaseModal = ({
   }[padding as string] ?? padding;
 
   const overlayClasses = `
-    BaseModal modal-animate fixed inset-0 w-screen h-screen 
+    BaseModal ${animate ? 'modal-animate' : ''} fixed inset-0 w-screen h-screen 
     ${overlayClassName ?? DEFAULT_OVERLAY_CLASS} 
     flex items-center justify-center ${zIndex} 
     ${backdropBlur ? 'backdrop-blur-md' : ''} w-full px-3 sm:px-4 overflow-hidden
@@ -245,25 +283,8 @@ const BaseModal = ({
     sm:border-ui rounded-lg sm:rounded-xl 
     ${paddingClass} w-full ${maxWidth} mx-auto ${className} 
     shadow-xl ${maxHeight} ${height}
-    pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] 
-    flex flex-col
+    flex flex-col overflow-hidden
     ${fullWidthOnMd ? 'md:max-w-[85%]' : ''}
-  `.trim();
-
-  const headerClasses = `
-    relative bg-(--bg-primary) grid grid-cols-[3.5rem_1fr_3.5rem] items-center
-    p-0 mt-3 sm:mt-0 mb-2 sm:mb-4
-  `.trim();
-
-  const titleClasses = `
-    text-lg font-semibold 
-    text-(--text-primary) truncate min-w-0 text-center
-  `.trim();
-
-  const closeButtonClasses = `
-    shrink-0 mr-3 justify-self-end p-2 sm:p-2.5 rounded-md
-    text-(--text-secondary) hover:text-(--text-primary) 
-    hover:bg-(--bg-secondary)
   `.trim();
 
   return createPortal(
@@ -275,40 +296,18 @@ const BaseModal = ({
       <div
         role="dialog"
         aria-modal="true"
-        aria-labelledby={title ? "modal-title" : undefined}
+        aria-label={title || undefined}
         className={modalClasses}
         onClick={(e) => e.stopPropagation()}
       >
-        {showHeader && (
-          <header className={headerClasses}>
-            <div aria-hidden="true"></div>
-            {title ? (
-              <h2 id="modal-title" className={titleClasses}>
-                {title}
-              </h2>
-            ) : (
-              <div aria-hidden="true"></div>
-            )}
-
-            {showCloseButton ? (
-              <button
-                type="button"
-                onClick={handleClose}
-                aria-label="Close modal"
-                title="Close"
-                className={closeButtonClasses}
-              >
-                <X size={22} />
-              </button>
-            ) : (
-              <div aria-hidden="true"></div>
-            )}
-          </header>
-        )}
-
-        <main className={`flex-1 min-h-0 overflow-y-auto ${contentClassName}`.trim()}>
+        <main className={`${height !== "h-auto" ? 'flex-1' : 'flex-initial'} min-h-0 overflow-y-auto overscroll-contain ${contentClassName}`.trim()}>
           {children}
         </main>
+        {footerInner && (
+          <footer className={`sticky bottom-0 z-10 shrink-0 border-t border-(--text-primary)/10 bg-(--bg-primary) ${padding === 'none' ? 'px-3 py-2' : 'mt-3 pt-3'}`}>
+            {footerInner}
+          </footer>
+        )}
       </div>
     </div>,
     document.body

@@ -36,7 +36,7 @@ const SessionIdleCard = () => {
   }, [isLoggedIn]);
 
   return (
-    <div className="utp animate-in fade-in slide-in-from-bottom-4 duration-300 flex h-full min-h-80 w-full flex-col items-center justify-center gap-5 px-6 py-10 text-center">
+    <div className="utp flex h-full min-h-80 w-full flex-col items-center justify-center gap-5 px-6 py-10 text-center">
       <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-(--accent-primary)/10 text-(--accent-primary)">
         <Play size={28} className="translate-x-0.5" />
       </span>

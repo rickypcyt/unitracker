@@ -1117,7 +1117,8 @@ const StudyTimer = ({
         <TimerPanelHeader
           kind="study"
           icon={Clock}
-          title={t("session.studyTimer.title")}
+          // The running session's name is the timer's title; no session: the generic name
+          title={(currentSessionId && (studyState.sessionTitle || summaryData.title)) || t("session.studyTimer.title")}
           tooltip="Tracks the time of your study session. Start a session, add lap notes and finish it to save it to your stats."
         >
           {showMiniPlayerButton && (
@@ -1128,109 +1129,76 @@ const StudyTimer = ({
         </TimerPanelHeader>
       )}
 
-      {/* Timer display - circular progress ring */}
-      <div
-        className="w-full flex-1 flex flex-col items-center justify-center py-2"
-        role="timer"
-        aria-label={t("session.studyTimer.timerAria")}
-        onMouseEnter={(e) => {
-          if (!currentSessionId) return;
-          const rect = e.currentTarget.getBoundingClientRect();
-          setSessionTitleTooltip({ left: rect.left + rect.width / 2, top: rect.bottom + 8 });
-        }}
-        onMouseLeave={() => setSessionTitleTooltip(null)}
-      >
-        <div className="relative">
-        {(() => {
-          const totalSec = safeNumber(studyState.time);
-          const h = Math.floor(totalSec / 3600);
-          const m = Math.floor((totalSec % 3600) / 60);
-          const s = Math.floor(totalSec % 60);
-          const isPaused = studyState.sessionStatus === 'paused';
-          const radius = 52;
-          const circumference = 2 * Math.PI * radius;
-          const secondsInHour = totalSec % 3600;
-          const hourProgress = secondsInHour / 3600;
-          return (
+      {/* Timer display: circular ring (fills once per hour) with the time inside, like the
+          Pomodoro and countdown cards. Side buttons sit at the ring's diagonals:
+          lap + reset on the left, finish + cancel on the right. No animation. */}
+      {(() => {
+        const totalSec = safeNumber(studyState.time);
+        const h = Math.floor(totalSec / 3600);
+        const m = Math.floor((totalSec % 3600) / 60);
+        const sec = Math.floor(totalSec % 60);
+        const isPaused = !!currentSessionId && !isStudyRunningRedux;
+        const ringColor = isPaused ? 'var(--text-secondary)' : 'var(--accent-primary)';
+        const radius = 52;
+        const circumference = 2 * Math.PI * radius;
+        const hourProgress = (totalSec % 3600) / 3600;
+        return (
+          <div
+            className="flex w-full min-h-0 flex-1 flex-col items-center justify-center py-2"
+            role="timer"
+            aria-label={t("session.studyTimer.timerAria")}
+            onMouseEnter={(e) => {
+              if (!currentSessionId) return;
+              const rect = e.currentTarget.getBoundingClientRect();
+              setSessionTitleTooltip({ left: rect.left + rect.width / 2, top: rect.bottom + 8 });
+            }}
+            onMouseLeave={() => setSessionTitleTooltip(null)}
+          >
             <div className="timer-ring relative w-32 h-32">
               {currentSessionId && !isSynced && (
                 <div className="study-side-left absolute right-full top-[68%] -translate-y-1/2 mr-6 flex gap-2">
-                  <button
-                    onClick={handleLapButton}
-                    className={`timer-ctrl-btn ${lapInputOpen ? 'border-accent-primary' : ''}`}
-                    aria-label={t("session.studyTimer.addLapNote")}
-                  >
-                    <Flag size={18} className={lapInputOpen ? 'text-accent-primary' : ''} />
+                  <button onClick={handleLapButton} className={`timer-ctrl-btn ${lapInputOpen ? 'text-(--accent-primary)!' : ''}`} aria-label={t("session.studyTimer.addLapNote")} title={t("session.studyTimer.addLapNote")}>
+                    <Flag size={17} />
                   </button>
-                  <button
-                    onClick={() => reset()}
-                    className="timer-ctrl-btn"
-                    aria-label="Reset timer"
-                    title="Reset"
-                  >
-                    <RotateCcw size={18} />
+                  <button onClick={() => reset()} className="timer-ctrl-btn" aria-label="Reset timer" title="Reset">
+                    <RotateCcw size={17} />
                   </button>
                 </div>
               )}
               {currentSessionId && (
                 <div className="study-side-right absolute left-full top-[68%] -translate-y-1/2 ml-3 flex gap-2">
-                  <button
-                    onClick={openFinishModal}
-                    className="timer-ctrl-btn"
-                    aria-label={t("session.studyTimer.finishSession")}
-                  >
-                    <Check size={18} className="text-emerald-400" />
+                  <button onClick={openFinishModal} className="timer-ctrl-btn text-emerald-400!" aria-label={t("session.studyTimer.finishSession")} title={t("session.studyTimer.finishSession")}>
+                    <Check size={18} />
                   </button>
-                  <button
-                    onClick={() => updateModal("isDeleteModalOpen", true)}
-                    className="timer-ctrl-btn"
-                    aria-label={t("session.studyTimer.cancelSession")}
-                  >
-                    <X size={18} className="text-red-400" />
+                  <button onClick={() => updateModal("isDeleteModalOpen", true)} className="timer-ctrl-btn text-red-400!" aria-label={t("session.studyTimer.cancelSession")} title={t("session.studyTimer.cancelSession")}>
+                    <X size={18} />
                   </button>
                 </div>
               )}
               <svg className="w-full h-full -rotate-90" viewBox="0 0 120 120">
-                <circle cx="60" cy="60" r={radius} fill="none" stroke="var(--border-primary)" strokeWidth="5" opacity="0.5" />
-                <circle
-                  cx="60" cy="60" r={radius} fill="none"
-                  stroke="var(--accent-primary)" strokeWidth="5" strokeLinecap="round"
-                  strokeDasharray={isPaused ? circumference * 0.25 : circumference}
-                  strokeDashoffset={isPaused ? circumference * 0.5 : circumference * (1 - hourProgress)}
-                  className={`transition-all duration-300 ${isPaused ? 'animate-spin origin-center' : ''}`}
-                  style={{ transformOrigin: '60px 60px', animationDuration: isPaused ? '2s' : undefined }}
-                />
+                <circle cx="60" cy="60" r={radius} fill="none" stroke="var(--text-primary)" strokeOpacity="0.1" strokeWidth="5" />
+                {hourProgress > 0 && (
+                  <circle
+                    cx="60" cy="60" r={radius} fill="none"
+                    stroke={ringColor} strokeWidth="5" strokeLinecap="round"
+                    strokeDasharray={circumference}
+                    strokeDashoffset={circumference * (1 - hourProgress)}
+                  />
+                )}
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center">
                 <div className="flex items-center gap-0.5">
-                  <span className={`text-lg font-mono font-bold tabular-nums leading-none ${
-                    'text-(--accent-primary)'
-                  }`}>
-                    {h.toString().padStart(2, '0')}
-                  </span>
-                  <span className={`text-base font-mono font-bold leading-none ${
-                    'text-(--accent-primary)/60'
-                  }`}>:</span>
-                  <span className={`text-lg font-mono font-bold tabular-nums leading-none ${
-                    'text-(--accent-primary)'
-                  }`}>
-                    {m.toString().padStart(2, '0')}
-                  </span>
-                  <span className={`text-base font-mono font-bold leading-none ${
-                    'text-(--accent-primary)/60'
-                  }`}>:</span>
-                  <span className={`text-lg font-mono font-bold tabular-nums leading-none ${
-                    'text-(--accent-primary)'
-                  }`}>
-                    {s.toString().padStart(2, '0')}
-                  </span>
+                  <span className="font-mono font-semibold tabular-nums leading-none text-(--text-primary)">{h.toString().padStart(2, '0')}</span>
+                  <span className="font-mono font-semibold leading-none text-(--text-secondary)/60">:</span>
+                  <span className="font-mono font-semibold tabular-nums leading-none text-(--text-primary)">{m.toString().padStart(2, '0')}</span>
+                  <span className="font-mono font-semibold leading-none text-(--text-secondary)/60">:</span>
+                  <span className="font-mono font-semibold tabular-nums leading-none text-(--text-secondary)">{sec.toString().padStart(2, '0')}</span>
                 </div>
               </div>
             </div>
-          );
-        })()}
-        </div>
-      </div>
+          </div>
+        );
+      })()}
 
       {/* Session info tooltip - portal */}
       {sessionTitleTooltip && createPortal(
@@ -1279,7 +1247,7 @@ const StudyTimer = ({
       {/* Lap note input */}
       {lapInputOpen && currentSessionId && (
         <div className="w-full px-3 pb-1 shrink-0 flex items-center gap-1.5">
-          <span className="text-xs font-mono font-semibold text-accent-primary tabular-nums shrink-0">
+          <span className="text-[13px] font-semibold text-(--accent-primary) tabular-nums shrink-0">
             {formatLapElapsed(lapElapsed)}
           </span>
           <input
@@ -1294,18 +1262,18 @@ const StudyTimer = ({
               if (e.key === "Escape") setLapInputOpen(false);
             }}
             placeholder={t("session.studyTimer.lapPlaceholder")}
-            className="flex-1 min-w-0 bg-(--bg-secondary) border border-(--border-primary) rounded-md px-2 py-1 text-xs text-(--text-primary) outline-none focus:border-accent-primary"
+            className="flex-1 min-w-0 rounded-lg border-0 bg-(--text-primary)/6 px-2.5 py-1.5 text-[15px] font-medium tracking-tight text-(--text-primary) placeholder-(--text-secondary)/60 outline-none ring-1 ring-transparent focus:ring-(--accent-primary)/50"
           />
           <button
             onClick={handleSaveLap}
-            className="p-1.5 rounded-md text-accent-primary hover:bg-accent-primary/10 transition-colors"
+            className="p-1.5 rounded-md text-(--accent-primary)"
             aria-label={t("session.studyTimer.saveLap")}
           >
             <Check size={16} />
           </button>
           <button
             onClick={() => setLapInputOpen(false)}
-            className="p-1.5 rounded-md text-(--text-secondary) hover:bg-(--bg-secondary) transition-colors"
+            className="p-1.5 rounded-md text-(--text-secondary) hover:text-(--text-primary)"
             aria-label={t("session.studyTimer.cancelLap")}
           >
             <X size={16} />
@@ -1317,14 +1285,14 @@ const StudyTimer = ({
       {sessionLaps.length > 0 && (
         <div className="w-full px-3 pb-1 shrink-0 max-h-16 overflow-y-auto hide-scrollbar space-y-0.5">
           {sessionLaps.map((lap) => (
-            <div key={lap.id} className="group/lap flex items-center gap-2 text-xs leading-snug">
-              <span className="font-mono tabular-nums text-accent-primary shrink-0">
+            <div key={lap.id} className="flex items-center gap-2 text-[13px] leading-snug tracking-tight">
+              <span className="font-semibold tabular-nums text-(--accent-primary) shrink-0">
                 {formatLapElapsed(lap.elapsed_seconds)}
               </span>
               <span className="truncate text-(--text-secondary)">{lap.note}</span>
               <button
                 onClick={() => handleDeleteLap(lap.id)}
-                className="ml-auto p-1 rounded opacity-0 group-hover/lap:opacity-100 text-(--text-secondary) hover:text-red-500 transition-opacity shrink-0"
+                className="ml-auto p-1 rounded text-(--text-secondary) hover:text-red-500 shrink-0"
                 aria-label={t("session.studyTimer.deleteLap")}
               >
                 <X size={14} />
@@ -1334,34 +1302,36 @@ const StudyTimer = ({
         </div>
       )}
 
-      {/* Controls: adjustments + play/pause in a single centered row — h-16 keeps the clock aligned with the other panels */}
+      {/* Controls: -10 -5 · PLAY · +5 +10 in one row, the same as Pomodoro and countdown
+          (h-16 + mb-3 keep the three clocks aligned) */}
       {!hideControls && <div className="flex flex-nowrap justify-center items-center gap-x-2 mt-auto shrink-0 h-16 pt-2 pb-2 mb-3">
         <div className="flex gap-1 shrink-0">
-          {currentSessionId && timeAdjustmentButtons.filter(({ adjustment }) => adjustment < 0).map(({
-            adjustment,
-            label
-          }) => <button key={label} onClick={() => adjustTime(adjustment)} className="timer-adjust-btn" aria-label={t("session.studyTimer.subtractMinutes", { count: Math.abs(adjustment / 60) })} disabled={!currentSessionId}>
+          {currentSessionId && timeAdjustmentButtons.filter(({ adjustment }) => adjustment < 0).map(({ adjustment, label }) => (
+            <button key={label} onClick={() => adjustTime(adjustment)} className="timer-adjust-btn" aria-label={t("session.studyTimer.subtractMinutes", { count: Math.abs(adjustment / 60) })}>
               {label}
-            </button>)}
-        </div>
-
-        {!isSynced && (!isStudyRunningRedux ? (
-          !currentSessionId ? <button onClick={() => start(Date.now(), false)} className="mx-1 shrink-0 px-4 py-1.5 rounded-lg border-ui border-(--accent-primary) text-(--accent-primary) text-xs font-semibold whitespace-nowrap hover:bg-(--accent-primary)/10 transition-colors" aria-label={t("session.studyTimer.startNewSession")}>
-              {t("session.studyTimer.startNewSession")}
-            </button> : <button onClick={() => start(Date.now(), false)} className="timer-ctrl-btn timer-ctrl-btn-primary mx-1 shrink-0" aria-label={t("session.studyTimer.resumeTimer")}>
-              <Play size={18} />
             </button>
-        ) : <button onClick={() => pause()} className="timer-ctrl-btn timer-ctrl-btn-primary mx-1 shrink-0" aria-label={t("session.studyTimer.pauseTimer")}>
-            <Pause size={18} />
-          </button>)}
-
+          ))}
+        </div>
+        {!isSynced && (!isStudyRunningRedux ? (
+          <button
+            onClick={() => start(Date.now(), false)}
+            className="timer-ctrl-btn timer-ctrl-btn-primary shrink-0"
+            aria-label={currentSessionId ? t("session.studyTimer.resumeTimer") : t("session.studyTimer.startNewSession")}
+            title={currentSessionId ? t("session.studyTimer.resumeTimer") : t("session.studyTimer.startNewSession")}
+          >
+            <Play size={24} fill="currentColor" className="ml-0.5" />
+          </button>
+        ) : (
+          <button onClick={() => pause()} className="timer-ctrl-btn timer-ctrl-btn-primary shrink-0" aria-label={t("session.studyTimer.pauseTimer")} title={t("session.studyTimer.pauseTimer")}>
+            <Pause size={24} fill="currentColor" />
+          </button>
+        ))}
         <div className="flex gap-1 shrink-0">
-          {currentSessionId && timeAdjustmentButtons.filter(({ adjustment }) => adjustment > 0).map(({
-            adjustment,
-            label
-          }) => <button key={label} onClick={() => adjustTime(adjustment)} className="timer-adjust-btn" aria-label={t("session.studyTimer.addMinutes", { count: adjustment / 60 })} disabled={!currentSessionId}>
+          {currentSessionId && timeAdjustmentButtons.filter(({ adjustment }) => adjustment > 0).map(({ adjustment, label }) => (
+            <button key={label} onClick={() => adjustTime(adjustment)} className="timer-adjust-btn" aria-label={t("session.studyTimer.addMinutes", { count: adjustment / 60 })}>
               {label}
-            </button>)}
+            </button>
+          ))}
         </div>
       </div>}
 

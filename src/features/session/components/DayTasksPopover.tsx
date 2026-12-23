@@ -1,11 +1,10 @@
-import { CheckCircle2, Circle, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { format } from 'date-fns';
-import { useSessionTaskActions } from '@/features/session/hooks/useSessionTaskActions';
 import type { Task } from '@/schemas/task';
 
-const POPOVER_WIDTH = 260;
+const POPOVER_WIDTH = 300;
 /** Minimum distance kept between the popover and the viewport edges. */
 const VIEWPORT_MARGIN = 8;
 /** Gap between the anchor day and the popover. */
@@ -48,12 +47,8 @@ export const computePlacement = (
   return { top, left, width, ...(popoverHeight > available ? { maxHeight: available } : {}) };
 };
 
-const DayTasksPopover = ({ day, tasks, onClose, anchor }: Props) => {
-  const { busy, editTask: openEditor, toggleTask, requestDelete, modals } = useSessionTaskActions('calendar', onClose);
-  const editTask = (task: Task | null) => {
-    if (day) openEditor(task, format(day, 'yyyy-MM-dd'));
-  };
-
+/** Info only: which tasks fall on this day and whether they are done. No actions in here. */
+const DayTasksPopover = ({ day, tasks, anchor }: Props) => {
   const popoverRef = useRef<HTMLDivElement>(null);
   const [placement, setPlacement] = useState<Placement | null>(null);
 
@@ -88,60 +83,53 @@ const DayTasksPopover = ({ day, tasks, onClose, anchor }: Props) => {
   if (!day) return null;
 
   return createPortal(
-    <>
-      <div
-        ref={popoverRef}
-        role="dialog"
-        aria-label={`Tasks for ${format(day, 'MMMM d, yyyy')}`}
-        style={{
-          top: placement?.top ?? 0,
-          left: placement?.left ?? 0,
-          width: placement?.width ?? POPOVER_WIDTH,
-          maxHeight: placement?.maxHeight,
-          // Hidden until measured so it never shows up in the wrong place.
-          visibility: anchor && !placement ? 'hidden' : 'visible',
-        }}
-        className="fixed z-100000 max-h-72 overflow-y-auto rounded-xl border border-(--border-primary) bg-(--bg-primary) shadow-2xl text-left"
-      >
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-1 border-b border-(--border-primary) bg-(--bg-primary) px-3 py-1.5">
-          <h4 className="text-xs font-semibold text-(--text-primary)">
-            {format(day, 'EEE, MMM d')}
-            {tasks.length > 0 && (
-              <span className="ml-1.5 font-normal text-(--text-secondary)">· {tasks.length}</span>
-            )}
-          </h4>
-          <div className="flex items-center">
-            <button onClick={() => editTask(null)} aria-label="Add task for this day" className="p-1 rounded text-(--accent-primary) hover:bg-(--bg-secondary)"><Plus size={15} /></button>
-            <button onClick={onClose} aria-label="Close day tasks" className="p-1 rounded text-(--text-secondary) hover:bg-(--bg-secondary)"><X size={15} /></button>
-          </div>
-        </div>
-        <div className="p-1">
-          {tasks.length === 0 && <p className="px-2 py-2.5 text-xs text-(--text-secondary)">No tasks — hit + to add one.</p>}
-          {tasks.map(task => (
-            <div key={task.id} className="group relative flex items-center gap-1 rounded-md px-1 py-1 hover:bg-(--bg-secondary)">
-              <button disabled={busy !== null} onClick={() => void toggleTask(task)} aria-label={`${task.completed ? 'Reopen' : 'Complete'} ${task.title}`} className="p-0.5 shrink-0 text-(--accent-primary) disabled:opacity-50">
-                {task.completed ? <CheckCircle2 size={15} /> : <Circle size={15} />}
-              </button>
-              <div className="flex-1 min-w-0">
-                <button onClick={() => editTask(task)} title={task.title} className={`block w-full truncate text-left text-xs font-medium text-(--text-primary) ${task.completed ? 'line-through opacity-60' : ''}`}>
-                  {task.title}
-                </button>
-                {(task.assignment || task.description) && (
-                  <p className="truncate text-[11px] leading-tight text-(--text-secondary)">
-                    {task.assignment || task.description}
-                  </p>
-                )}
-              </div>
-              <div className="flex items-center shrink-0 sm:absolute sm:right-1 sm:top-1/2 sm:-translate-y-1/2 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity">
-                <button onClick={() => editTask(task)} aria-label={`Edit ${task.title}`} className="p-2 rounded text-(--text-secondary) hover:text-(--accent-primary)"><Pencil size={16} /></button>
-                <button disabled={busy !== null} onClick={() => requestDelete(task)} aria-label={`Delete ${task.title}`} className="p-2 rounded text-red-400/80 hover:text-red-400 disabled:opacity-50"><Trash2 size={16} /></button>
-              </div>
-            </div>
-          ))}
-        </div>
+    <div
+      ref={popoverRef}
+      role="tooltip"
+      aria-label={`Tasks for ${format(day, 'MMMM d, yyyy')}`}
+      style={{
+        top: placement?.top ?? 0,
+        left: placement?.left ?? 0,
+        width: placement?.width ?? POPOVER_WIDTH,
+        maxHeight: placement?.maxHeight,
+        // Hidden until measured so it never shows up in the wrong place.
+        visibility: anchor && !placement ? 'hidden' : 'visible',
+      }}
+      // Frosted card like the rest of the session page: soft gray glass, big radius, no borders
+      className="fixed z-100000 max-h-80 overflow-y-auto overscroll-contain rounded-3xl bg-[color-mix(in_srgb,var(--text-primary)_12%,var(--bg-primary))]/90 p-2 text-left shadow-[0_20px_50px_-12px_rgba(0,0,0,0.6)] backdrop-blur-xl hide-scrollbar"
+    >
+      <div className="px-2 pb-2 pt-1">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-(--accent-primary)">{format(day, 'EEEE')}</p>
+        <h4 className="text-[17px] font-semibold leading-tight tracking-tight text-(--text-primary)">
+          {format(day, 'MMMM d')}
+          {tasks.length > 0 && <span className="ml-1.5 font-normal text-(--text-secondary)">· {tasks.length}</span>}
+        </h4>
       </div>
-      {modals}
-    </>,
+      <div className="flex flex-col gap-1">
+        {tasks.length === 0 && <p className="rounded-2xl bg-(--text-primary)/6 px-3 py-2.5 text-[13px] text-(--text-secondary)">No tasks</p>}
+        {tasks.map(task => (
+          <div key={task.id} className="flex items-center gap-2.5 rounded-2xl bg-(--text-primary)/6 px-2.5 py-2">
+            {/* Status only (not a button): ring = pending, filled check = done */}
+            <span
+              aria-label={task.completed ? 'Done' : 'Pending'}
+              className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full ${
+                task.completed ? 'text-(--accent-primary)' : 'border-2 border-(--text-secondary)/50'
+              }`}
+            >
+              {task.completed && <Check size={16} strokeWidth={3} />}
+            </span>
+            <div className="min-w-0 flex-1">
+              {task.assignment && (
+                <p className="truncate text-[10px] font-semibold uppercase tracking-wider text-(--accent-primary)">{task.assignment}</p>
+              )}
+              <p title={task.title} className={`truncate text-[14px] font-medium leading-snug text-(--text-primary) ${task.completed ? 'line-through opacity-50' : ''}`}>
+                {task.title}
+              </p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>,
     document.body
   );
 };

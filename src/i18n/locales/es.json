@@ -268,6 +268,7 @@
     }
   },
   "common": {
+    "title": "Título",
     "save": "Guardar",
     "cancel": "Cancelar",
     "delete": "Eliminar",
@@ -301,6 +302,8 @@
     "notes": "Notas",
     "analytics": "Analíticas",
     "settings": "Ajustes",
+    "arrowHint": "Consejo: usa las flechas ← → para cambiar de pestaña",
+    "arrowHintOk": "Entendido",
     "home": "Inicio de UniTracker"
   },
   "leaderboard": {
@@ -410,7 +413,13 @@
       "modifyTooltip": "Modifica el título, detalles, estado o fecha límite de la tarea.",
       "ignoreTooltip": "Oculta esta tarea solo de Tareas pendientes. No se elimina ni se completa. Usa Restaurar ignoradas para verla otra vez.",
       "deleteTooltip": "Elimina esta tarea. Se te pedirá confirmar antes de borrarla.",
-      "daysAgo": "hace {{count}} días"
+      "daysAgo": "hace {{count}} días",
+      "daysLeft_one": "Queda 1 día",
+      "daysLeft_other": "Quedan {{count}} días",
+      "overdueBy_one": "Vencida hace 1 día",
+      "overdueBy_other": "Vencida hace {{count}} días",
+      "dueToday": "Vence hoy",
+      "dueTomorrow": "Vence mañana"
     },
     "scratchpad": {
       "completed": "Completados",
@@ -454,7 +463,22 @@
         }
       }
     },
+    "greeter": {
+      "morning": "Buenos días",
+      "afternoon": "Buenas tardes",
+      "evening": "Buenas noches",
+      "night": "Buenas noches",
+      "streak": "Racha de {{count}} días — sigue así",
+      "today": "Hoy llevas {{time}}",
+      "notToday": "Hoy aún no has estudiado",
+      "week": "{{time}} esta semana",
+      "notThisWeek": "No has estudiado esta semana — tu última sesión fue hace {{count}} días",
+      "firstSession": "Empieza tu primera sesión — con 25 minutos basta"
+    },
     "studyTimer": {
+      "paused": "En pausa",
+      "readyToFocus": "¿Listo para concentrarte? Dale a play",
+      "focusing": "Concentrado",
       "title": "Sesiones",
       "headerTooltip": "Registra tus sesiones de enfoque. Inicia una sesión, elige una tarea y tu tiempo se registra automáticamente para las estadísticas.",
       "emptyHint": "Tus sesiones aparecerán aquí. Inicia una para registrar tu tiempo de enfoque.",
@@ -502,7 +526,7 @@
       "title": "Iniciar sesión",
       "details": "Detalles de la sesión",
       "sessionTitle": "Título de la sesión",
-      "titlePlaceholder": "Ej.: Tarea de álgebra",
+      "titlePlaceholder": "p. ej. Tarea de álgebra",
       "titleRequired": "El título de la sesión es obligatorio",
       "assignmentOptional": "Asignatura (opcional)",
       "assignmentPlaceholder": "Ej.: Matemáticas",
@@ -657,6 +681,14 @@
     "statDays_other": "{{count}} días",
     "statWeekDone": "{{done}} de {{total}} hechos",
     "statAllTime": "en total",
+    "statToday": "Hoy",
+    "statTodaySub": "hábitos hechos",
+    "statPerfectDays": "Días perfectos",
+    "statPerfectDaysSub": "todos hechos, esta semana",
+    "statNotes": "Diario",
+    "statNotesSub": "notas esta semana",
+    "statActive": "Hábitos",
+    "statActiveSub": "en seguimiento",
     "daysStreak": "Racha de {{count}}d",
     "editHabit": "Editar {{name}}",
     "daysBest": "Mejor {{count}}d",

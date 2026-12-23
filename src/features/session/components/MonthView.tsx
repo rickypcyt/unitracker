@@ -1,4 +1,4 @@
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useTasks, useWorkspace } from '@/store/appStore';
@@ -81,30 +81,26 @@ const MonthView = ({ fillHeight = false }: { fillHeight?: boolean }) => {
   const dotColor = (task: Task, day: Date) =>
     task.completed ? '#30d158' : isBefore(startOfDay(day), todayStart) ? '#ff453a' : 'var(--accent-primary)';
 
-  const navBtn = 'flex h-9 w-9 items-center justify-center rounded-lg text-(--text-secondary) transition-colors hover:bg-(--bg-secondary) hover:text-(--text-primary)';
+  // Same look as the noise tiles: round buttons on a soft tint, sizes scale with the card (cqw)
+  const navBtn = 'flex size-[clamp(1.75rem,8cqw,2.25rem)] items-center justify-center rounded-full text-(--text-secondary) transition-colors hover:bg-(--text-primary)/10 hover:text-(--text-primary)';
 
   return (
-    <section ref={sectionRef} onMouseEnter={cancelClose} onMouseLeave={() => { closeTimer.current = setTimeout(() => setSelectedDay(null), 200); }} aria-labelledby="month-view-title" className={`relative w-full aspect-square xl:aspect-auto xl:h-full ${fillHeight ? '' : 'xl:max-h-[400px]'} flex flex-col rounded-2xl border border-(--border-primary) bg-(--bg-primary) px-4 pb-2.5 pt-4`}>
-      {/* Header: same style as the other cards on the page (icon + title, divider below) */}
-      <div className="mb-2 flex flex-nowrap items-center justify-between gap-2 border-b border-(--border-primary) pb-3">
-        <div className="flex min-w-0 items-center gap-2">
-          <div className="p-2 rounded-lg bg-(--accent-primary)/10">
-            <CalendarDays size={18} className="text-(--accent-primary)" aria-hidden="true" />
-          </div>
-          <h3 id="month-view-title" aria-live="polite" className="truncate text-base sm:text-lg font-bold tracking-tight text-(--text-primary)">
-            {capitalizeFirst(format(month, 'MMMM yyyy', { locale: dateLocale }))}
-          </h3>
-        </div>
-        <div className="flex shrink-0 items-center gap-1">
-          <button onClick={() => changeMonth(addMonths(month, -1))} aria-label="Previous month" className={navBtn}><ChevronLeft size={18} /></button>
-          <button onClick={() => changeMonth(addMonths(month, 1))} aria-label="Next month" className={navBtn}><ChevronRight size={18} /></button>
+    <section ref={sectionRef} onMouseEnter={cancelClose} onMouseLeave={() => { closeTimer.current = setTimeout(() => setSelectedDay(null), 200); }} aria-labelledby="month-view-title" className={`relative w-full aspect-square xl:aspect-auto xl:h-full ${fillHeight ? '' : 'xl:max-h-[400px]'} flex flex-col rounded-[clamp(1rem,6cqw,1.75rem)] border border-(--text-primary)/15 p-[clamp(0.875rem,5cqw,1.5rem)]`}>
+      {/* Header: month title + round prev/next buttons, no divider */}
+      <div className="mb-[clamp(0.5rem,3cqw,1rem)] flex flex-nowrap items-center justify-between gap-2">
+        <h3 id="month-view-title" aria-live="polite" className="min-w-0 truncate text-[clamp(0.95rem,5cqw,1.25rem)] font-semibold tracking-tight text-(--text-primary)">
+          {capitalizeFirst(format(month, 'MMMM yyyy', { locale: dateLocale }))}
+        </h3>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <button onClick={() => changeMonth(addMonths(month, -1))} aria-label="Previous month" className={navBtn}><ChevronLeft className="size-[55%]" /></button>
+          <button onClick={() => changeMonth(addMonths(month, 1))} aria-label="Next month" className={navBtn}><ChevronRight className="size-[55%]" /></button>
         </div>
       </div>
 
       {/* Weekday row */}
       <div className="grid grid-cols-7 pb-1 text-center">
         {weekdays.map((day, index) => (
-          <span key={index} className={`text-[11px] font-semibold uppercase text-(--text-secondary) ${index >= 5 ? 'opacity-60' : ''}`}>{day}</span>
+          <span key={index} className={`text-[clamp(0.625rem,2.8cqw,0.8125rem)] font-semibold uppercase text-(--text-secondary) ${index >= 5 ? 'opacity-60' : ''}`}>{day}</span>
         ))}
       </div>
 
@@ -131,11 +127,11 @@ const MonthView = ({ fillHeight = false }: { fillHeight?: boolean }) => {
             >
               <time
                 dateTime={format(day, 'yyyy-MM-dd')}
-                className={`flex h-[26px] w-[26px] items-center justify-center rounded-full text-[13px] leading-none tabular-nums ${
+                className={`flex size-[clamp(1.5rem,8cqw,2.25rem)] items-center justify-center rounded-full text-[clamp(0.75rem,3.6cqw,1rem)] leading-none tabular-nums transition-colors ${
                   today
-                    ? 'font-bold text-(--accent-primary)'
+                    ? 'bg-(--accent-primary) font-semibold text-white'
                     : selected
-                      ? 'font-semibold text-(--text-primary) underline decoration-(--text-secondary) decoration-2 underline-offset-4'
+                      ? 'bg-(--text-primary)/12 font-semibold text-(--text-primary)'
                       : inMonth
                         ? weekend ? 'font-medium text-(--text-secondary)' : 'font-medium text-(--text-primary)'
                         : 'font-medium text-(--text-secondary) opacity-35'
@@ -155,7 +151,7 @@ const MonthView = ({ fillHeight = false }: { fillHeight?: boolean }) => {
       </div>
 
       {/* Month summary legend */}
-      <div className="mt-1.5 flex items-center justify-center gap-3 border-t border-(--border-primary) pt-2 text-[11px] font-medium tabular-nums text-(--text-secondary)">
+      <div className="mt-[clamp(0.375rem,2cqw,0.75rem)] flex items-center justify-center gap-[clamp(0.75rem,4cqw,1.25rem)] text-[clamp(0.6875rem,2.8cqw,0.8125rem)] font-medium tabular-nums text-(--text-secondary)">
         <span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-(--accent-primary)" />{pendingCount} {t('session.monthView.pending', { defaultValue: 'pending' })}</span>
         <span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-[#ff453a]" />{overdueCount} {t('session.monthView.overdue', { defaultValue: 'overdue' })}</span>
         <span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-[#30d158]" />{doneCount} {t('session.monthView.done', { defaultValue: 'done' })}</span>

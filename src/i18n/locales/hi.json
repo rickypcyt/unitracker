@@ -268,6 +268,7 @@
     }
   },
   "common": {
+    "title": "शीर्षक",
     "save": "सेव करें",
     "cancel": "रद्द करें",
     "delete": "डिलीट करें",
@@ -301,6 +302,8 @@
     "notes": "नोट्स",
     "analytics": "एनालिटिक्स",
     "settings": "सेटिंग्स",
+    "arrowHint": "सुझाव: टैब बदलने के लिए ← → तीर कुंजियों का उपयोग करें",
+    "arrowHintOk": "ठीक है",
     "home": "UniTracker होम"
   },
   "leaderboard": {
@@ -410,7 +413,13 @@
       "modifyTooltip": "Task का title, details, status या due date बदलें।",
       "ignoreTooltip": "इस task को सिर्फ Pending Tasks से छिपाएं। Delete या complete नहीं होगा। दोबारा दिखाने के लिए Restore ignored use करें।",
       "deleteTooltip": "यह task delete करें। हटाने से पहले confirm मांगा जाएगा।",
-      "daysAgo": "{{count}} दिन पहले"
+      "daysAgo": "{{count}} दिन पहले",
+      "daysLeft_one": "1 दिन बाकी",
+      "daysLeft_other": "{{count}} दिन बाकी",
+      "overdueBy_one": "1 दिन देर",
+      "overdueBy_other": "{{count}} दिन देर",
+      "dueToday": "आज देय",
+      "dueTomorrow": "कल देय"
     },
     "scratchpad": {
       "completed": "पूर्ण",
@@ -455,6 +464,9 @@
       }
     },
     "studyTimer": {
+      "paused": "रुका हुआ",
+      "readyToFocus": "ध्यान लगाने के लिए तैयार? प्ले दबाएँ",
+      "focusing": "फोकस में",
       "title": "सेशन",
       "headerTooltip": "अपने फ़ोकस सेशन ट्रैक करें। सेशन शुरू करें, कोई टास्क चुनें, और आपका समय एनालिटिक्स के लिए अपने आप लॉग हो जाएगा।",
       "emptyHint": "आपके सेशन यहां दिखेंगे। फ़ोकस समय ट्रैक करने के लिए एक सेशन शुरू करें।",
@@ -502,7 +514,7 @@
       "title": "सेशन शुरू करें",
       "details": "सेशन विवरण",
       "sessionTitle": "सेशन शीर्षक",
-      "titlePlaceholder": "जैसे: अलजेब्रा होमवर्क",
+      "titlePlaceholder": "जैसे अलजेब्रा होमवर्क",
       "titleRequired": "सेशन शीर्षक आवश्यक है",
       "assignmentOptional": "असाइनमेंट (वैकल्पिक)",
       "assignmentPlaceholder": "जैसे: गणित",

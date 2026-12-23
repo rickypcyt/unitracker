@@ -1,4 +1,5 @@
 import { BookOpen, Check, ChevronDown, Pencil, Search, Trash2, X } from 'lucide-react';
+import { useSubjectColorStore } from '@/features/tasks/subjectColors';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -24,7 +25,7 @@ interface AssignmentSummary {
 
 const getDeadline = (task: Task) => (task.deadline ?? (task as any).due_date ?? null) as string | null;
 
-const iconButton = 'p-1.5 rounded-lg transition-colors disabled:opacity-50';
+const iconButton = 'flex size-8 items-center justify-center rounded-full disabled:opacity-50';
 
 const ManageAssignmentsModal: React.FC<ManageAssignmentsModalProps> = ({ isOpen, onClose }) => {
   const { t, i18n } = useTranslation();
@@ -32,6 +33,7 @@ const ManageAssignmentsModal: React.FC<ManageAssignmentsModalProps> = ({ isOpen,
   const deleteTaskSuccess = useDeleteTaskSuccess();
   const updateTaskSuccess = useUpdateTaskSuccess();
   const { tasks } = useTasks();
+  const subjectColors = useSubjectColorStore(state => state.colors);
 
   const [selected, setSelected] = useState<string | null>(null);
   const [query, setQuery] = useState('');
@@ -164,69 +166,64 @@ const ManageAssignmentsModal: React.FC<ManageAssignmentsModalProps> = ({ isOpen,
     }
   };
 
-  const sectionTitle = 'text-xs font-semibold uppercase tracking-wide text-(--text-secondary)';
+  const caption = 'mb-2 px-1 text-[15px] font-semibold tracking-tight text-(--text-secondary)';
+  const group = 'overflow-hidden rounded-3xl border border-(--text-primary)/15 divide-y divide-(--text-primary)/10';
 
   return (
     <>
-      <BaseModal isOpen={isOpen} onClose={onClose} title={t('assignments.title')} maxWidth="max-w-4xl">
+      <BaseModal
+        isOpen={isOpen}
+        onClose={onClose}
+        title={t('assignments.title')}
+        maxWidth="max-w-4xl"
+        padding="none"
+        height="h-[min(85dvh,42rem)]"
+        className="overflow-hidden"
+        closeFooter
+      >
         {assignments.length === 0 ? (
-          <div className="flex flex-col items-center text-center py-10 px-4">
-            <BookOpen size={40} className="text-(--text-secondary) mb-3" />
-            <p className="text-lg font-semibold text-(--text-primary)">{t('assignments.emptyTitle')}</p>
-            <p className="mt-1 max-w-sm text-sm text-(--text-secondary)">{t('assignments.emptyText')}</p>
+          <div className="flex h-full flex-col items-center justify-center px-4 py-10 text-center">
+            <BookOpen size={36} className="mb-3 text-(--text-secondary)" />
+            <p className="text-[20px] font-semibold tracking-tight text-(--text-primary)">{t('assignments.emptyTitle')}</p>
+            <p className="mt-1 max-w-sm text-[15px] tracking-tight text-(--text-secondary)">{t('assignments.emptyText')}</p>
           </div>
         ) : (
-          <div className="flex flex-col lg:flex-row gap-5 lg:min-h-[420px]">
-            {/* Assignment list */}
-            <div className="lg:w-2/5 flex flex-col gap-3 min-w-0">
+          // Side panel (search + list) | detail of the selected assignment
+          <div className="flex h-full min-h-0 flex-col sm:flex-row">
+            <div className="flex min-h-0 shrink-0 flex-col gap-3 border-(--text-primary)/10 p-3 max-sm:max-h-[40%] max-sm:border-b sm:w-72 sm:border-r sm:p-4">
               {assignments.length > 5 && (
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-(--text-secondary) pointer-events-none" />
+                <div className="flex h-10 shrink-0 items-center gap-2 rounded-xl bg-(--text-primary)/6 px-3 ring-2 ring-inset ring-transparent focus-within:ring-(--accent-primary)/50">
+                  <Search size={15} className="shrink-0 text-(--text-secondary)" />
                   <input
                     value={query}
                     onChange={e => setQuery(e.target.value)}
                     placeholder={t('assignments.search')}
-                    className="w-full pl-9 pr-3 py-2 rounded-lg border-ui border-(--border-primary) bg-(--bg-secondary) text-sm text-(--text-primary) placeholder-(--text-secondary) focus:outline-none focus:border-(--accent-primary)"
+                    className="min-w-0 flex-1 border-none bg-transparent text-[17px] font-medium tracking-tight text-(--text-primary) placeholder:text-(--text-secondary)/60 outline-none!"
                   />
                 </div>
               )}
-              <ul className="space-y-1.5 lg:max-h-[460px] max-h-64 overflow-y-auto pr-1" role="listbox" aria-label={t('assignments.title')}>
+              <ul className="-mx-1 min-h-0 flex-1 space-y-0.5 overflow-y-auto px-1" role="listbox" aria-label={t('assignments.title')}>
                 {visible.length === 0 && (
-                  <li className="py-6 text-center text-sm text-(--text-secondary)">{t('assignments.noResults', { q: query.trim() })}</li>
+                  <li className="py-6 text-center text-[15px] tracking-tight text-(--text-secondary)">{t('assignments.noResults', { q: query.trim() })}</li>
                 )}
                 {visible.map(a => {
                   const isSelected = a.name === selected;
-                  const progress = a.tasks.length ? Math.round((a.done / a.tasks.length) * 100) : 0;
+                  const color = subjectColors[a.name];
                   return (
                     <li key={a.name}>
                       <button
                         role="option"
                         aria-selected={isSelected}
                         onClick={() => setSelected(a.name)}
-                        className={`w-full text-left rounded-xl border-ui px-3.5 py-3 transition-colors ${
-                          isSelected
-                            ? 'border-(--accent-primary) bg-(--accent-primary)/5'
-                            : 'border-(--border-primary) hover:border-(--accent-primary)/50'
-                        }`}
+                        className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-(--text-primary)/6"
                       >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className={`min-w-0 truncate font-semibold ${isSelected ? 'text-(--accent-primary)' : 'text-(--text-primary)'}`}>
-                            {a.name}
-                          </span>
-                          {a.pending > 0 && (
-                            <span className="shrink-0 text-xs font-medium text-(--text-secondary)">
-                              {t('assignments.pendingCount', { count: a.pending })}
-                            </span>
-                          )}
-                        </div>
-                        <div className="mt-2 flex items-center gap-2">
-                          <div className="h-1.5 flex-1 rounded-full bg-(--border-primary) overflow-hidden" aria-hidden="true">
-                            <div className="h-full rounded-full bg-(--accent-primary) transition-[width]" style={{ width: `${progress}%` }} />
-                          </div>
-                          <span className="shrink-0 text-xs tabular-nums text-(--text-secondary)">
-                            {a.done}/{a.tasks.length}
-                          </span>
-                        </div>
+                        <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: color ?? 'color-mix(in srgb, var(--text-primary) 25%, transparent)' }} />
+                        <span className={`min-w-0 flex-1 truncate text-[17px] font-semibold tracking-tight ${isSelected ? 'text-(--accent-primary)' : 'text-(--text-primary)'}`}>
+                          {a.name}
+                        </span>
+                        <span className="shrink-0 text-[13px] font-semibold tabular-nums tracking-tight text-(--text-secondary)">
+                          {a.done}/{a.tasks.length}
+                        </span>
                       </button>
                     </li>
                   );
@@ -235,15 +232,13 @@ const ManageAssignmentsModal: React.FC<ManageAssignmentsModalProps> = ({ isOpen,
             </div>
 
             {/* Detail */}
-            <div className="lg:w-3/5 min-w-0 rounded-xl border-ui border-(--border-primary) p-4 sm:p-5 flex flex-col">
+            <div className="min-h-0 min-w-0 flex-1 overflow-y-auto p-4 sm:p-6">
               {current ? (
-                <>
-                  <div className="flex items-start gap-2 mb-4">
+                <div className="flex flex-col gap-5">
+                  {/* Name (rename inline) + actions */}
+                  <div className="flex items-start gap-2 px-1">
                     {renaming !== null ? (
-                      <form
-                        className="flex flex-1 items-center gap-1.5 min-w-0"
-                        onSubmit={e => { e.preventDefault(); void handleRename(); }}
-                      >
+                      <form className="flex min-w-0 flex-1 items-center gap-1" onSubmit={e => { e.preventDefault(); void handleRename(); }}>
                         <input
                           value={renaming}
                           onChange={e => setRenaming(e.target.value)}
@@ -251,72 +246,69 @@ const ManageAssignmentsModal: React.FC<ManageAssignmentsModalProps> = ({ isOpen,
                           maxLength={80}
                           autoFocus
                           aria-label={t('assignments.rename')}
-                          className="flex-1 min-w-0 px-3 py-1.5 rounded-lg border-ui border-(--accent-primary) bg-(--bg-secondary) text-lg font-semibold text-(--text-primary) focus:outline-none"
+                          className="min-w-0 flex-1 rounded-xl border-none bg-(--text-primary)/6 px-3 py-1.5 text-[24px] font-semibold tracking-tight text-(--text-primary) outline-none ring-2 ring-inset ring-(--accent-primary)/50"
                         />
-                        <button type="submit" disabled={!renaming.trim()} className={`${iconButton} text-(--accent-primary) hover:bg-(--accent-primary)/10`} title={t('common.save')} aria-label={t('common.save')}>
-                          <Check size={18} />
+                        <button type="submit" disabled={!renaming.trim()} className={`${iconButton} text-(--accent-primary)`} title={t('common.save')} aria-label={t('common.save')}>
+                          <Check size={19} strokeWidth={2.5} />
                         </button>
-                        <button type="button" onClick={() => setRenaming(null)} className={`${iconButton} text-(--text-secondary) hover:text-(--text-primary) hover:bg-(--bg-secondary)`} title={t('common.cancel')} aria-label={t('common.cancel')}>
-                          <X size={18} />
+                        <button type="button" onClick={() => setRenaming(null)} className={`${iconButton} text-(--text-secondary) hover:text-(--text-primary)`} title={t('common.cancel')} aria-label={t('common.cancel')}>
+                          <X size={19} />
                         </button>
                       </form>
                     ) : (
                       <>
-                        <div className="flex-1 min-w-0">
-                          <h3 className="text-lg font-semibold text-(--text-primary) truncate">{current.name}</h3>
-                          <p className="text-sm text-(--text-secondary)">
-                            {t('assignments.taskCount', { count: current.tasks.length })} · {t('assignments.pendingCount', { count: current.pending })} · {t('assignments.doneCount', { count: current.done })}
-                          </p>
+                        <div className="min-w-0 flex-1">
+                          <h3 className="truncate text-[26px] font-semibold leading-tight tracking-tight text-(--text-primary)">{current.name}</h3>
                         </div>
-                        <button
-                          onClick={() => setRenaming(current.name)}
-                          disabled={saving}
-                          className={`${iconButton} text-(--text-secondary) hover:text-(--accent-primary) hover:bg-(--accent-primary)/10`}
-                          title={t('assignments.rename')}
-                          aria-label={t('assignments.rename')}
-                        >
-                          <Pencil size={16} />
+                        <button onClick={() => setRenaming(current.name)} disabled={saving} className={`${iconButton} text-(--text-secondary) hover:text-(--text-primary)`} title={t('assignments.rename')} aria-label={t('assignments.rename')}>
+                          <Pencil size={17} />
                         </button>
-                        <button
-                          onClick={() => setConfirmDelete(true)}
-                          disabled={saving}
-                          className={`${iconButton} text-(--text-secondary) hover:text-red-500 hover:bg-red-500/10`}
-                          title={t('assignments.delete')}
-                          aria-label={t('assignments.delete')}
-                        >
-                          <Trash2 size={16} />
+                        <button onClick={() => setConfirmDelete(true)} disabled={saving} className={`${iconButton} text-(--text-secondary) hover:text-red-500`} title={t('assignments.delete')} aria-label={t('assignments.delete')}>
+                          <Trash2 size={17} />
                         </button>
                       </>
                     )}
                   </div>
                   {renaming !== null && renaming.trim() !== current.name && assignments.some(a => a.name === renaming.trim()) && (
-                    <p className="-mt-2 mb-3 text-xs text-(--text-secondary)">{t('assignments.mergeHint', { name: renaming.trim() })}</p>
+                    <p className="-mt-3 px-1 text-[13px] tracking-tight text-(--text-secondary)">{t('assignments.mergeHint', { name: renaming.trim() })}</p>
                   )}
 
+                  {/* Numbers */}
+                  <div className="overflow-hidden rounded-3xl border border-(--text-primary)/15">
+                    <div className="-mr-px grid grid-cols-3 *:border-r *:border-(--text-primary)/10">
+                      {[
+                        { label: t('assignments.tasksLabel', { defaultValue: 'Tasks' }), value: current.tasks.length },
+                        { label: t('assignments.pending'), value: current.pending },
+                        { label: t('assignments.completed'), value: current.done },
+                      ].map(({ label, value }) => (
+                        <div key={label} className="flex flex-col items-center justify-center gap-0.5 px-3 py-3.5 text-center">
+                          <span className="text-[13px] font-semibold tracking-tight text-(--text-secondary)">{label}</span>
+                          <span className="text-[24px] font-semibold leading-tight tracking-tight tabular-nums text-(--text-primary)">{value}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
                   {/* Pending */}
-                  <section className="mb-5">
-                    <h4 className={`${sectionTitle} mb-2`}>
-                      {t('assignments.pending')} <span className="font-normal">({pendingTasks.length})</span>
-                    </h4>
+                  <section>
+                    <h4 className={caption}>{t('assignments.pending')}</h4>
                     {pendingTasks.length === 0 ? (
-                      <p className="text-sm text-(--text-secondary)">{t('assignments.noPending')}</p>
+                      <p className="px-1 text-[15px] tracking-tight text-(--text-secondary)">{t('assignments.noPending')}</p>
                     ) : (
-                      <ul className="space-y-1.5 max-h-64 overflow-y-auto pr-1">
+                      <ul className={group}>
                         {pendingTasks.map(task => {
                           const deadline = getDeadline(task);
                           const dueLabel = deadline ? formatDate(deadline) : null;
                           const overdue = deadline ? isOverdue(deadline) : false;
                           return (
-                            <li key={task.id} className="flex items-center justify-between gap-3 rounded-lg border border-(--border-primary) px-3 py-2">
-                              <span className="min-w-0 truncate text-sm font-medium text-(--text-primary)">
+                            <li key={task.id} className="flex items-center justify-between gap-3 px-5 py-3">
+                              <span className="min-w-0 truncate text-[17px] font-semibold tracking-tight text-(--text-primary)">
                                 {task.title || t('assignments.untitled')}
                               </span>
-                              <span className="flex shrink-0 items-center gap-2 text-xs">
-                                {task.activetask && (
-                                  <span className="text-(--accent-primary)">Working on it</span>
-                                )}
+                              <span className="flex shrink-0 items-center gap-2 text-[14px] font-semibold tracking-tight">
+                                {task.activetask && <span className="text-(--accent-primary)">Working on it</span>}
                                 {dueLabel && (
-                                  <span className={`font-medium whitespace-nowrap ${overdue ? 'text-red-500' : 'text-(--text-secondary)'}`}>
+                                  <span className={`whitespace-nowrap ${overdue ? 'text-red-400' : 'text-(--text-secondary)'}`}>
                                     {overdue ? `${t('common.overdue')} · ${dueLabel}` : t('assignments.due', { date: dueLabel })}
                                   </span>
                                 )}
@@ -329,40 +321,40 @@ const ManageAssignmentsModal: React.FC<ManageAssignmentsModalProps> = ({ isOpen,
                   </section>
 
                   {/* Completed: collapsed by default, it's history */}
-                  <section>
-                    <button
-                      onClick={() => setShowCompleted(v => !v)}
-                      disabled={completedTasks.length === 0}
-                      aria-expanded={showCompleted}
-                      className={`${sectionTitle} flex items-center gap-1 hover:text-(--text-primary) transition-colors disabled:hover:text-(--text-secondary)`}
-                    >
-                      {completedTasks.length > 0 && (
-                        <ChevronDown size={14} className={`transition-transform ${showCompleted ? '' : '-rotate-90'}`} />
-                      )}
-                      {t('assignments.completed')} <span className="font-normal">({completedTasks.length})</span>
-                    </button>
-                    {showCompleted && (
-                      <ul className="mt-2 space-y-1.5 max-h-48 overflow-y-auto pr-1">
-                        {completedTasks.map(task => (
-                          <li key={task.id} className="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5">
-                            <span className="min-w-0 truncate text-sm text-(--text-secondary) line-through">
-                              {task.title || t('assignments.untitled')}
-                            </span>
-                            {task.completed_at && (
-                              <span className="shrink-0 text-xs text-(--text-secondary) whitespace-nowrap">
-                                {formatDate(task.completed_at)}
+                  {completedTasks.length > 0 && (
+                    <section>
+                      <button
+                        onClick={() => setShowCompleted(v => !v)}
+                        aria-expanded={showCompleted}
+                        className={`${caption} flex items-center gap-1.5 hover:text-(--text-primary)`}
+                      >
+                        <ChevronDown size={16} className={showCompleted ? '' : '-rotate-90'} />
+                        {t('assignments.completed')}
+                        <span className="tabular-nums">{completedTasks.length}</span>
+                      </button>
+                      {showCompleted && (
+                        <ul className={group}>
+                          {completedTasks.map(task => (
+                            <li key={task.id} className="flex items-center justify-between gap-3 px-5 py-2.5">
+                              <span className="min-w-0 truncate text-[15px] tracking-tight text-(--text-secondary) line-through">
+                                {task.title || t('assignments.untitled')}
                               </span>
-                            )}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </section>
-                </>
+                              {task.completed_at && (
+                                <span className="shrink-0 whitespace-nowrap text-[13px] font-semibold tracking-tight text-(--text-secondary)">
+                                  {formatDate(task.completed_at)}
+                                </span>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </section>
+                  )}
+                </div>
               ) : (
-                <div className="flex-1 flex flex-col items-center justify-center text-center gap-2 text-(--text-secondary)">
+                <div className="flex h-full flex-col items-center justify-center gap-2 text-center text-(--text-secondary)">
                   <BookOpen size={28} />
-                  <p className="text-sm">{t('assignments.selectHint')}</p>
+                  <p className="text-[15px] tracking-tight">{t('assignments.selectHint')}</p>
                 </div>
               )}
             </div>

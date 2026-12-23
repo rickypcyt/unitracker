@@ -1,4 +1,4 @@
-import { Edit2, ListOrdered, MoreVertical, Move, Pin, PinOff, Trash2 } from 'lucide-react';
+import { ArrowUpDown, MoreHorizontal, Pencil, Pin, PinOff, FolderInput, Trash2 } from 'lucide-react';
 
 import { Dropdown, Separator } from '@heroui/react';
 import { useRef } from 'react';
@@ -38,19 +38,17 @@ const ColumnDropdownMenu = ({
       {/* Static trigger (no scale/rotate) — same size and style as the column's "+" button */}
       <Dropdown.Trigger
           ref={triggerRef}
-          className={`flex h-7 w-7 items-center justify-center rounded-md transition-colors ${
-            columnMenu
-              ? 'bg-(--accent-primary)/10 text-(--accent-primary)'
-              : 'text-(--text-secondary) hover:bg-(--accent-primary)/10 hover:text-(--accent-primary)'
+          className={`flex h-8 w-8 items-center justify-center rounded-full ${
+            columnMenu ? 'text-(--accent-primary)' : 'text-(--text-secondary) hover:text-(--text-primary)'
           }`}
           aria-label="More options"
         >
-          <MoreVertical size={18} />
+          <MoreHorizontal size={20} />
         </Dropdown.Trigger>
 
       <Dropdown.Popover
-        className="min-w-[220px] bg-(--bg-secondary) rounded-lg p-1 shadow-lg border-ui border-(--border-primary) z-9999"
-        offset={5}
+        className="z-9999 min-w-60 rounded-2xl border border-(--text-primary)/12 bg-(--bg-primary)/95 p-1.5 shadow-2xl backdrop-blur-xl"
+        offset={6}
         placement="bottom end"
         containerPadding={10}
       >
@@ -59,32 +57,32 @@ const ColumnDropdownMenu = ({
             id="edit"
             textValue="Edit assignment name"
             onAction={() => onEditAssignment?.()}
-            className="flex items-center gap-2 px-3 py-2 text-sm text-(--text-primary) hover:bg-(--bg-primary) rounded-md cursor-pointer outline-none transition-colors focus:bg-(--bg-primary) focus:text-(--text-primary)"
+            className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-semibold tracking-tight text-(--text-primary) cursor-pointer outline-none hover:bg-(--text-primary)/8 focus:bg-(--text-primary)/8"
           >
-            <Edit2 size={16} className="text-(--text-secondary)" />
-            Edit assignment name
+            <Pencil size={17} className="text-(--text-secondary)" />
+            Rename
           </Dropdown.Item>
 
           <Dropdown.Item
             id="sort"
             textValue="Sort by"
             onAction={handleSortClick}
-            className="flex items-center gap-2 px-3 py-2 text-sm text-(--text-primary) hover:bg-(--bg-primary) rounded-md cursor-pointer outline-none transition-colors focus:bg-(--bg-primary) focus:text-(--text-primary)"
+            className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-semibold tracking-tight text-(--text-primary) cursor-pointer outline-none hover:bg-(--text-primary)/8 focus:bg-(--text-primary)/8"
           >
-            <ListOrdered size={16} className="text-(--text-secondary)" />
+            <ArrowUpDown size={17} className="text-(--text-secondary)" />
             Sort by
           </Dropdown.Item>
 
-          <Separator className="h-px bg-(--border-primary) my-1" />
+          <Separator className="mx-2 my-1 h-px bg-(--text-primary)/10" />
 
           {onTogglePin && (
             <Dropdown.Item
               id="pin"
               textValue="Pin column"
               onAction={onTogglePin}
-              className="flex items-center gap-2 px-3 py-2 text-sm text-(--text-primary) hover:bg-(--bg-primary) rounded-md cursor-pointer outline-none transition-colors focus:bg-(--bg-primary) focus:text-(--text-primary)"
+              className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-semibold tracking-tight text-(--text-primary) cursor-pointer outline-none hover:bg-(--text-primary)/8 focus:bg-(--text-primary)/8"
             >
-              {isPinned ? <PinOff size={16} className="text-(--text-secondary)" /> : <Pin size={16} className="text-(--text-secondary)" />}
+              {isPinned ? <PinOff size={17} className="text-(--text-secondary)" /> : <Pin size={17} className="text-(--text-secondary)" />}
               {isPinned ? 'Unpin column' : 'Pin column'}
             </Dropdown.Item>
           )}
@@ -93,21 +91,21 @@ const ColumnDropdownMenu = ({
             id="move"
             textValue="Move to another workspace"
             onAction={() => onMoveToWorkspace(assignment)}
-            className="flex items-center gap-2 px-3 py-2 text-sm text-(--text-primary) hover:bg-(--bg-primary) rounded-md cursor-pointer outline-none transition-colors focus:bg-(--bg-primary) focus:text-(--text-primary)"
+            className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-semibold tracking-tight text-(--text-primary) cursor-pointer outline-none hover:bg-(--text-primary)/8 focus:bg-(--text-primary)/8"
           >
-            <Move size={16} className="text-(--text-secondary)" />
-            Move to another workspace
+            <FolderInput size={17} className="text-(--text-secondary)" />
+            Move to workspace
           </Dropdown.Item>
           
-          <Separator className="h-px bg-(--border-primary) my-1" />
+          <Separator className="mx-2 my-1 h-px bg-(--text-primary)/10" />
           <Dropdown.Item
             id="delete"
             textValue="Delete assignment"
             onAction={() => onDeleteAssignment?.(assignment)}
-            className="flex items-center gap-2 px-3 py-2 text-sm text-red-500 hover:bg-red-500/10 rounded-md cursor-pointer outline-none transition-colors focus:bg-red-500/10 focus:text-red-500"
+            className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-semibold tracking-tight text-red-500 cursor-pointer outline-none hover:bg-(--text-primary)/8 focus:bg-(--text-primary)/8"
           >
-            <Trash2 size={16} className="text-red-500" />
-            Delete assignment (and all tasks)
+            <Trash2 size={17} className="text-red-500" />
+            Delete assignment
           </Dropdown.Item>
           
           

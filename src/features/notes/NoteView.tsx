@@ -47,6 +47,8 @@ const NoteView: React.FC<NoteViewProps> = ({
 }) => {
   const { t } = useTranslation();
   const [isEditing, setIsEditing] = useState(false);
+  // Slot above the scrolling page where the formatting toolbar floats (always visible)
+  const [toolbarSlot, setToolbarSlot] = useState<HTMLDivElement | null>(null);
   const [title, setTitle] = useState(note.title);
   const [description, setDescription] = useState(note.description);
   const [assignment, setAssignment] = useState(note.assignment || '');
@@ -289,7 +291,9 @@ const NoteView: React.FC<NoteViewProps> = ({
         </div>
 
         {/* Editor Content */}
-        <div className="flex-1 overflow-y-auto">
+        <div className="relative flex min-h-0 flex-1 flex-col">
+        <div ref={setToolbarSlot} className="pointer-events-none absolute inset-x-0 top-3 z-20 flex justify-center px-3" />
+        <div className="flex-1 overflow-y-auto pt-16">
           <div className="w-full min-h-[calc(100vh-8rem)] sm:min-h-[calc(100vh-10rem)]">
             <Suspense fallback={<EditorLoader />}>
               <MarkdownWysiwyg
@@ -299,11 +303,13 @@ const NoteView: React.FC<NoteViewProps> = ({
                 showTitleInput={false}
                 variant="notes"
                 className="h-full"
+                toolbarContainer={toolbarSlot}
               />
             </Suspense>
           </div>
           <div className="mx-4 sm:mx-6 border-t border-(--border-primary)/60" />
           <div className="h-20" />
+        </div>
         </div>
       </div>
     );
@@ -311,9 +317,9 @@ const NoteView: React.FC<NoteViewProps> = ({
 
   // Render view mode — Obsidian-style: slim header, inline title, readable column
   return (
-    <div className="h-full flex flex-col relative bg-(--bg-primary)">
+    <div className="h-full flex flex-col relative">
       {/* Slim header: breadcrumb left, status + actions right */}
-      <div className="flex h-10 shrink-0 items-center justify-between gap-3 border-b border-(--border-primary) px-3 sm:px-4 text-xs text-(--text-secondary)">
+      <div className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-(--text-primary)/10 px-4 sm:px-5 text-[13px] tracking-tight text-(--text-secondary)">
         <div className="flex min-w-0 items-center gap-2">
           {onBack && (
             <button
@@ -338,7 +344,7 @@ const NoteView: React.FC<NoteViewProps> = ({
           <button
             onClick={handleSave}
             disabled={!hasUnsavedChanges || isSaving}
-            className="flex h-7 w-7 items-center justify-center rounded-md disabled:opacity-30"
+            className="flex h-8 w-8 items-center justify-center rounded-full hover:text-(--text-primary) disabled:opacity-30"
             title={t('common.save')}
             aria-label={t('common.save')}
           >
@@ -346,7 +352,7 @@ const NoteView: React.FC<NoteViewProps> = ({
           </button>
           <button
             onClick={handleDelete}
-            className="flex h-7 w-7 items-center justify-center rounded-md text-red-500"
+            className="flex h-8 w-8 items-center justify-center rounded-full hover:text-red-500"
             title={t('notes.deleteNote')}
             aria-label={t('notes.deleteNote')}
           >
@@ -356,8 +362,11 @@ const NoteView: React.FC<NoteViewProps> = ({
       </div>
 
       {/* Document */}
-      <div className="flex-1 overflow-y-auto">
-        <div className="obsidian-doc mx-auto w-full max-w-184 px-6 pb-24 pt-4 sm:px-10">
+      {/* The note is a sheet: the margins around it are shaded so it's clear where the page ends */}
+      <div className="relative flex min-h-0 flex-1 flex-col">
+      <div ref={setToolbarSlot} className="pointer-events-none absolute inset-x-0 top-3 z-20 flex justify-center px-3" />
+      <div className="custom-scrollbar flex-1 overflow-y-auto bg-(--text-primary)/4">
+        <div className="obsidian-doc mx-auto min-h-full w-full max-w-184 border-x border-(--text-primary)/10 bg-(--bg-primary) px-6 pb-24 pt-20 sm:px-10">
           <Suspense fallback={<EditorLoader />}>
             <MarkdownWysiwyg
               ref={editorRef}
@@ -366,6 +375,7 @@ const NoteView: React.FC<NoteViewProps> = ({
               showTitleInput={false}
               variant="notes"
               className="h-full"
+              toolbarContainer={toolbarSlot}
               header={
                 <>
                   {/* Assignment: editable inline (saved with the note) */}
@@ -398,6 +408,7 @@ const NoteView: React.FC<NoteViewProps> = ({
             />
           </Suspense>
         </div>
+      </div>
       </div>
 
       {/* Mobile Notes Selector */}

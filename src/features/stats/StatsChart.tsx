@@ -1,4 +1,4 @@
-import { Bar, BarChart, CartesianGrid, Cell, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Minus, TrendingDown, TrendingUp } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
@@ -125,7 +125,7 @@ const CustomTooltip = ({ active, payload, label, tasks, data, title }: any) => {
   );
 };
 
-const StatsChart = ({ data, title: titleProp, accentColor, small = false, customTitle, xAxisTicks = undefined, period }: any) => {
+const StatsChart = ({ data, title: titleProp, accentColor, small = false, fill = false, customTitle, xAxisTicks = undefined, period }: any) => {
   // `period` (week|month|year) is explicit; fall back to the legacy title sniffing
   const title: string = period === 'month' ? 'This Month' : titleProp;
   const tasks = useTasksOnly();
@@ -182,7 +182,8 @@ const StatsChart = ({ data, title: titleProp, accentColor, small = false, custom
   );
   const isMonthChart = title === 'This Month';
   const isYearChart = title === 'This Year' || !isNaN(parseInt(title));
-  const chartBoxClass = `${small ? 'h-40' : 'h-56 sm:h-64 lg:h-72'} w-full z-10`;
+  // fill: the chart takes whatever height its parent gives it (stats page fits one screen on desktop)
+  const chartBoxClass = `${small ? 'h-40' : fill ? 'h-56 sm:h-64 lg:h-full' : 'h-56 sm:h-64 lg:h-72'} w-full z-10`;
 
   // Para 'This Year' o años específicos: escalar y mostrar etiquetas enteras según el mayor valor
   const yearDivisor = (title === 'This Year' || !isNaN(parseInt(title))) && dataMaxMinutes > 0
@@ -220,8 +221,6 @@ const StatsChart = ({ data, title: titleProp, accentColor, small = false, custom
   const avgMinutes = elapsedUnits.length
     ? Math.round(elapsedUnits.reduce((sum: number, d: any) => sum + (d?.minutes || 0), 0) / elapsedUnits.length)
     : 0;
-  const gradientId = 'statsBarGradient';
-  const todayGradientId = 'statsBarToday';
 
   // Compute X axis ticks optionally. Only pass the prop if defined to satisfy TS exactOptionalPropertyTypes
   const xTicks = (
@@ -239,11 +238,13 @@ const StatsChart = ({ data, title: titleProp, accentColor, small = false, custom
   );
 
   return (
-    <>
-      <div className="w-full flex flex-col items-center mt-2 mb-2">
-        {customTitle ? customTitle : <span className="text-lg font-semibold">{title}</span>}
-      </div>
-      <div className="w-full overflow-hidden">
+    <div className={fill ? 'flex w-full flex-col lg:h-full lg:min-h-0' : 'contents'}>
+      {!customTitle || customTitle.props?.children ? (
+        <div className="w-full flex flex-col items-center mt-2 mb-2">
+          {customTitle ? customTitle : <span className="text-lg font-semibold">{title}</span>}
+        </div>
+      ) : null}
+      <div className={`w-full overflow-hidden ${fill ? 'lg:min-h-0 lg:flex-1' : ''}`}>
         <div className={chartBoxClass}>
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
@@ -260,16 +261,6 @@ const StatsChart = ({ data, title: titleProp, accentColor, small = false, custom
                 isYearChart ? 12 : 8
               }
             >
-              <defs>
-                <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor={accentColor} stopOpacity={0.9} />
-                  <stop offset="100%" stopColor={accentColor} stopOpacity={0.45} />
-                </linearGradient>
-                <linearGradient id={todayGradientId} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--accent-primary)" stopOpacity={1} />
-                  <stop offset="100%" stopColor="var(--accent-primary)" stopOpacity={0.7} />
-                </linearGradient>
-              </defs>
               <XAxis
                 dataKey={
                   isWeekChart
@@ -313,12 +304,12 @@ const StatsChart = ({ data, title: titleProp, accentColor, small = false, custom
               />
               <Tooltip 
                 content={<CustomTooltip tasks={tasks} data={data} title={title} />} 
-                cursor={{ fill: 'var(--text-primary)', fillOpacity: 0.05, radius: 8 }} 
+                cursor={{ fill: 'var(--text-primary)', fillOpacity: 0.06 }} 
                 wrapperStyle={small ? { transform: 'translateY(-40px)' } : {}}
                 animationDuration={200}
                 isAnimationActive={false}
               />
-              <CartesianGrid strokeDasharray="2 6" stroke="var(--border-primary)" opacity={0.7} vertical={false} />
+              <CartesianGrid strokeDasharray="2 6" stroke="var(--text-primary)" strokeOpacity={0.12} vertical={false} />
               {avgMinutes > 0 && (
                 <ReferenceLine
                   y={avgMinutes}
@@ -328,37 +319,41 @@ const StatsChart = ({ data, title: titleProp, accentColor, small = false, custom
                   ifOverflow="extendDomain"
                 />
               )}
+              {/* Bars: slim solid square-cornered bars, no gradient and no track behind them (Health-style).
+                  Past days in a muted accent, today in full accent; a day without study shows a
+                  thin line on the baseline so the rhythm of the week stays readable. */}
               <Bar
                 dataKey="minutes"
-                fill={`url(#${gradientId})`}
-                radius={[8, 8, 3, 3]}
-                maxBarSize={isYearChart ? 36 : isMonthChart ? 18 : 44}
-                background={{ fill: 'var(--bg-secondary)', radius: 8 }}
-                animationDuration={500}
-                animationBegin={0}
-              >
-                {chartData.map((entry: any, index: number) => {
+                minPointSize={0}
+                maxBarSize={isYearChart ? 22 : isMonthChart ? 10 : 26}
+                isAnimationActive={false}
+                shape={(props: any) => {
+                  const { x, y, width, height, index, background } = props;
                   const isToday = index === todayIndex;
-                  const hasData = entry.minutes > 0;
+                  const w = Math.max(4, width);
+                  const cx = x + width / 2;
+                  if (!height || height <= 0) {
+                    const baseY = background ? background.y + background.height : y;
+                    return <rect x={cx - w / 2} y={baseY - 2} width={w} height={2} fill="var(--text-primary)" fillOpacity={0.18} />;
+                  }
+                  const h = Math.max(height, 2);
                   return (
-                    <Cell 
-                      key={`cell-${index}`} 
-                      fill={
-                        isToday
-                          ? `url(#${todayGradientId})`
-                          : hasData
-                            ? `url(#${gradientId})`
-                            : 'transparent'
-                      }
+                    <rect
+                      x={cx - w / 2}
+                      y={y + height - h}
+                      width={w}
+                      height={h}
+                      // Full-strength accent; today is a touch lighter so it still stands out
+                      fill={isToday ? 'color-mix(in srgb, var(--accent-primary) 75%, white)' : accentColor}
                     />
                   );
-                })}
-              </Bar>
+                }}
+              />
             </BarChart>
           </ResponsiveContainer>
         </div>
       </div>
-    </>
+    </div>
   );
 };
 

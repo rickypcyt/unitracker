@@ -70,7 +70,7 @@ const Avatar = ({ url, name }: { url: string | null; name: string }) => {
         alt=""
         width={36}
         height={36}
-        className={`absolute inset-0 h-9 w-9 rounded-full object-cover transition-opacity duration-200 ${loaded ? 'opacity-100' : 'opacity-0'}`}
+        className={`absolute inset-0 h-9 w-9 rounded-full object-cover ${loaded ? 'opacity-100' : 'opacity-0'}`}
         decoding="async"
         // Google profile photos often reject requests that carry a Referer
         referrerPolicy="no-referrer"
@@ -103,19 +103,19 @@ const Leaderboard = () => {
   });
 
   const top = data?.[0]?.total_seconds ?? 0;
-  // Two columns of five on large screens, filled column by column (1-5 left, 6-10 right)
-  const gridClass = 'grid grid-cols-1 gap-px bg-(--border-primary) lg:grid-flow-col lg:grid-cols-2 lg:grid-rows-5';
+  // One column of ten; on desktop the rows share the card's height (the page fits one screen)
+  const gridClass = 'grid grid-cols-1 divide-y divide-(--text-primary)/10 lg:min-h-0 lg:flex-1 lg:grid-rows-10';
 
   return (
     <section
       aria-labelledby="leaderboard-title"
-      className="overflow-hidden rounded-2xl border-ui border-(--border-primary) bg-(--bg-secondary)"
+      className="flex min-h-0 flex-col overflow-hidden rounded-3xl border border-(--text-primary)/15"
     >
       {/* Card header */}
-      <div className="grid gap-3 border-b border-(--border-primary) px-4 py-3 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-(--text-primary)/10 px-4 py-2.5">
         <div className="flex items-center gap-2">
-          <Trophy size={16} className="text-(--accent-primary)" />
-          <h3 id="leaderboard-title" className="text-sm font-bold uppercase tracking-wider text-(--text-secondary)">
+          <Trophy size={18} className="text-(--accent-primary)" />
+          <h3 id="leaderboard-title" className="text-[17px] font-semibold tracking-tight text-(--text-primary)">
             {t('leaderboard.title')}
           </h3>
         </div>
@@ -123,7 +123,7 @@ const Leaderboard = () => {
         <div
           role="tablist"
           aria-label={t('leaderboard.title')}
-          className="flex w-full items-center gap-1 rounded-xl bg-(--bg-primary) p-1 sm:w-auto"
+          className="seg flex! w-full sm:w-auto"
         >
           {PERIODS.map((p) => (
             <button
@@ -131,11 +131,7 @@ const Leaderboard = () => {
               role="tab"
               aria-selected={period === p}
               onClick={() => setPeriod(p)}
-              className={`flex-1 rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors sm:flex-none sm:px-4 ${
-                period === p
-                  ? 'bg-(--bg-secondary) text-(--text-primary) shadow-sm'
-                  : 'text-(--text-secondary)'
-              }`}
+              className="seg-item flex-1 sm:flex-none"
             >
               {t(`leaderboard.periods.${p}`)}
             </button>
@@ -146,7 +142,7 @@ const Leaderboard = () => {
       {isLoading && (
         <ul className={gridClass} aria-busy="true">
           {Array.from({ length: TOP_N }).map((_, i) => (
-            <li key={i} className="h-[68px] animate-pulse bg-(--bg-secondary)" />
+            <li key={i} className="h-14" />
           ))}
         </ul>
       )}
@@ -156,7 +152,7 @@ const Leaderboard = () => {
           <p className="mb-3 text-sm text-(--text-secondary)">{t('leaderboard.error')}</p>
           <button
             onClick={() => refetch()}
-            className="rounded-lg px-4 py-2 text-sm font-semibold border-ui border-(--accent-primary) text-(--accent-primary) hover:bg-(--accent-primary)/10"
+            className="rounded-full px-4 py-2 text-[17px] font-semibold tracking-tight text-(--accent-primary)"
           >
             {t('leaderboard.retry')}
           </button>
@@ -175,34 +171,31 @@ const Leaderboard = () => {
             return (
               <li
                 key={entry.user_id}
-                className={`flex flex-col justify-center gap-2 px-4 py-3 ${
-                  isMe ? 'bg-[color-mix(in_srgb,var(--accent-primary)_8%,var(--bg-secondary))]' : 'bg-(--bg-secondary)'
-                }`}
+                className="flex min-h-0 flex-col justify-center gap-1.5 px-4 py-2"
               >
                 <div className="flex items-center gap-3">
                   <span className="flex w-6 shrink-0 justify-center"><RankBadge rank={i + 1} /></span>
                   <Avatar url={entry.avatar_url} name={entry.username} />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-(--text-primary)">
+                    <p className={`truncate text-[15px] font-semibold tracking-tight ${isMe ? 'text-(--accent-primary)' : 'text-(--text-primary)'}`}>
                       {entry.username}
                       {isMe && (
                         <span className="ml-2 text-xs font-semibold text-(--accent-primary)">{t('leaderboard.you')}</span>
                       )}
                     </p>
-                    <p className="text-xs tabular-nums text-(--text-secondary)">
+                    <p className="text-[13px] tabular-nums tracking-tight text-(--text-secondary)">
                       {t('leaderboard.sessions', { count: entry.sessions })}
                     </p>
                   </div>
-                  <span className="shrink-0 text-lg font-bold tabular-nums text-(--text-primary)">
+                  <span className="shrink-0 text-[17px] font-semibold tracking-tight tabular-nums text-(--text-primary)">
                     {formatHours(entry.total_seconds)}
                   </span>
                 </div>
                 <div
-                  className="h-1 w-full overflow-hidden rounded-full"
-                  style={{ backgroundColor: 'color-mix(in srgb, var(--accent-primary) 15%, transparent)' }}
+                  className="h-0.5 w-full overflow-hidden rounded-full bg-(--text-primary)/8"
                 >
                   <div
-                    className="h-full rounded-full bg-(--accent-primary) transition-all duration-500 ease-out"
+                    className="h-full rounded-full bg-(--accent-primary)"
                     style={{ width: `${pct}%` }}
                   />
                 </div>
@@ -211,23 +204,10 @@ const Leaderboard = () => {
           })}
           {/* Skeleton slots keep the grid full, so the divider colour never shows through empty cells */}
           {Array.from({ length: Math.max(0, TOP_N - data.length) }).map((_, k) => (
-            <li
-              key={`empty-${k}`}
-              aria-hidden="true"
-              className="flex flex-col justify-center gap-2 bg-(--bg-secondary) px-4 py-3"
-            >
-              <div className="flex items-center gap-3">
-                <span className="flex w-6 shrink-0 justify-center text-sm font-semibold tabular-nums text-(--text-secondary)/30">
-                  {data.length + k + 1}
-                </span>
-                <span className="h-9 w-9 shrink-0 rounded-full bg-(--bg-primary)" />
-                <div className="min-w-0 flex-1 space-y-1.5">
-                  <span className="block h-3 w-24 rounded bg-(--bg-primary)" />
-                  <span className="block h-2.5 w-14 rounded bg-(--bg-primary)/70" />
-                </div>
-                <span className="block h-4 w-12 shrink-0 rounded bg-(--bg-primary)" />
-              </div>
-              <div className="h-1 w-full rounded-full bg-(--bg-primary)" />
+            <li key={`empty-${k}`} aria-hidden="true" className="flex min-h-14 items-center px-4">
+              <span className="flex w-6 shrink-0 justify-center text-[15px] font-semibold tabular-nums text-(--text-secondary)/30">
+                {data.length + k + 1}
+              </span>
             </li>
           ))}
         </ol>

@@ -1,4 +1,6 @@
+import { Sparkles, Wand2 } from 'lucide-react';
 import BaseModal from '@/shared/components/modals/BaseModal';
+import { TASK_MODAL_HEIGHT } from '@/features/tasks/components/TaskForm';
 import { useAIPendingStore } from '@/features/tasks/ai/aiPendingStore';
 import { getLocalDateString } from '@/shared/utils/dateUtils';
 import { useState } from 'react';
@@ -10,13 +12,15 @@ import type { AIQuota, AITaskAction } from '@/features/tasks/ai/aiTaskMatching';
 type AITaskFormProps = {
   onClose: () => void;
   onSwitchToManual?: () => void;
+  instant?: boolean;
 };
 
 const MAX_TEXT_CHARS = 2000;
 
 const AITaskForm = ({
   onClose,
-  onSwitchToManual
+  onSwitchToManual,
+  instant = false
 }: AITaskFormProps) => {
   const { i18n } = useTranslation();
   const {
@@ -102,55 +106,62 @@ const AITaskForm = ({
     }
   };
 
+  // Same modal as the manual form (size, header, footer, fonts): only the body changes
+  const sectionClass = "rounded-2xl border border-(--text-primary)/12";
+  const captionClass = "mb-2 px-1 text-[15px] font-semibold tracking-tight text-(--text-secondary)";
   return <BaseModal
     isOpen={true}
     onClose={() => {
       if (!aiLoading) onClose();
     }}
     title="AI Task Generator"
-    maxWidth="max-w-2xl"
-    showCloseButton={!aiLoading}
+    maxWidth="max-w-6xl"
+    height={TASK_MODAL_HEIGHT}
+    contentClassName="flex flex-col"
+    animate={!instant}
     closeOnEsc={!aiLoading}
     closeOnOverlayClick={!aiLoading}
+    footer={<>
+        <button type="button" onClick={() => { if (!aiLoading) onClose(); }} disabled={aiLoading} className="rounded-full px-4 py-2 text-[17px] font-semibold tracking-tight text-(--text-secondary) transition-colors hover:bg-(--text-primary)/8 hover:text-(--text-primary) disabled:opacity-40">
+          Cancel
+        </button>
+        {aiLoading ? <button type="button" onClick={handleCancelAI} className="rounded-full px-5 py-2 text-[17px] font-semibold tracking-tight text-red-500 transition-colors hover:bg-red-500/12">
+            Stop
+          </button> : <button type="submit" form="ai-task-form" className="rounded-full px-5 py-2 text-[17px] font-semibold tracking-tight text-(--accent-primary) transition-colors hover:bg-(--accent-primary)/12">
+            Generate tasks
+          </button>}
+      </>}
   >
-      <div className="space-y-4">
-        {/* Tab Selector */}
-        <div className="w-full flex justify-center items-center select-none mb-4 sm:mb-4 px-4">
-          <div className="flex items-center gap-2 sm:gap-3">
-            <span className="cursor-pointer font-semibold transition-colors duration-150 text-base sm:text-lg text-(--text-secondary) hover:text-(--accent-primary)" onClick={onSwitchToManual}>
-              Manual
-            </span>
-            <span className="text-(--border-primary) font-bold text-base sm:text-lg mx-2">|</span>
-            <span className="cursor-pointer font-semibold transition-colors duration-150 text-base sm:text-lg text-(--accent-primary)">
-              Auto (AI)
-            </span>
-          </div>
+      {/* Manual / AI switch: identical to the one in the manual form */}
+      <div className="mb-3 flex justify-center">
+        <div className="seg">
+          <button type="button" className="seg-item" onClick={onSwitchToManual}>
+            <Wand2 size={14} />
+            Manual
+          </button>
+          <span className="seg-item is-active">
+            <Sparkles size={14} />
+            Auto (AI)
+          </span>
         </div>
-
-        <form className="flex flex-col h-full items-stretch justify-start space-y-3 sm:space-y-4" onSubmit={handleAISubmit}>
-          <div className="w-full">
-            <textarea id="aiPrompt" ref={aiTextareaRef} value={aiPrompt} maxLength={MAX_TEXT_CHARS} onChange={e => {
-            setAiPrompt(e.target.value);
-            localStorage.setItem('aiPromptDraft', e.target.value);
-          }} className="w-full min-h-[150px] sm:min-h-[120px] px-3 py-2 text-sm sm:text-base bg-(--bg-primary) border-ui border-(--border-primary) rounded-lg text-(--text-primary) focus:outline-none" placeholder={'Paste your deadlines, e.g.:\n- Hand in the math exercises on the 4th\n- Biology midterm (chapters 3 and 4) on the 14th\nTasks you already have are detected and not duplicated.'} disabled={aiLoading} />
-            <div className="flex justify-between text-xs text-(--text-secondary) mt-1">
-              <span>
-                {quota?.day_remaining !== undefined && `${quota.day_remaining} AI uses left today · ${quota.month_remaining} this month`}
-              </span>
-              <span>{aiPrompt.length}/{MAX_TEXT_CHARS}</span>
-            </div>
-          </div>
-
-          {aiError && <div className="text-red-500 text-xs sm:text-sm text-center">{aiError}</div>}
-
-          <div className="w-full">
-            <button type="submit" onClick={aiLoading ? handleCancelAI : handleAISubmit} disabled={false} title={aiLoading ? "Click to cancel" : "Send"} className={`w-full px-4 py-2 border-ui rounded-lg font-medium transition-colors duration-200 text-base sm:text-lg shadow-none ${aiLoading ? 'border-red-500 bg-transparent text-red-500 hover:text-red-600 focus:text-red-600' : 'border-(--accent-primary) bg-transparent text-(--accent-primary) hover:bg-transparent hover:text-(--accent-primary) focus:bg-transparent focus:text-(--accent-primary) disabled:opacity-70'}`}>
-              {aiLoading ? 'Cancel' : 'Send'}
-            </button>
-          </div>
-        </form>
       </div>
 
+      <form id="ai-task-form" className="flex min-h-0 flex-1 flex-col" onSubmit={handleAISubmit}>
+        <label htmlFor="aiPrompt" className={`block ${captionClass}`}>Paste or describe your tasks</label>
+        <div className={`${sectionClass} flex min-h-40 flex-1 px-4 py-3`}>
+          <textarea id="aiPrompt" ref={aiTextareaRef} value={aiPrompt} maxLength={MAX_TEXT_CHARS} onChange={e => {
+          setAiPrompt(e.target.value);
+          localStorage.setItem('aiPromptDraft', e.target.value);
+        }} className="block min-h-0 w-full flex-1 resize-none border-0 bg-transparent text-[17px] leading-7 tracking-tight text-(--text-primary) placeholder-(--text-secondary)/60 focus:outline-none disabled:opacity-60" placeholder={'Paste your deadlines, e.g.:\n- Hand in the math exercises on the 4th\n- Biology midterm (chapters 3 and 4) on the 14th\nTasks you already have are detected and not duplicated.'} disabled={aiLoading} />
+        </div>
+        <div className="mt-2 flex justify-between gap-3 px-1 text-[13px] tracking-tight text-(--text-secondary)">
+          <span>
+            {aiLoading ? 'Generating…' : quota?.day_remaining !== undefined && `${quota.day_remaining} AI uses left today · ${quota.month_remaining} this month`}
+          </span>
+          <span className="tabular-nums">{aiPrompt.length}/{MAX_TEXT_CHARS}</span>
+        </div>
+        {aiError && <p className="mt-2 px-1 text-sm text-red-500">{aiError}</p>}
+      </form>
     </BaseModal>;
 };
 export default AITaskForm;

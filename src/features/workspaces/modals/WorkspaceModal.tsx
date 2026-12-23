@@ -299,7 +299,7 @@ const WorkspaceModal: React.FC<WorkspaceModalProps> = ({
   }, [sortedWorkspaces, searchQuery]);
 
   return <>
-      <BaseModal isOpen={isOpen} onClose={onClose} title="Select Workspace" maxWidth="max-w-lg" showHeader={false}>
+      <BaseModal isOpen={isOpen} onClose={onClose} title="Select Workspace" maxWidth="max-w-lg" showHeader={false} closeFooter>
         <div className="flex flex-col" onKeyDown={handleKeyDown}>
           {/* Search bar */}
           <div className="relative mb-3">

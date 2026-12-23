@@ -70,19 +70,19 @@ const WorkspaceDropdown = ({ id, workspaces, value, onChange }: WorkspaceDropdow
   };
 
   return <div ref={rootRef} className="relative" onKeyDown={onKeyDown}>
-      <button id={id} type="button" onClick={() => (open ? setOpen(false) : openMenu())} aria-haspopup="listbox" aria-expanded={open} className={`w-full flex items-center gap-2.5 px-3 py-2 bg-(--bg-primary) border-ui ${open ? 'border-(--accent-primary)' : 'border-(--border-primary)'} rounded-lg text-left leading-6 focus:outline-none focus:border-(--accent-primary) transition-all`}>
+      <button id={id} type="button" onClick={() => (open ? setOpen(false) : openMenu())} aria-haspopup="listbox" aria-expanded={open} className={`w-full flex items-center gap-2.5 px-3 py-2 text-left leading-6 font-medium tracking-tight rounded-xl bg-(--text-primary)/6 hover:bg-(--text-primary)/9 ring-1 ring-transparent focus:outline-none focus:ring-(--accent-primary)/50 focus:bg-(--text-primary)/9 transition-colors ${open ? 'ring-(--accent-primary)/50 bg-(--text-primary)/9' : ''}`}>
         <WorkspaceIcon icon={selected?.icon} className="text-(--accent-primary) shrink-0" />
         <span className="flex-1 truncate text-(--text-primary)">{selected?.name ?? 'Select workspace'}</span>
-        <ChevronDown size={18} className={`text-(--text-secondary) shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown size={16} className={`text-(--text-secondary) shrink-0 ${open ? 'rotate-180' : ''}`} />
       </button>
 
-      {open && <ul role="listbox" aria-labelledby={id} className="absolute z-50 mt-1 w-full max-h-60 overflow-y-auto p-1 bg-(--bg-primary) border-ui border-(--border-primary) rounded-lg shadow-lg">
+      {open && <ul role="listbox" aria-labelledby={id} className="absolute z-50 mt-1.5 w-full max-h-60 overflow-y-auto rounded-2xl border border-(--text-primary)/12 bg-(--bg-primary)/95 p-1.5 shadow-2xl shadow-black/30 backdrop-blur-xl">
           {workspaces.map((w, i) => {
           const isSelected = w.id === value;
           return <li key={w.id} role="option" aria-selected={isSelected} onMouseEnter={() => setActive(i)} onMouseDown={e => {
             e.preventDefault();
             choose(w);
-          }} className={`flex items-center gap-2.5 px-2.5 py-2 rounded-md cursor-pointer select-none transition-colors ${i === active ? 'bg-(--bg-secondary)' : ''} ${isSelected ? 'text-(--accent-primary) font-medium' : 'text-(--text-primary)'}`}>
+          }} className={`flex items-center gap-2.5 rounded-xl px-3 py-2 cursor-pointer select-none transition-colors font-medium tracking-tight ${i === active ? 'bg-(--text-primary)/8' : ''} ${isSelected ? 'text-(--accent-primary)' : 'text-(--text-primary)'}`}>
                 <WorkspaceIcon icon={w.icon} className={`shrink-0 ${isSelected ? 'text-(--accent-primary)' : 'text-(--text-secondary)'}`} />
                 <span className="flex-1 truncate">{w.name}</span>
                 {isSelected && <Check size={16} className="shrink-0" />}

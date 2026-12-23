@@ -39,13 +39,13 @@ const ColumnCountSelect = ({ value, onChange }: ColumnCountSelectProps) => {
   }, [open]);
 
   return <div ref={rootRef} className="relative shrink-0">
-      <button type="button" onClick={() => setOpen(o => !o)} aria-haspopup="listbox" aria-expanded={open} aria-label="Number of columns" title="Number of columns" className={`flex h-10 items-center gap-2 rounded-xl border ${open ? 'border-(--accent-primary)' : 'border-(--border-primary)'} bg-(--bg-secondary) px-3 text-(length:--t-title,14px) text-(--text-primary) transition-colors hover:border-(--accent-primary)`}>
+      <button type="button" onClick={() => setOpen(o => !o)} aria-haspopup="listbox" aria-expanded={open} aria-label="Number of columns" title="Number of columns" className={`flex h-14 items-center gap-2 rounded-full border border-(--text-primary)/15 bg-(--bg-primary) px-5 text-[17px] font-semibold tracking-tight text-(--text-primary) shadow-xl shadow-black/30 ${open ? 'ring-2 ring-inset ring-(--accent-primary)/50' : ''}`}>
         <CurrentIcon size={15} className="text-(--text-secondary)" aria-hidden="true" />
         <span className="whitespace-nowrap">{current.label}</span>
-        <ChevronDown size={15} className={`text-(--text-secondary) transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+        <ChevronDown size={15} className={`text-(--text-secondary) ${open ? '' : 'rotate-180'}`} aria-hidden="true" />
       </button>
 
-      {open && <ul role="listbox" aria-label="Number of columns" className="absolute right-0 z-50 mt-1 w-44 p-1 rounded-xl border border-(--border-primary) bg-(--bg-primary) shadow-lg">
+      {open && <ul role="listbox" aria-label="Number of columns" className="absolute left-0 bottom-full z-50 mb-2 w-52 rounded-2xl border border-(--text-primary)/12 bg-(--bg-primary)/95 p-1.5 shadow-2xl backdrop-blur-xl">
           {OPTIONS.map(opt => {
           const Icon = opt.icon;
           const selected = opt.value === value;
@@ -53,7 +53,7 @@ const ColumnCountSelect = ({ value, onChange }: ColumnCountSelectProps) => {
                 <button type="button" onClick={() => {
               onChange(opt.value);
               setOpen(false);
-            }} className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition-colors hover:bg-(--bg-secondary) ${selected ? 'text-(--accent-primary) font-medium' : 'text-(--text-primary)'}`}>
+            }} className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[15px] font-semibold tracking-tight hover:bg-(--text-primary)/8 ${selected ? 'text-(--accent-primary)' : 'text-(--text-primary)'}`}>
                   <Icon size={16} className={selected ? 'text-(--accent-primary)' : 'text-(--text-secondary)'} />
                   <span className="flex-1">{opt.label}</span>
                   {selected && <Check size={15} />}

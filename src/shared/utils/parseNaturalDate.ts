@@ -42,7 +42,7 @@ const normalize = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-�
 /** Extracts a time ("5pm", "5:30 pm", "17:00", "17h", "at 5", "a las 5") and returns it plus the remaining text */
 const extractTime = (text: string): { time: string | null; rest: string } => {
   const patterns: RegExp[] = [
-    /\b(?:at |a las |a la )?(\d{1,2})(?::(\d{2}))? ?(am|pm|a\.m\.|p\.m\.)/,
+    /\b(?:at |a las |a la )?(\d{1,2})(?::(\d{2}))? ?(am|pm|a\.m\.|p\.m\.|p(?=$|\s))/,
     /\b(?:at |a las |a la )?(\d{1,2}):(\d{2})\b()/,
     /\b(?:at |a las |a la )?(\d{1,2}) ?h\b()()/,
     /\b(?:at |a las |a la )(\d{1,2})\b()()/,
@@ -52,7 +52,8 @@ const extractTime = (text: string): { time: string | null; rest: string } => {
     if (!m) continue;
     let h = Number(m[1]);
     const min = m[2] ? Number(m[2]) : 0;
-    const mer = (m[3] || '').replace(/\./g, '');
+    let mer = (m[3] || '').replace(/\./g, '');
+    if (mer === 'p') mer = 'pm'; // "5p" while typing "5pm"
     if (mer === 'pm' && h < 12) h += 12;
     if (mer === 'am' && h === 12) h = 0;
     // "a las 5" / "at 5" without am/pm: assume afternoon for 1–7
@@ -140,13 +141,8 @@ const parseDatePart = (text: string, today: Date): Date | null => {
   return null;
 };
 
-/**
- * Parses free text like "tomorrow 5pm", "next friday", "in 3 days",
- * "15 dec", "mañana a las 6", "el viernes" into a date (+ optional time).
- */
-export const parseNaturalDate = (input: string, now: Date = new Date()): NaturalDateResult | null => {
-  const text = normalize(input);
-  if (!text) return null;
+/** Exact parse: every word has to be spelled out */
+const parseExact = (text: string, now: Date): NaturalDateResult | null => {
   const today = startOfDay(now);
   const { time, rest } = extractTime(text);
   // Strip filler words like "by", "on", "due", "para el"
@@ -159,4 +155,81 @@ export const parseNaturalDate = (input: string, now: Date = new Date()): Natural
   }
   const date = parseDatePart(cleaned, today);
   return date ? { date, time } : null;
+};
+
+// ── Guessing ────────────────────────────────────────────────────────────────
+// Words the parser understands, most likely first: a half-typed or misspelled word is completed
+// to the first one that fits ("tom" → tomorrow, "fr" → friday, "tomorow" → tomorrow).
+const VOCAB: string[] = [
+  'today', 'tomorrow', 'tonight', 'next', 'this', 'in', 'at', 'by', 'on', 'due', 'before',
+  'friday', 'monday', 'tuesday', 'wednesday', 'thursday', 'saturday', 'sunday',
+  'week', 'weeks', 'weekend', 'month', 'months', 'day', 'days', 'after', 'of',
+  'january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december',
+  'hoy', 'manana', 'pasado', 'proximo', 'proxima', 'el', 'la', 'las', 'a', 'en', 'dentro', 'de', 'del', 'para', 'antes',
+  'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo',
+  'semana', 'semanas', 'mes', 'meses', 'dia', 'dias', 'que', 'viene', 'siguiente', 'este', 'fin', 'finde', 'esta', 'noche',
+  'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
+  ...Object.keys(WEEKDAYS), ...Object.keys(MONTHS), ...Object.keys(UNITS), 'am', 'pm',
+];
+const KNOWN = new Set(VOCAB);
+
+const editDistance = (a: string, b: string) => {
+  const row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    let prev = row[0]!;
+    row[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const cur = row[j]!;
+      row[j] = Math.min(row[j]! + 1, row[j - 1]! + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = cur;
+    }
+  }
+  return row[b.length]!;
+};
+
+/** Possible meanings of one word, best first (at most 4) */
+const wordOptions = (word: string): string[] => {
+  if (KNOWN.has(word) || /\d|[^a-z]/.test(word)) return [word];
+  const out: string[] = [];
+  const add = (w: string) => { if (!out.includes(w)) out.push(w); };
+  // Being typed: complete it (needs 2 letters, "t" alone could be anything)
+  if (word.length >= 2) VOCAB.forEach(w => { if (w.startsWith(word)) add(w); });
+  // Typos: 1 wrong letter in short words, 2 in long ones
+  if (word.length >= 4) {
+    const max = word.length >= 7 ? 2 : 1;
+    VOCAB
+      .map(w => ({ w, d: editDistance(word, w) }))
+      .filter(x => x.d <= max)
+      .sort((x, y) => x.d - y.d)
+      .forEach(x => add(x.w));
+  }
+  return out.length ? out.slice(0, 4) : [word];
+};
+
+/**
+ * Parses free text like "tomorrow 5pm", "next friday", "in 3 days",
+ * "15 dec", "mañana a las 6", "el viernes" into a date (+ optional time).
+ * Also guesses while typing or with typos: "tom", "next fr", "in 3 da", "wensday 5p".
+ */
+export const parseNaturalDate = (input: string, now: Date = new Date()): NaturalDateResult | null => {
+  const text = normalize(input);
+  if (!text) return null;
+  const exact = parseExact(text, now);
+  if (exact) return exact;
+
+  // Try the likeliest reading of every word, in order, and keep the first one that parses
+  const options = text.split(' ').map(wordOptions);
+  let readings: string[][] = [[]];
+  for (const opts of options) {
+    readings = readings.flatMap(r => opts.map(o => [...r, o])).slice(0, 128);
+  }
+  for (const words of readings) {
+    const guess = parseExact(words.join(' '), now);
+    if (guess) return guess;
+  }
+  // Still typing a trailing word that doesn't fit yet: read what comes before it
+  if (options.length > 1) {
+    return parseNaturalDate(text.split(' ').slice(0, -1).join(' '), now);
+  }
+  return null;
 };

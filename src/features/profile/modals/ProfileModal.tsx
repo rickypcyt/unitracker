@@ -1,5 +1,6 @@
 import { Check, Loader2, LogOut, Share2, Trash2, UserPlus, X } from 'lucide-react';
-import { FormEvent, useState } from 'react';
+import { FormEvent, useContext, useState } from 'react';
+import { SettingsNavContext } from '@/features/settings/settingsNav';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -54,6 +55,9 @@ const ProfileModal = ({ isOpen, onClose }: ProfileModalProps) => {
   const [sendResult, setSendResult] = useState<{ status: SendFriendRequestStatus; name: string } | null>(null);
   const [busyIds, setBusyIds] = useState<string[]>([]);
   const [shareOpen, setShareOpen] = useState(false);
+  // Inside Settings, sharing is its own section: go there instead of stacking a modal
+  const goToSection = useContext(SettingsNavContext);
+  const openShare = () => (goToSection ? goToSection('sharing') : setShareOpen(true));
   const [hasUsername, setHasUsername] = useState(true);
 
   const withBusy = async (id: string, fn: () => Promise<void>) => {
@@ -155,7 +159,7 @@ const ProfileModal = ({ isOpen, onClose }: ProfileModalProps) => {
   // Signed-out visitors (demo) can't have a profile.
   if (!userId) {
     return (
-      <BaseModal isOpen={isOpen} onClose={onClose} title={t('profile.title')} maxWidth="max-w-md">
+      <BaseModal isOpen={isOpen} onClose={onClose} title={t('profile.title')} maxWidth="max-w-md" closeFooter>
         <div className="flex flex-col items-center gap-4 px-6 py-8 text-center">
           <p className="text-lg font-semibold text-(--text-primary)">{t('settings.account.notSignedIn')}</p>
           <p className="text-sm text-(--text-secondary)">{t('settings.account.signInToSync')}</p>
@@ -173,7 +177,7 @@ const ProfileModal = ({ isOpen, onClose }: ProfileModalProps) => {
 
   return (
     <>
-      <BaseModal isOpen={isOpen} onClose={onClose} title={t('profile.title')} maxWidth="max-w-md">
+      <BaseModal isOpen={isOpen} onClose={onClose} title={t('profile.title')} maxWidth="max-w-md" closeFooter>
         <div className="space-y-6">
           <ProfileHeader
             userId={userId}
@@ -223,7 +227,7 @@ const ProfileModal = ({ isOpen, onClose }: ProfileModalProps) => {
             ) : friends.length === 0 ? (
               <div className="rounded-lg border-ui border-dashed border-(--border-primary) p-4 text-center">
                 <p className="text-sm text-(--text-secondary)">{t('profile.noFriends')}</p>
-                <button onClick={() => setShareOpen(true)} className={`${outlineButton} mx-auto mt-3 px-4 py-2 text-sm`}>
+                <button onClick={openShare} className={`${outlineButton} mx-auto mt-3 px-4 py-2 text-sm`}>
                   <Share2 className="w-4 h-4" />
                   {t('profile.shareWorkspace')}
                 </button>
@@ -238,7 +242,7 @@ const ProfileModal = ({ isOpen, onClose }: ProfileModalProps) => {
                       <MemberAvatar name={name} url={friend.avatar_url ?? null} />
                       <span className="flex-1 min-w-0 truncate text-sm text-(--text-primary)">{name}</span>
                       <button
-                        onClick={() => setShareOpen(true)}
+                        onClick={openShare}
                         className={`${iconButton} text-(--text-secondary) hover:text-(--accent-primary) hover:bg-(--accent-primary)/10`}
                         title={t('profile.inviteToWorkspace')}
                         aria-label={`${t('profile.inviteToWorkspace')}: ${name}`}

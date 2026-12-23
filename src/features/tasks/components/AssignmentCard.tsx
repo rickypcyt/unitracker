@@ -1,4 +1,4 @@
-import { ArrowUpDown, Check, Pencil, Pin, Plus, X } from 'lucide-react';
+import { Check, Pencil, Plus, X } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 
 import { AssignmentTask } from '@/features/tasks/components/AssignmentTask';
@@ -6,7 +6,6 @@ import ColumnDropdownMenu from '@/features/tasks/components/ColumnDropdownMenu';
 import { ColumnMenu } from '@/features/tasks/modals/ColumnMenu';
 import { DEFAULT_TASK_SORT, sortTasks, type TaskSortConfig } from '@/features/tasks/sortTasks';
 import { SubjectColorPicker } from '@/features/tasks/components/SubjectColorPicker';
-import { useSubjectColor } from '@/features/tasks/subjectColors';
 
 interface AssignmentCardProps {
   id?: string;
@@ -46,23 +45,14 @@ export const AssignmentCard = ({
   onMoveToWorkspace,
   onDeleteAssignment,
   onUpdateAssignment,
-  completedCount = 0,
+  completedCount: _completedCount = 0,
   sort = DEFAULT_TASK_SORT,
 }: AssignmentCardProps) => {
   const [isEditing, setIsEditing] = useState(false);
   const [editedName, setEditedName] = useState(assignment);
 
-  const subjectColor = useSubjectColor(assignment);
   const sortedTasks = useMemo(() => sortTasks(tasks, sort), [tasks, sort]);
-  const isCustomSort = sort.type !== DEFAULT_TASK_SORT.type || sort.direction !== DEFAULT_TASK_SORT.direction;
 
-  const openSortMenu = (e: React.MouseEvent<HTMLButtonElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    onSortClick(assignment, { x: rect.left, y: rect.bottom + 4 });
-  };
-
-  const totalCount = tasks.length + completedCount;
-  const progress = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
 
   // Set once a rename is saved or cancelled, so a trailing blur can't save it again
   const renameDoneRef = useRef(false);
@@ -117,27 +107,15 @@ export const AssignmentCard = ({
     <div
       onDoubleClick={handleColumnDoubleClick}
       // Fills the grid cell; every row is as tall as the tallest card (auto-rows-fr in AssignmentColumns).
-      className="relative flex h-full min-h-72 cursor-pointer flex-col"
+      // Square gray card (1:1 via the wrapper); the subject color only shows in its dot
+      className="relative flex h-full cursor-pointer flex-col rounded-3xl border border-(--text-primary)/15"
       data-column-id={assignment}
       data-testid={`column-${assignment}`}
     >
-      {/* Header: pin · name | add · menu, then a thin progress line */}
-      <div className="relative border-b border-(--border-primary)">
-        <div className="flex items-center justify-between gap-2 w-full px-3 py-2.5">
-          <div className="flex items-center gap-2 min-w-0 flex-1">
-            <button
-              onClick={onTogglePin}
-              className={`flex h-6 w-6 items-center justify-center rounded-md shrink-0 transition-colors ${
-                pinned
-                  ? 'text-(--accent-primary) hover:bg-(--accent-primary)/10'
-                  : 'text-(--text-secondary) hover:bg-(--accent-primary)/10 hover:text-(--accent-primary)'
-              }`}
-              title={pinned ? "Unpin column" : "Pin column"}
-              aria-label={pinned ? "Unpin column" : "Pin column"}
-              aria-pressed={pinned}
-            >
-              <Pin size={14} strokeWidth={pinned ? 2.5 : 2} />
-            </button>
+      {/* Header: color · name | menu */}
+      <div className="relative border-b border-(--text-primary)/10">
+        <div className="flex items-center justify-between gap-2.5 w-full px-5 py-4">
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
             <SubjectColorPicker subject={assignment} />
             {isEditing ? (
               // Rename: full-width field styled like the title; Enter/blur saves, Esc cancels
@@ -152,7 +130,7 @@ export const AssignmentCard = ({
                   maxLength={60}
                   autoFocus
                   aria-label="Assignment name"
-                  className="min-w-0 flex-1 rounded-md border-ui border-(--accent-primary) bg-(--bg-primary) px-2 py-1 text-(length:--t-head,14px) font-bold uppercase tracking-wider text-(--text-primary) outline-none ring-0 focus:ring-0"
+                  className="min-w-0 flex-1 rounded-xl border-none bg-(--text-primary)/6 px-2.5 py-1 text-[20px] font-semibold tracking-tight text-(--text-primary) outline-none ring-2 ring-inset ring-(--accent-primary)/50"
                 />
                 <button
                   type="button"
@@ -177,7 +155,7 @@ export const AssignmentCard = ({
             ) : (
               <div className="flex items-center gap-1 min-w-0">
                 <h3
-                  className="font-bold text-(length:--t-head,14px) uppercase tracking-wider text-(--text-primary) truncate"
+                  className="text-[20px] font-semibold tracking-tight text-(--text-primary) truncate"
                   title={assignment}
                 >
                   {assignment}
@@ -185,35 +163,16 @@ export const AssignmentCard = ({
                 <button
                   type="button"
                   onClick={startEditing}
-                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-(--text-secondary) transition-opacity hover:bg-(--accent-primary)/10 hover:text-(--accent-primary) md:opacity-0 md:group-hover/column:opacity-100 md:focus-visible:opacity-100"
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-(--text-secondary) hover:text-(--accent-primary) md:opacity-0 md:group-hover/column:opacity-100 md:focus-visible:opacity-100"
                   title="Rename assignment"
                   aria-label="Rename assignment"
                 >
-                  <Pencil size={14} />
+                  <Pencil size={15} />
                 </button>
               </div>
             )}
           </div>
           <div className="flex items-center gap-0.5 shrink-0">
-            <button
-              type="button"
-              onClick={openSortMenu}
-              className={`flex h-7 w-7 items-center justify-center rounded-md transition-colors hover:bg-(--accent-primary)/10 hover:text-(--accent-primary) ${
-                isCustomSort ? 'text-(--accent-primary)' : 'text-(--text-secondary)'
-              }`}
-              title="Sort by"
-              aria-label="Sort tasks"
-            >
-              <ArrowUpDown size={16} />
-            </button>
-            <button
-              onClick={onAddTask}
-              className="flex h-7 w-7 items-center justify-center rounded-md text-(--text-secondary) transition-colors hover:bg-(--accent-primary)/10 hover:text-(--accent-primary) active:scale-95"
-              title="Add task"
-              aria-label="Add task"
-            >
-              <Plus size={18} strokeWidth={2.2} />
-            </button>
             <ColumnDropdownMenu
               assignment={assignment}
               tasks={tasks}
@@ -227,41 +186,17 @@ export const AssignmentCard = ({
             />
           </div>
         </div>
-        {/* Progress: share of this assignment's tasks already completed */}
-        {totalCount > 0 && (
-          <div
-            className="absolute inset-x-0 -bottom-px h-0.5 bg-transparent"
-            role="progressbar"
-            aria-label={`${completedCount} of ${totalCount} tasks done`}
-            aria-valuenow={progress}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            title={`${completedCount} of ${totalCount} done`}
-          >
-            <div
-              className="h-full bg-(--accent-primary) transition-[width] duration-500 ease-out"
-              style={{ width: `${progress}%`, ...(subjectColor ? { backgroundColor: subjectColor } : {}) }}
-            />
-          </div>
-        )}
       </div>
 
       <div
-        className={`relative flex-1 min-h-0 space-y-1.5 transition-all duration-200 hide-scrollbar px-2 pt-2`}
+        className={`relative flex-1 min-h-0 space-y-2 hide-scrollbar px-2.5 py-2.5`}
         style={{ overflowY: 'auto', position: 'relative', zIndex: 1 }}
       >
         <div className="task-list flex-1 min-h-0 h-full flex flex-col">
           {sortedTasks.length === 0 ? (
-            <button
-              type="button"
-              onClick={onAddTask}
-              className="mb-2 flex flex-1 flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-(--border-primary) text-(--text-secondary) transition-colors hover:border-(--accent-primary) hover:text-(--accent-primary)"
-            >
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-(--bg-primary)">
-                <Plus size={16} />
-              </span>
-              <span className="text-sm">No tasks yet</span>
-            </button>
+            <p className="flex flex-1 items-center justify-center px-4 py-8 text-center text-[17px] font-semibold tracking-tight text-(--text-secondary)/70">
+              No tasks yet
+            </p>
           ) : (
             sortedTasks.map((task) => (
               <AssignmentTask
@@ -277,6 +212,16 @@ export const AssignmentCard = ({
           )}
         </div>
       </div>
+
+      {/* Footer: add a task to this assignment (replaces the header's + button) */}
+      <button
+        type="button"
+        onClick={onAddTask}
+        className="flex w-full shrink-0 items-center gap-2.5 rounded-b-3xl border-t border-(--text-primary)/10 px-5 py-4 text-left text-[17px] font-semibold tracking-tight text-(--text-secondary) hover:text-(--accent-primary)"
+      >
+        <Plus size={19} strokeWidth={2.4} className="shrink-0" />
+        <span className="truncate">Add to {assignment}</span>
+      </button>
 
       {/* Column Menu - Mantenemos el menú original para compatibilidad */}
       {columnMenu && (

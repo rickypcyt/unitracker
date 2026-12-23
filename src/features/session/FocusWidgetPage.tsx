@@ -158,7 +158,7 @@ const FocusWidgetPage = () => {
       {studyState.sessionStatus !== 'active' && studyState.sessionStatus !== 'paused' && (
         <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-10 text-center max-w-md px-6">
           <div
-            className="space-y-6 animate-in fade-in slide-in-from-bottom-5 duration-500"
+            className="space-y-6"
           >
             <div className="relative flex justify-center h-32">
               <div

@@ -1,4 +1,3 @@
-import { Activity } from 'lucide-react';
 import { ReactElement, ReactNode } from 'react';
 import AllTimeStats from '@/features/stats/AllTimeStats';
 import { useLaps } from '@/store/appStore';
@@ -113,20 +112,10 @@ const PERIOD_COLORS: Record<string, string> = {
 
 const StatisticsGrid = ({ statsData, leading }: { statsData: StatData; leading?: ReactNode }) => {
   return (
-    <section
-      aria-label="Overview"
-      className="overflow-hidden rounded-2xl border-ui border-(--border-primary) bg-(--bg-secondary)"
-    >
-      {/* Card header — same style as the "Charts" card */}
-      <div className="flex items-center gap-2 border-b border-(--border-primary) px-4 py-3">
-        <Activity size={16} className="text-(--accent-primary)" />
-        <h3 className="text-sm font-bold uppercase tracking-wider text-(--text-secondary)">Overview</h3>
-      </div>
-
-      {/* Cells separated by 1px dividers (gap reveals the border colour behind).
-          Lifetime cells (streak, pomodoros, tasks) come first, then the periods.
-          9 cells: 3 per row up to 2xl, a single row on very wide screens. */}
-      <div className="grid grid-cols-2 gap-px bg-(--border-primary) sm:grid-cols-3 2xl:grid-cols-9">
+    <section aria-label="Overview" className="shrink-0 overflow-hidden rounded-3xl border border-(--text-primary)/15">
+      {/* Cells with hairlines (right + bottom on each; the grid is pulled 1px out so the outer ones
+          fall under the card border). Lifetime cells first, then the periods: 9 in one row on xl. */}
+      <div className="-mr-px -mb-px grid grid-cols-2 *:border-r *:border-b *:border-(--text-primary)/10 sm:grid-cols-3 xl:grid-cols-9">
         {leading}
         {periods.map(({ label, timeKey, sessionKey }) => {
           const color = PERIOD_COLORS[label] ?? 'var(--accent-primary)';
@@ -134,22 +123,15 @@ const StatisticsGrid = ({ statsData, leading }: { statsData: StatData; leading?:
           const sessions = statsData[sessionKey] || 0;
           const active = minutes > 0;
           return (
-            <div key={label} className="flex flex-col gap-1.5 bg-(--bg-secondary) px-4 py-4">
-              <div className="flex items-center gap-2">
-                <span
-                  className="h-2 w-2 shrink-0 rounded-full"
-                  style={{ backgroundColor: color, opacity: active ? 1 : 0.4 }}
-                  aria-hidden="true"
-                />
-                <span className="truncate text-xs font-semibold uppercase tracking-wide text-(--text-secondary)">{label}</span>
-              </div>
-              <span
-                className="text-xl font-bold leading-tight tabular-nums sm:text-2xl"
-                style={{ color: active ? 'var(--text-primary)' : 'var(--text-secondary)' }}
-              >
+            <div key={label} className="flex min-w-0 flex-col items-center justify-center gap-0.5 px-3 py-3.5 text-center">
+              <span className="flex max-w-full items-center justify-center gap-1.5 text-[13px] font-semibold tracking-tight text-(--text-secondary)">
+                <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: color, opacity: active ? 1 : 0.4 }} aria-hidden="true" />
+                <span className="truncate">{label}</span>
+              </span>
+              <span className={`text-[24px] font-semibold leading-tight tracking-tight tabular-nums ${active ? 'text-(--text-primary)' : 'text-(--text-secondary)'}`}>
                 {formatMinutesToHMS(minutes)}
               </span>
-              <span className="text-xs tabular-nums text-(--text-secondary)">
+              <span className="max-w-full truncate text-[13px] tabular-nums tracking-tight text-(--text-secondary)">
                 {sessions} {sessions === 1 ? 'session' : 'sessions'}
               </span>
             </div>

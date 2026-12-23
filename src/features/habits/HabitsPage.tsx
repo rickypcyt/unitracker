@@ -1,4 +1,4 @@
-import { Check, ChevronLeft, ChevronRight, Flame, Notebook, Pencil, Plus, Target, Trophy } from 'lucide-react';
+import { CalendarCheck, Check, ChevronLeft, ChevronRight, Flame, ListChecks, Notebook, Plus, Sparkles, Target, Trophy } from 'lucide-react';
 import { memo, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -69,6 +69,12 @@ const dayKey = (date: Date) =>
 const countDone = (completions: Record<string, boolean>, days: Date[]) =>
   days.reduce((count, date) => count + (completions[dayKey(date)] ? 1 : 0), 0);
 
+/** Each habit gets its own color (by position), like the noise generator's sounds */
+const HABIT_COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#14b8a6', '#f97316', '#ef4444'];
+
+/** Gray card, same as the session page cards */
+const CARD = 'rounded-3xl border border-(--text-primary)/15';
+
 const getTotalCompleted = (completions: Record<string, boolean>): number => {
   return Object.values(completions).filter(v => v).length;
 };
@@ -121,7 +127,7 @@ const HabitsPage = memo(() => {
   // Compute week-based stats
   const stats = useMemo(() => {
     if (!displayHabits || displayHabits.length === 0) {
-      return { bestStreak: 0, totalCompletions: 0, weekCompletionRate: 0, activeHabits: 0, topStreak: 0, weekCompleted: 0, weekTotal: 0 };
+      return { bestStreak: 0, totalCompletions: 0, weekCompletionRate: 0, activeHabits: 0, topStreak: 0, weekCompleted: 0, weekTotal: 0, doneToday: 0, perfectDays: 0 };
     }
 
     let bestStreak = 0;
@@ -145,7 +151,13 @@ const HabitsPage = memo(() => {
     };
     const { done: weekCompleted, possible: weekTotal, rate: weekCompletionRate } = rateFor(weekDays);
 
+    // Today: how many habits are done; perfect days: days of this week with every habit done
+    const doneToday = displayHabits.filter(habit => (habit.completions as Record<string, boolean>)[dayKey(today)]).length;
+    const perfectDays = weekDays.filter(date => date < endOfToday && displayHabits.every(habit => (habit.completions as Record<string, boolean>)[dayKey(date)])).length;
+
     return {
+      doneToday,
+      perfectDays,
       bestStreak,
       totalCompletions,
       weekCompletionRate,
@@ -284,14 +296,13 @@ const HabitsPage = memo(() => {
 
   if (loading && isLoggedIn && displayHabits.length === 0) {
     return (
-      <div className="w-full py-4" aria-label={t('habits.loadingAria')}>
-        <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+      <div className="w-full px-(--content-inset) pb-2.5" aria-label={t('habits.loadingAria')}>
+        <div className="mb-2.5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
           {Array.from({ length: 4 }).map((_, index) => (
-            <div key={index} className="h-16 sm:h-20 animate-pulse rounded-xl border border-(--border-primary) bg-(--bg-secondary)" />
+            <div key={index} className={`h-28 ${CARD}`} />
           ))}
         </div>
-        <div className="mb-4 h-9 w-full animate-pulse rounded-lg bg-(--bg-secondary)" />
-        <div className="h-72 animate-pulse rounded-xl border border-(--border-primary) bg-(--bg-secondary)" />
+        <div className={`h-72 ${CARD}`} />
       </div>
     );
   }
@@ -329,252 +340,210 @@ const HabitsPage = memo(() => {
           content="Build positive study habits with our habit tracker. Set daily goals, track progress, and develop consistent study routines."
         />
       </Helmet>
-      <div className="w-full pb-24 sm:pb-8 overflow-hidden">
-      {/* Week navigation + stats + New Habit */}
-      <div className="flex items-center justify-between gap-3 mb-4">
-        <div className="flex items-center gap-0.5 rounded-full border border-(--border-primary) bg-(--bg-primary) px-1.5 py-1 shadow-sm">
-          <button
-            onClick={() => setWeekOffset(o => o - 1)}
-            className="p-1.5 rounded-full text-(--text-secondary) hover:text-(--accent-primary) hover:bg-(--accent-primary)/10 transition-colors"
-            aria-label={t('habits.previousWeek')}
-          >
-            <ChevronLeft size={18} />
-          </button>
-          <span className="text-sm sm:text-base font-semibold text-(--text-primary) min-w-[140px] sm:min-w-[160px] text-center whitespace-nowrap">
-            {capitalizeFirst(weekDays[0]?.toLocaleDateString(i18n.language, { month: 'short', day: 'numeric' }) ?? '')} – {capitalizeFirst(weekDays[6]?.toLocaleDateString(i18n.language, { month: 'short', day: 'numeric' }) ?? '')}
-          </span>
-          <button
-            onClick={() => setWeekOffset(o => o + 1)}
-            className="p-1.5 rounded-full text-(--text-secondary) hover:text-(--accent-primary) hover:bg-(--accent-primary)/10 transition-colors"
-            aria-label={t('habits.nextWeek')}
-          >
-            <ChevronRight size={18} />
-          </button>
-          {weekOffset !== 0 && (
-            <button
-              onClick={() => setWeekOffset(0)}
-              className="ml-1 px-2.5 py-1 text-xs font-semibold rounded-full text-(--accent-primary) bg-(--accent-primary)/10 hover:bg-(--accent-primary)/20 transition-colors"
-            >
-              {t('common.today')}
-            </button>
-          )}
-        </div>
-
-        <button
-          onClick={() => setIsCreateModalOpen(true)}
-          className="flex items-center justify-center gap-1.5 w-10 h-10 sm:w-auto sm:h-auto sm:px-3.5 sm:py-2 border border-(--accent-primary) text-(--accent-primary) bg-transparent rounded-full hover:bg-(--accent-primary)/10 transition-colors text-sm font-semibold"
-        >
-          <Plus size={16} />
-          <span className="hidden sm:inline">{t('habits.newHabit')}</span>
-        </button>
-      </div>
-
-      {/* Stats strip — same look as the Stats page: hairline-divided cells, label · value · context */}
-      {displayHabits.length > 0 && (
-        <section
-          aria-label={t('habits.title')}
-          className="mb-5 grid grid-cols-2 gap-0.5 overflow-hidden rounded-2xl border-ui border-(--border-primary) bg-(--border-primary) bg-clip-padding sm:grid-cols-4"
-        >
+      {/* Same look as the session page: 1px gutters + content inset, gray cards with a thin
+          border and big radius, colored tiles per item, no fills on buttons, no animations */}
+      <div className="flex w-full flex-col px-(--content-inset) pb-24 sm:pb-8 lg:h-[calc(100dvh_-_var(--navbar-h)_-_var(--demo-banner-h,0px)_-_1px_-_1.5rem)] lg:pb-0">
+      {/* Weekly content */}
+      {displayHabits.length === 0 ? (
+        <EmptyState
+          icon={Target}
+          title={t('habits.emptyTitle')}
+          message={t('habits.emptyMessage')}
+          ctaLabel={t('habits.createFirst')}
+          onCtaClick={() => setIsCreateModalOpen(true)}
+        />
+      ) : (
+        // Stats across the top, then journal on the left and habits on the right (half and half)
+        <>
+        {/* Stats: one gray card, 8 columns above both halves (4 × 2 on tablets, 2 × 4 on phones).
+            Every cell draws its right + bottom hairline; the grid is pulled 1px out so the outer
+            ones fall under the card's own border. */}
+        <section aria-label={t('habits.title')} className={`mb-2.5 shrink-0 overflow-hidden ${CARD}`}>
+          <div className="-mr-px -mb-px grid grid-cols-2 *:border-r *:border-b *:border-(--text-primary)/10 sm:grid-cols-4 xl:grid-cols-8">
           {[
+            { icon: ListChecks, value: `${stats.doneToday}/${stats.activeHabits}`, label: t('habits.statToday', { defaultValue: 'Today' }), sub: t('habits.statTodaySub', { defaultValue: 'habits done' }) },
             { icon: Flame, value: stats.topStreak, label: t('habits.currentStreak'), sub: t('habits.statDays', { count: stats.topStreak }) },
             { icon: Trophy, value: stats.bestStreak, label: t('habits.bestStreak'), sub: t('habits.statDays', { count: stats.bestStreak }) },
             { icon: Target, value: `${stats.weekCompletionRate}%`, label: t('habits.thisWeek'), sub: t('habits.statWeekDone', { done: stats.weekCompleted, total: stats.weekTotal }) },
             { icon: Check, value: stats.totalCompletions, label: t('habits.totalCompletions'), sub: t('habits.statAllTime') },
+            { icon: CalendarCheck, value: stats.perfectDays, label: t('habits.statPerfectDays', { defaultValue: 'Perfect days' }), sub: t('habits.statPerfectDaysSub', { defaultValue: 'all habits done, this week' }) },
+            { icon: Notebook, value: `${weekDays.filter(d => journalNotes[dayKey(d)]).length}/7`, label: t('habits.statNotes', { defaultValue: 'Journal' }), sub: t('habits.statNotesSub', { defaultValue: 'notes this week' }) },
+            { icon: Sparkles, value: stats.activeHabits, label: t('habits.statActive', { defaultValue: 'Habits' }), sub: t('habits.statActiveSub', { defaultValue: 'being tracked' }) },
           ].map(({ icon: Icon, value, label, sub }) => (
-            <div key={label} className="flex min-w-0 flex-col gap-1.5 bg-(--bg-secondary) px-4 py-4">
-              <div className="flex min-w-0 items-center gap-2">
+            <div key={label} className="flex min-w-0 flex-col items-center justify-center gap-0.5 px-4 py-4 text-center">
+              <span className="flex min-w-0 max-w-full items-center justify-center gap-1.5 text-[13px] font-semibold tracking-tight text-(--text-secondary)">
                 <Icon size={14} className="shrink-0 text-(--accent-primary)" />
-                <span className="truncate text-xs font-semibold uppercase tracking-wide text-(--text-secondary)">{label}</span>
-              </div>
-              <span className="text-xl font-bold leading-tight tabular-nums text-(--text-primary) sm:text-2xl">{value}</span>
-              <span className="truncate text-xs tabular-nums text-(--text-secondary)">{sub}</span>
+                <span className="truncate">{label}</span>
+              </span>
+              <span className="text-[28px] font-semibold leading-tight tabular-nums tracking-tight text-(--text-primary)">{value}</span>
+              <span className="max-w-full truncate text-[13px] tabular-nums tracking-tight text-(--text-secondary)">{sub}</span>
             </div>
           ))}
+          </div>
         </section>
-      )}
-
-      {/* Weekly content */}
-      <div className="mb-4">
-        {displayHabits.length === 0 ? (
-          <EmptyState
-            icon={Target}
-            title={t('habits.emptyTitle')}
-            message={t('habits.emptyMessage')}
-            ctaLabel={t('habits.createFirst')}
-            onCtaClick={() => setIsCreateModalOpen(true)}
-          />
-        ) : (
-          <div className="grid gap-6 lg:grid-cols-2">
-            {/* Habits tracker (bottom on mobile/md, right on desktop) */}
-            <div className="space-y-4 pt-2 order-2">
-              <div className="flex items-center gap-2 px-1">
-                <Target size={16} className="text-(--accent-primary)" />
-                <h3 className="text-sm font-bold uppercase tracking-wider text-(--text-secondary)">{t('habits.title')}</h3>
-                <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-(--accent-primary)/15 text-(--accent-primary)">{displayHabits.length}</span>
+        <div className="grid gap-2.5 lg:min-h-0 lg:flex-1 lg:grid-cols-2">
+          {/* Habits: one gray card, habits one below the other (a row each, divided by hairlines);
+              the list scrolls inside the card when it's longer than the screen */}
+          <section aria-label={t('habits.title')} className={`order-2 flex min-h-0 flex-col overflow-hidden ${CARD}`}>
+            {/* Card header (doesn't scroll): week navigation · New habit */}
+            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-(--text-primary)/10 px-3 py-2">
+              <div className="flex items-center gap-1">
+                <button
+                  onClick={() => setWeekOffset(o => o - 1)}
+                  className="flex size-9 items-center justify-center rounded-full text-(--text-secondary) hover:text-(--text-primary)"
+                  aria-label={t('habits.previousWeek')}
+                >
+                  <ChevronLeft size={20} />
+                </button>
+                <span className="min-w-[9.5rem] whitespace-nowrap text-center text-[17px] font-semibold tracking-tight text-(--text-primary)">
+                  {capitalizeFirst(weekDays[0]?.toLocaleDateString(i18n.language, { month: 'short', day: 'numeric' }) ?? '')} – {capitalizeFirst(weekDays[6]?.toLocaleDateString(i18n.language, { month: 'short', day: 'numeric' }) ?? '')}
+                </span>
+                <button
+                  onClick={() => setWeekOffset(o => o + 1)}
+                  className="flex size-9 items-center justify-center rounded-full text-(--text-secondary) hover:text-(--text-primary)"
+                  aria-label={t('habits.nextWeek')}
+                >
+                  <ChevronRight size={20} />
+                </button>
+                {weekOffset !== 0 && (
+                  <button
+                    onClick={() => setWeekOffset(0)}
+                    className="ml-1 rounded-full px-2.5 py-1 text-[15px] font-semibold tracking-tight text-(--accent-primary)"
+                  >
+                    {t('common.today')}
+                  </button>
+                )}
               </div>
-              {displayHabits.map((habit) => {
-                const completions = habit.completions as Record<string, boolean>;
-                const { current, best } = calculateStreak(completions);
-                const weekDone = countDone(completions, weekDays);
+
+              <button
+                onClick={() => setIsCreateModalOpen(true)}
+                className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[17px] font-semibold tracking-tight text-(--accent-primary)"
+              >
+                <Plus size={18} />
+                <span className="hidden sm:inline">{t('habits.newHabit')}</span>
+              </button>
+            </div>
+            <div className="custom-scrollbar min-h-0 shrink divide-y divide-(--text-primary)/10 overflow-y-auto overscroll-contain border-b border-(--text-primary)/10">
+            {displayHabits.map((habit, index) => {
+              const completions = habit.completions as Record<string, boolean>;
+              const { current } = calculateStreak(completions);
+              const color = HABIT_COLORS[index % HABIT_COLORS.length]!;
+
+              return (
+                <div key={habit.id} style={{ '--hc': color } as React.CSSProperties} className="flex flex-col gap-3 px-5 py-4">
+                  {/* Row 1: title (click = edit) · streak */}
+                  <div className="flex items-center justify-between gap-3">
+                    <button
+                      onClick={() => handleStartEditHabit(habit as Habit)}
+                      className="flex min-w-0 items-center gap-2.5 text-left"
+                      title={t('habits.editHabit', { name: habit.name })}
+                      aria-label={t('habits.editHabit', { name: habit.name })}
+                    >
+                      <span aria-hidden className="size-2.5 shrink-0 rounded-full bg-(--hc)" />
+                      <span className="truncate text-[17px] font-semibold tracking-tight text-(--text-primary)">{habit.name}</span>
+                    </button>
+                    <span className={`flex shrink-0 items-center gap-1.5 text-[15px] font-semibold tabular-nums tracking-tight ${current > 0 ? 'text-(--hc)' : 'text-(--text-secondary)'}`}>
+                      <Flame size={16} />
+                      {t('habits.statDays', { count: current })}
+                    </span>
+                  </div>
+
+                  {/* Row 2: the week, each day with its letter and a check ready to tap */}
+                  <div className="grid grid-cols-7 gap-1">
+                  {weekDays.map((date) => {
+                    const y = date.getFullYear();
+                    const m = date.getMonth();
+                    const d = date.getDate();
+                    const key = dayKey(date);
+                    const isCompleted = !!completions[key];
+                    const isToday = isCurrentWeek && key === dayKey(today);
+                    const isFuture = date > today && !isToday;
+
+                    return (
+                      <button
+                        key={`${habit.id}-${key}`}
+                        onClick={() => !isFuture && handleToggleHabitForMonth(habit.id, y, m, d)}
+                        disabled={isFuture}
+                        aria-pressed={isCompleted}
+                        aria-label={t(isCompleted ? 'habits.unmarkAria' : 'habits.markAria', { name: habit.name, date: date.toLocaleDateString(i18n.language) })}
+                        className={`group flex select-none touch-manipulation flex-col items-center gap-1.5 ${isFuture ? 'cursor-not-allowed opacity-35' : ''}`}
+                      >
+                        <span className={`text-[13px] font-semibold leading-none tracking-tight ${isToday ? 'text-(--hc)' : 'text-(--text-secondary)'}`}>
+                          {capitalizeFirst(date.toLocaleDateString(i18n.language, { weekday: 'short' }))}
+                        </span>
+                        <span className={`flex size-9 items-center justify-center rounded-full ring-2 ring-inset ${
+                          isCompleted
+                            ? 'text-(--hc) ring-(--hc)'
+                            : isToday
+                            ? 'text-(--hc)/0 ring-(--hc)/50 group-hover:text-(--hc)/60 group-hover:ring-(--hc)'
+                            : 'text-(--hc)/0 ring-(--text-primary)/12 group-hover:text-(--hc)/60 group-hover:ring-(--hc)/60'
+                        }`}>
+                          <Check size={17} strokeWidth={3} />
+                        </span>
+                      </button>
+                    );
+                  })}
+                  </div>
+                </div>
+              );
+            })}
+            </div>
+            {/* Empty space below the habits: blank rows (same height as a habit, hairlines only),
+                so the card reads as a list with free slots. Static, nothing drawn inside. */}
+            <div aria-hidden className="hidden min-h-0 flex-1 overflow-hidden lg:block">
+              {Array.from({ length: 8 }, (_, i) => (
+                <div key={i} className="flex flex-col gap-3 border-b border-(--text-primary)/10 px-5 py-4">
+                  <span className="invisible flex h-6 items-center" />
+                  <span className="invisible flex flex-col items-center gap-1.5">
+                    <span className="h-4" />
+                    <span className="size-9" />
+                  </span>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Journal: one gray card, a list with a row per day of the week (rows share the height) */}
+          <div className="order-1 flex min-h-0 min-w-0 flex-col gap-2.5">
+          <section aria-label={t('habits.journalNotes')} className={`flex-1 overflow-hidden ${CARD}`}>
+            <div className="flex h-full flex-col divide-y divide-(--text-primary)/10">
+              {weekDays.map((date) => {
+                const y = date.getFullYear();
+                const m = date.getMonth();
+                const d = date.getDate();
+                const dateKey = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                const isToday = isCurrentWeek && d === today.getDate() && m === today.getMonth() && y === today.getFullYear();
+                const isFuture = date > today && !isToday;
 
                 return (
-                  <div
-                    key={habit.id}
-                    className="p-4 rounded-xl border border-(--border-primary) bg-(--bg-primary) shadow-sm"
-                  >
-                    {/* Habit name + streak */}
-                    <div className="flex items-center justify-between gap-3">
-                      <button
-                        onClick={() => handleStartEditHabit(habit as Habit)}
-                        className="group flex min-w-0 items-center gap-2 text-left"
-                        title={t('habits.editHabit', { name: habit.name })}
-                        aria-label={t('habits.editHabit', { name: habit.name })}
-                      >
-                        <span className="text-lg font-bold truncate text-(--text-primary)">{habit.name}</span>
-                        <Pencil size={14} className="shrink-0 text-(--text-secondary) transition-colors group-hover:text-(--accent-primary)" aria-hidden="true" />
-                      </button>
-                      <span className="shrink-0 text-sm font-semibold tabular-nums text-(--text-secondary)">{weekDone}/7</span>
+                  <div key={`note-${dateKey}`} className={`flex flex-1 items-center gap-3 px-5 py-2.5 ${isFuture ? 'opacity-50' : ''}`}>
+                    <div className="flex w-10 shrink-0 flex-col items-center leading-tight">
+                      <span className={`text-[13px] font-semibold tracking-tight ${isToday ? 'text-(--accent-primary)' : 'text-(--text-secondary)'}`}>
+                        {capitalizeFirst(date.toLocaleDateString(i18n.language, { weekday: 'short' }))}
+                      </span>
+                      <span className={`text-[20px] font-semibold tabular-nums tracking-tight ${isToday ? 'text-(--accent-primary)' : 'text-(--text-primary)'}`}>
+                        {d}
+                      </span>
                     </div>
-                      {(current > 0 || best > 0) && (
-                      <div className="flex items-center flex-wrap gap-x-3 gap-y-1 mt-2 text-sm text-(--text-secondary)">
-                        {current > 0 && (
-                          <span className="flex items-center gap-1">
-                            <Flame size={14} className="text-(--accent-primary)" />
-                            {t('habits.daysStreak', { count: current })}
-                          </span>
-                        )}
-                        {best > 0 && (
-                          <span className="flex items-center gap-1">
-                            <Trophy size={14} className="text-(--accent-primary)" />
-                            {t('habits.daysBest', { count: best })}
-                          </span>
-                        )}
-                      </div>
-                      )}
-
-                    {/* Horizontal 7-day row */}
-                    <div className="mt-3 grid grid-cols-7 gap-1.5">
-                      {weekDays.map((date) => {
-                        const y = date.getFullYear();
-                        const m = date.getMonth();
-                        const d = date.getDate();
-                        const dateKey = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-                        const isCompleted = !!completions[dateKey];
-                        const isToday = isCurrentWeek && d === today.getDate() && m === today.getMonth() && y === today.getFullYear();
-                        const isFuture = date > today && !isToday;
-
-                        return (
-                          <div
-                            key={`${habit.id}-${dateKey}`}
-                            className={`flex flex-col items-center gap-1.5 rounded-lg py-1.5 ${isToday ? 'bg-(--accent-primary)/5' : ''}`}
-                          >
-                            <span
-                              className={`text-xs sm:text-sm font-semibold leading-none ${
-                                isToday
-                                  ? 'text-(--accent-primary)'
-                                  : 'text-(--text-secondary)'
-                              }`}
-                            >
-                              {capitalizeFirst(date.toLocaleDateString(i18n.language, { weekday: 'short' }))}
-                            </span>
-                            <button
-                              onClick={() => !isFuture && handleToggleHabitForMonth(habit.id, y, m, d)}
-                              disabled={isFuture}
-                              className={`relative w-full max-w-14 aspect-square rounded-lg border transition-[transform,border-color,background-color] duration-150 ease-out select-none touch-manipulation flex items-center justify-center ${
-                                isFuture
-                                  ? 'border-dashed border-(--border-primary) bg-(--bg-secondary) opacity-50 cursor-not-allowed'
-                                  : isCompleted
-                                  ? 'border-(--accent-primary) bg-transparent active:scale-95'
-                                  : isToday
-                                  ? 'border-(--accent-primary) bg-(--accent-primary)/5 active:scale-95'
-                                  : 'border-(--border-primary) bg-(--bg-secondary) active:scale-95'
-                              }`}
-                              aria-label={t(isCompleted ? 'habits.unmarkAria' : 'habits.markAria', { name: habit.name, date: date.toLocaleDateString(i18n.language) })}
-                            >
-                              <span
-                                className={`text-sm sm:text-base font-bold tabular-nums ${
-                                  isCompleted
-                                    ? 'text-(--accent-primary)'
-                                    : isToday
-                                    ? 'text-(--accent-primary)'
-                                    : 'text-(--text-secondary)'
-                                }`}
-                              >
-                                {d}
-                              </span>
-                              {/* Strike-through line, drawn left to right when the day is done */}
-                              <span
-                                aria-hidden="true"
-                                className={`pointer-events-none absolute h-0.5 w-1/2 rounded-full bg-(--accent-primary) origin-left transition-transform duration-200 ease-out ${isCompleted ? 'scale-x-100' : 'scale-x-0'}`}
-                              />
-                            </button>
-                          </div>
-                        );
-                      })}
-                    </div>
+                    <input
+                      type="text"
+                      placeholder={t('habits.addNote')}
+                      className="min-w-0 flex-1 border-0 bg-transparent py-1.5 text-[17px] tracking-tight text-(--text-primary) placeholder-(--text-secondary)/50 outline-none! focus:shadow-none"
+                      defaultValue={journalNotes[dateKey] || ''}
+                      onChange={(e) => handleNoteChangeForMonth(y, m, d, e.target.value)}
+                      onKeyDown={(e) => handleNoteKeyDownForMonth(y, m, d, e)}
+                      onBlur={() => handleNoteBlurForMonth(y, m, d)}
+                    />
                   </div>
                 );
               })}
-
             </div>
+          </section>
 
-            {/* Journal notes (top on mobile/md, left on desktop) */}
-            <div className="space-y-2.5 pt-2 order-1">
-              <div className="flex items-center gap-2 px-1 mb-3">
-                <Notebook size={16} className="text-(--accent-primary)" />
-                <h3 className="text-sm font-bold uppercase tracking-wider text-(--text-secondary)">{t('habits.journalNotes')}</h3>
-                <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-(--accent-primary)/15 text-(--accent-primary)">
-                  {weekDays.filter(d => journalNotes[`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`]).length}/7
-                </span>
-              </div>
-              {(() => {
-                const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-
-                const renderNoteRow = (date: Date, isPast: boolean) => {
-                  const y = date.getFullYear();
-                  const m = date.getMonth();
-                  const d = date.getDate();
-                  const dateKey = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-                  const isToday = isCurrentWeek && d === today.getDate() && m === today.getMonth() && y === today.getFullYear();
-                  const isFuture = date > today && !isToday;
-
-                  return (
-                    <div
-                      key={`note-${dateKey}`}
-                      className={`flex items-center gap-3 px-3 py-2.5 rounded-xl border focus-within:border-(--accent-primary) transition-colors ${isToday ? 'bg-(--accent-primary)/5 border-(--accent-primary)' : `bg-(--bg-secondary) ${isFuture ? 'border-dashed border-(--border-primary)' : 'border-(--border-primary)'}`} ${isPast ? 'opacity-70' : ''}`}
-                    >
-                      <div className="flex flex-col items-center justify-center w-12 shrink-0 leading-tight">
-                        <span className={`text-xs font-semibold uppercase tracking-wide ${isToday ? 'text-(--accent-primary)' : 'text-(--text-secondary)'}`}>
-                          {date.toLocaleDateString(i18n.language, { weekday: 'short' })}
-                        </span>
-                        <span className={`text-xl font-bold tabular-nums ${isToday ? 'text-(--accent-primary)' : 'text-(--text-primary)'}`}>
-                          {d}
-                        </span>
-                      </div>
-                      <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${journalNotes[dateKey] ? 'bg-(--accent-primary)' : 'bg-transparent'}`} aria-hidden="true" />
-                      <input
-                        type="text"
-                        placeholder={t('habits.addNote')}
-                        className="flex-1 min-w-0 rounded-lg px-2 py-1.5 text-base bg-transparent border-none outline-none! focus:shadow-none text-(--text-primary) placeholder-(--text-tertiary) disabled:cursor-not-allowed"
-                        defaultValue={journalNotes[dateKey] || ''}
-                        onChange={(e) => handleNoteChangeForMonth(y, m, d, e.target.value)}
-                        onKeyDown={(e) => handleNoteKeyDownForMonth(y, m, d, e)}
-                        onBlur={() => handleNoteBlurForMonth(y, m, d)}
-                      />
-                    </div>
-                  );
-                };
-
-                return (
-                  <>
-                    {weekDays.map((date) => renderNoteRow(date, date < todayStart))}
-                  </>
-                );
-              })()}
-            </div>
           </div>
-        )}
-      </div>
+        </div>
+        </>
+      )}
 
       <HabitCreateModal
         isOpen={isCreateModalOpen}

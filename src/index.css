@@ -306,9 +306,14 @@
 /* DayFlow Calendar Custom CSS Variables */
 :root {
   /* Height of the top navbar — single source of truth for layout offsets */
-  --navbar-h: 3.5rem;
+  /* Gap around the navbar card = the gap between the page's cards (session grid: 0.625rem).
+     --navbar-h is the whole header: card + that gap above and below. */
+  --navbar-gap: 0.625rem;
+  --navbar-h: calc(3.5rem + 2 * var(--navbar-gap));
   /* Horizontal gutter shared by the navbar and every page */
-  --page-gutter: 0.75rem;
+  --page-gutter: 1px;
+  /* Inner inset shared by the navbar logo and page content so their left edges line up */
+  --content-inset: 1rem;
   /* Light mode variables for DayFlow */
   --dayflow-bg-primary: #ffffff;
   --dayflow-bg-secondary: #f5f5f5;
@@ -1199,113 +1204,76 @@
   margin-bottom: 1rem;
 }
 
-/* Modern unified timer control buttons — ghost style, accent-driven hover */
+/* Timer buttons (study, Pomodoro, countdown):
+   - .timer-ctrl-btn: flat round icon button, no fill (not even on hover: only the icon brightens)
+   - primary play/pause: the same, a bit bigger, icon in the timer's color
+   - .timer-adjust-btn: flat pill with the minutes (-10, +5…), no fill
+   No transitions. */
 .timer-ctrl-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 3rem;
+  height: 3rem;
   padding: 0;
   border-radius: 9999px;
   background-color: transparent;
   color: var(--text-secondary);
-  border: var(--ui-border-width) solid var(--border-primary);
-  transition: all 0.2s ease;
+  border: 0;
   cursor: pointer;
 }
-
 .timer-ctrl-btn:hover:not(:disabled) {
-  color: var(--accent-primary);
-  border-color: var(--accent-primary);
-  background-color: color-mix(in srgb, var(--accent-primary) 10%, transparent);
+  color: var(--text-primary);
+  background-color: transparent;
 }
-
 .timer-ctrl-btn:disabled {
   opacity: 0.4;
   cursor: not-allowed;
-  transform: none;
-  box-shadow: none;
 }
 
-/* Primary action — larger, accent-bordered, still ghost */
-/* Study-specific primary button - UnitTracker blue */
-.timer-ctrl-btn-primary {
-  width: 3rem;
-  height: 3rem;
-  color: var(--accent-primary);
-  border: var(--ui-border-width) solid var(--accent-primary);
-  border-radius: 9999px;
-}
-
-.timer-ctrl-btn-primary:hover:not(:disabled) {
-  color: var(--accent-primary);
-  border-color: var(--accent-primary);
-  background-color: color-mix(in srgb, var(--accent-primary) 12%, transparent);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-primary) 15%, transparent);
-}
-
-
-
-/* Pomodoro-specific primary button - red */
-.timer-ctrl-btn-pomo {
-  width: 3rem;
-  height: 3rem;
-  color: #ef4444;
-  border: var(--ui-border-width) solid #ef4444;
-  border-radius: 9999px;
-}
-
-.timer-ctrl-btn-pomo:hover:not(:disabled) {
-  color: #ef4444;
-  border-color: #ef4444;
-  background-color: rgba(239, 68, 68, 0.12);
-  box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.15);
-}
-
-/* Countdown-specific primary button - green */
+.timer-ctrl-btn-primary,
+.timer-ctrl-btn-pomo,
 .timer-ctrl-btn-countdown {
-  width: 3rem;
-  height: 3rem;
-  color: #22c55e;
-  border: var(--ui-border-width) solid #22c55e;
+  --btn-c: var(--accent-primary);
+  width: 3.5rem;
+  height: 3.5rem;
+  color: var(--btn-c);
+  background-color: transparent;
+  border: 0;
   border-radius: 9999px;
 }
-
+.timer-ctrl-btn-pomo { --btn-c: #ef4444; }
+.timer-ctrl-btn-countdown { --btn-c: #22c55e; }
+.timer-ctrl-btn-primary:hover:not(:disabled),
+.timer-ctrl-btn-pomo:hover:not(:disabled),
 .timer-ctrl-btn-countdown:hover:not(:disabled) {
-  color: #22c55e;
-  border-color: #22c55e;
-  background-color: rgba(34, 197, 94, 0.12);
-  box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.15);
+  color: var(--btn-c);
+  background-color: transparent;
 }
 
-/* Modern time adjustment buttons — identical style to .timer-ctrl-btn */
 .timer-adjust-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.5rem;
+  min-width: 3rem;
   height: 2.5rem;
-  padding: 0;
+  padding: 0 0.75rem;
   border-radius: 9999px;
-  font-size: 0.8rem;
+  font-size: 15px;
   font-weight: 600;
+  letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
   line-height: 1;
   white-space: nowrap;
   background-color: transparent;
   color: var(--text-secondary);
-  border: var(--ui-border-width) solid var(--border-primary);
-  transition: all 0.2s ease;
+  border: 0;
   cursor: pointer;
 }
-
 .timer-adjust-btn:hover:not(:disabled) {
-  color: var(--accent-primary);
-  border-color: var(--accent-primary);
-  background-color: color-mix(in srgb, var(--accent-primary) 10%, transparent);
+  color: var(--text-primary);
+  background-color: transparent;
 }
-
 .timer-adjust-btn:disabled {
   opacity: 0.4;
   cursor: not-allowed;
@@ -1327,8 +1295,9 @@
   }
 
   .timer-adjust-btn {
-    width: 2.125rem;
-    height: 2.125rem;
+    min-width: 2.125rem;
+    height: 1.875rem;
+    padding: 0 0.5rem;
     font-size: 0.75rem;
   }
 }
@@ -1625,33 +1594,19 @@
 
 /* Timer Panels - individual styling per timer */
 .timer-panel {
-  border-radius: 1rem;
-  padding: 1rem 0.5rem;
+  /* Same card as the rest of the app: no gray fill (page background) with a thin gray
+     border. --panel-tint still colors the label. */
+  --panel-tint: var(--text-primary);
+  padding: 1rem 0.75rem;
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--border-primary);
+  border-radius: 1.5rem;
   background-color: var(--bg-primary);
-  transition: all 0.3s ease;
+  border: 1px solid color-mix(in srgb, var(--text-primary) 15%, transparent);
 }
-
-.timer-panel:hover {
-  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-}
-
-/* Study Timer panel - blue accent */
-.timer-panel-study {
-  border: 1px solid var(--border-primary);
-}
-
-/* Pomodoro panel - red/tomato accent */
-.timer-panel-pomo {
-  border: 1px solid var(--border-primary);
-}
-
-/* Countdown panel - green accent */
-.timer-panel-countdown {
-  border: 1px solid var(--border-primary);
-}
+.timer-panel-study { --panel-tint: var(--accent-primary); }
+.timer-panel-pomo { --panel-tint: #ef4444; }
+.timer-panel-countdown { --panel-tint: #22c55e; }
 
 /* Drag and drop states */
 .timer-panel-dragging {
@@ -1667,34 +1622,30 @@
 
 /* Panel labels */
 .timer-panel-label {
+  /* Quiet colored caption (no pill), like the subject line on pending tasks */
   display: flex;
   align-items: center;
   gap: 0.375rem;
-  padding: 0.25rem 0.5rem;
+  padding: 0 0.25rem;
   margin-bottom: 0.5rem;
-  font-size: 0.875rem;
+  font-size: 0.75rem;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.08em;
   color: var(--accent-primary);
-  background-color: rgba(30, 144, 255, 0.08);
-  border-radius: 0.375rem;
   width: 100%;
 }
 
 .timer-panel-label-study {
   color: var(--accent-primary);
-  background-color: color-mix(in srgb, var(--accent-primary) 8%, transparent);
 }
 
 .timer-panel-label-pomo {
   color: #ef4444;
-  background-color: rgba(239, 68, 68, 0.08);
 }
 
 .timer-panel-label-countdown {
   color: #22c55e;
-  background-color: rgba(34, 197, 94, 0.08);
 }
 
 /* Status badges inside panel labels */
@@ -1869,16 +1820,12 @@
    their logic stays untouched. */
 .utp {
   position: relative;
-  border-radius: 1.25rem;
-  background: var(--bg-primary);
-  border: 1px solid var(--border-primary);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--text-primary) 5%, transparent),
-    0 1px 2px rgba(0, 0, 0, 0.06),
-    0 12px 32px -16px rgba(0, 0, 0, 0.35);
   overflow: hidden;
   isolation: isolate;
   padding-top: 1.5rem;
+  border-radius: 1.5rem;
+  background-color: color-mix(in srgb, var(--text-primary) 7%, var(--bg-primary));
+  border: 1px solid color-mix(in srgb, var(--text-primary) 15%, transparent);
 }
 
 .utp-zone {
@@ -2385,15 +2332,8 @@
 }
 
 .dashboard-noise-card {
-  background-color: var(--bg-primary);
-  border: 1px solid var(--border-primary);
-  border-radius: 1rem;
-  padding: 1rem;
-  transition: border-color 0.2s ease;
-}
-
-.dark .dashboard-noise-card {
-  background-color: var(--bg-primary);
+  /* No outer card: the three colored sound tiles are the cards */
+  padding: 0;
 }
 
 /* Chart responsive improvements */
@@ -2806,20 +2746,20 @@ input.no-spinners {
 
 @media (min-width: 1024px) {
   :root {
-    /* Grows with the viewport like the page type scale: 64 → 76px */
-    --navbar-h: clamp(4rem, 3.2rem + 1vw, 4.75rem);
+    /* Slim bar: 56 → 64px */
+    --navbar-h: calc(clamp(3.5rem, 3.1rem + 0.5vw, 4rem) + 2 * var(--navbar-gap));
   }
 }
 
 @media (min-width: 640px) {
   :root {
-    --page-gutter: 1.5rem;
+    --page-gutter: 1px;
   }
 }
 
 @media (min-width: 1024px) {
   :root {
-    --page-gutter: 2rem;
+    --page-gutter: 1px;
   }
 }
 
@@ -2904,8 +2844,9 @@ input.no-spinners {
 
 @container (max-width: 300px) {
   .timer-card .timer-adjust-btn {
-    width: 2rem;
-    height: 2rem;
+    min-width: 2rem;
+    height: 1.75rem;
+    padding: 0 0.4rem;
     font-size: 0.7rem;
   }
   .timer-card .timer-ctrl-btn-primary,
@@ -2975,82 +2916,13 @@ input.no-spinners {
    On 2xl the noise card is as tall as the square timer cards (~270–330px), shorter
    than its natural height. It becomes a size container and compacts to fit.
    Only on 2xl: there the cell has a definite height (size containment needs it). */
-@media (min-width: 1536px) {
+@media (min-width: 1024px) {
   .noise-fit {
     container-type: size;
   }
-}
-
-@container (max-height: 380px) {
-  .noise-fit .noise-header {
-    padding-bottom: 0.25rem;
-  }
-  /* The three sounds share the full height: each card grows, gaps stay tight */
-  .noise-fit .noise-list {
-    flex: 1 1 auto;
-    min-height: 0;
-    gap: 0.375rem;
-    padding-top: 0.25rem;
-    padding-bottom: 0;
-  }
-  .noise-fit .noise-list > * {
-    flex: 1 1 0;
-    min-height: 0;
-    display: flex;
-  }
-  .noise-fit .noise-list .noise-item {
-    flex: 1 1 auto;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-  .noise-fit .noise-item {
-    padding: 0.5rem 0.625rem;
-  }
-  .noise-fit .noise-item > div {
-    gap: 0.625rem;
-  }
-  .noise-fit .noise-icon,
-  .noise-fit .noise-play {
-    width: 2.25rem;
-    height: 2.25rem;
-  }
-  .noise-fit .noise-icon svg,
-  .noise-fit .noise-play svg {
-    width: 18px;
-    height: 18px;
-  }
-  .noise-fit .noise-item-head {
-    margin-bottom: 0.375rem;
-  }
-}
-
-@container (max-height: 290px) {
-  .noise-fit .noise-item {
-    padding: 0.375rem 0.5rem;
-  }
-  .noise-fit .noise-list {
-    gap: 0.25rem;
-  }
-  .noise-fit .noise-icon,
-  .noise-fit .noise-play {
-    width: 2rem;
-    height: 2rem;
-  }
-}
-
-@container (max-width: 360px) {
-  .noise-fit .noise-header h3 {
-    white-space: nowrap;
-  }
-}
-
-@container (max-width: 300px) {
-  .noise-fit .noise-header h3 {
-    font-size: 0.95rem;
-  }
-  .noise-fit .noise-header > div:first-child > div:first-child {
-    padding: 0.375rem;
+  /* Sit the sounds at the bottom of the cell, flush with the bottom of the screen */
+  .noise-fit > div {
+    justify-content: flex-end;
   }
 }
 
@@ -3149,44 +3021,317 @@ input.no-spinners {
     var(--border-primary);
   animation: skeleton-sweep 1.6s linear infinite;
 }
-/* Two clear steps, opacity only: first the cards, then the tasks inside them. */
-.tasks-reveal .task-column { animation: soft-in 0.35s ease-out backwards; }
-.tasks-reveal .task-column:nth-child(2) { animation-delay: 0.07s; }
-.tasks-reveal .task-column:nth-child(3) { animation-delay: 0.14s; }
-.tasks-reveal .task-column:nth-child(4) { animation-delay: 0.21s; }
-.tasks-reveal .task-column:nth-child(n + 5) { animation-delay: 0.28s; }
-/* Tasks wait until the cards are in (last card ends at 0.63s) */
-.tasks-reveal .task-list > * { animation: soft-in 0.35s ease-out var(--row-delay, 0.65s) backwards; }
-.tasks-reveal .task-list > :nth-child(2) { --row-delay: 0.72s; }
-.tasks-reveal .task-list > :nth-child(3) { --row-delay: 0.79s; }
-.tasks-reveal .task-list > :nth-child(4) { --row-delay: 0.86s; }
-.tasks-reveal .task-list > :nth-child(5) { --row-delay: 0.93s; }
-.tasks-reveal .task-list > :nth-child(n + 6) { --row-delay: 1s; }
-@keyframes soft-in { from { opacity: 0; } }
 @keyframes board-fade { from { opacity: 0; } }
 @keyframes skeleton-sweep { from { background-position: 150% 0, 0 0; } to { background-position: -150% 0, 0 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .skeleton-column, .tasks-reveal .task-column, .tasks-reveal .task-list > * { animation-name: modal-fade; }
+  .skeleton-column { animation-name: modal-fade; }
   .skeleton-bar { animation: none; }
 }
 
-/* Tab change: each section of the page fades in, one after another.
-   Fixed elements are skipped: a transform or filter would move them while it runs.
-   The session page staggers its panels instead of its single wrapper. */
-.page-reveal > * > :not(.fixed, .session-sections, .kanban-board),
-.page-reveal .session-sections > *,
-.page-reveal .session-sections > .grid > * {
-  animation: soft-reveal 0.6s ease-in-out backwards;
+/* Session page, noise-only mode (SESSION_NOISE_ONLY in SessionPage): every other block stays
+   mounted but is hidden, and the noise card leaves the grid placement for normal flow. */
+.session-noise-only {
+  /* Mobile (<768): one column — timers, calendar, pending tasks, noise, scratchpad.
+     md (768–1023): timers full width on top; then calendar | tasks, noise | tasks; scratchpad below.
+     lg (≥1024): full screen height, three columns — left: calendar on top, noise at the bottom;
+     middle: scratchpad on top, timer at the bottom; right: pending tasks all the way down. */
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-rows: auto !important;
+  column-gap: 0.625rem !important;
+  row-gap: 0.625rem !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding-bottom: var(--content-inset);
 }
-.page-reveal .session-sections > .grid { animation: none; }
-:is(.page-reveal > * > :not(.fixed, .session-sections, .kanban-board), .page-reveal .session-sections > *, .page-reveal .session-sections > .grid > *):nth-child(2) { animation-delay: 0.08s; }
-:is(.page-reveal > * > :not(.fixed, .session-sections, .kanban-board), .page-reveal .session-sections > *, .page-reveal .session-sections > .grid > *):nth-child(3) { animation-delay: 0.16s; }
-:is(.page-reveal > * > :not(.fixed, .session-sections, .kanban-board), .page-reveal .session-sections > *, .page-reveal .session-sections > .grid > *):nth-child(4) { animation-delay: 0.24s; }
-:is(.page-reveal > * > :not(.fixed, .session-sections, .kanban-board), .page-reveal .session-sections > *, .page-reveal .session-sections > .grid > *):nth-child(5) { animation-delay: 0.32s; }
-:is(.page-reveal > * > :not(.fixed, .session-sections, .kanban-board), .page-reveal .session-sections > *, .page-reveal .session-sections > .grid > *):nth-child(n + 6) { animation-delay: 0.4s; }
-@keyframes soft-reveal { from { opacity: 0; } }
+.session-noise-only > :not(.session-noise-cell, .session-cal-cell, .session-scratch-cell, .session-tasks-cell, .session-timers-cell) {
+  display: none !important;
+}
+.session-noise-only > .session-noise-cell {
+  position: static !important;
+  grid-area: 4 / 1 !important;
+  width: 100%;
+}
+.session-noise-only > .session-noise-cell > .noise-fit {
+  position: static !important;
+  height: auto !important;
+  /* Natural height: compact sound rows, no stretching (no container sizing) */
+  container-type: normal;
+}
+
+.session-noise-only > .session-cal-cell {
+  position: static !important;
+  grid-area: 2 / 1 !important;
+  align-self: start;
+  width: 100%;
+  padding-top: 0; /* no gap under the navbar */
+}
+/* Square calendar card; a size container so its text and buttons scale with it (cqw) */
+.session-noise-only > .session-cal-cell > div {
+  position: static !important;
+  height: auto !important;
+  aspect-ratio: 1 / 1;
+  container-type: size;
+}
+.session-noise-only > .session-cal-cell > div > section {
+  aspect-ratio: auto !important;
+  height: 100% !important;
+  max-height: none !important;
+}
+
+/* Scratchpad next to the noise square: fills the remaining width and exactly the noise's height
+   (contain: size keeps its text from making the row taller; it scrolls inside instead). */
+.session-noise-only > .session-scratch-cell {
+  position: static !important;
+  grid-area: 5 / 1 !important;
+  contain: size;
+  min-height: 0;
+  height: 24rem;
+}
+.session-noise-only > .session-scratch-cell > div {
+  position: static !important;
+  height: 100% !important;
+}
+
+/* Pending tasks: right column, from the top down to the bottom edge (same bottom as noise /
+   scratchpad). contain: size so a long list scrolls inside instead of stretching the page. */
+.session-noise-only > .session-tasks-cell {
+  position: static !important;
+  grid-area: 3 / 1 !important;
+  contain: size;
+  min-height: 0;
+  height: 28rem;
+}
+.session-noise-only > .session-tasks-cell > div {
+  position: static !important;
+  height: 100% !important;
+}
+.session-noise-only > .session-tasks-cell > div > section {
+  height: 100% !important;
+  max-height: none !important;
+}
+
+/* Timers cell (noise-only mode): leaves the grid placement for normal flow, inset from the top */
+.session-noise-only > .session-timers-cell {
+  position: static !important;
+  grid-area: 1 / 1 !important;
+  padding-top: 0; /* no gap under the navbar */
+}
+
+/* The three timers (Pomodoro, study, countdown) as three separate cards side by side, same
+   gap as the rest of the page, each the neutral card (no gray fill, thin gray border, rounded).
+   On lg exactly as tall as the calendar square. */
+.session-noise-only > .session-timers-cell [data-tour="session-timer"] > div:not(.hidden) > .grid {
+  gap: 1rem !important;
+  align-items: stretch !important;
+}
+.session-noise-only > .session-timers-cell .grid > .timer-panel {
+  aspect-ratio: auto !important;
+  min-height: 0;
+  border-radius: 1.5rem;
+  border: 1px solid color-mix(in srgb, var(--text-primary) 15%, transparent);
+}
+/* Study card's title is the running session's name: normal case, readable */
+.session-noise-only > .session-timers-cell .timer-panel-study .timer-panel-label {
+  color: var(--text-primary);
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+.session-noise-only > .session-timers-cell .timer-panel-study .timer-panel-label > svg {
+  color: var(--accent-primary);
+}
+
+@media (min-width: 768px) {
+  .session-noise-only {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  }
+  /* md: one column of full-width rows — session timer, scratchpad, pending tasks — then the
+     calendar and the noise generator side by side */
+  .session-noise-only > .session-timers-cell { grid-area: 1 / 1 / 2 / 3 !important; }
+  .session-noise-only > .session-scratch-cell {
+    grid-area: 2 / 1 / 3 / 3 !important;
+    height: 22rem;
+  }
+  .session-noise-only > .session-tasks-cell {
+    grid-area: 3 / 1 / 4 / 3 !important;
+    height: auto;
+    padding-top: 0; /* no gap under the navbar */
+  }
+  .session-noise-only > .session-cal-cell { grid-area: 4 / 1 !important; }
+  .session-noise-only > .session-noise-cell { grid-area: 4 / 2 !important; }
+}
+
+/* md only: the noise generator is exactly as tall as the calendar square; the timer is a
+   shorter band (a third of the row width) */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .session-noise-only > .session-timers-cell { container-type: inline-size; }
+  .session-noise-only > .session-timers-cell [data-tour="session-timer"] > div:not(.hidden) > .grid {
+    height: calc(100cqw / 3) !important;
+  }
+  .session-noise-only > .session-cal-cell { align-self: stretch; }
+  .session-noise-only > .session-noise-cell {
+    align-self: stretch;
+    container-type: size;
+    min-height: 0;
+  }
+  .session-noise-only > .session-noise-cell > .noise-fit {
+    height: 100% !important;
+    display: flex;
+    flex-direction: column;
+  }
+  .session-noise-only .noise-fit > div,
+  .session-noise-only .noise-fit .noise-list {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .session-noise-only .noise-fit .noise-list > * {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .session-noise-only .noise-fit .noise-item {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
+
+@media (min-width: 1024px) {
+  .session-noise-only {
+    /* Side columns shrink a little on smaller laptops so the scratchpad keeps a usable width */
+    --side: clamp(18rem, 26vw, 25rem);
+    /* Two rows of exactly the same height that fill the screen (no empty gaps): calendar,
+       scratchpad on top; noise, timer at the bottom. --sq is that row height. */
+    --sq: calc((100dvh - var(--navbar-h) - var(--demo-banner-h, 0px) - 1px - var(--content-inset) - 0.625rem) / 2);
+    grid-template-columns: minmax(0, var(--side)) minmax(0, 1fr) minmax(0, var(--side)) !important;
+    grid-template-rows: var(--sq) var(--sq) !important;
+    /* Exactly the screen below the navbar: the page never scrolls, the navbar stays put */
+    height: calc(100dvh - var(--navbar-h) - var(--demo-banner-h, 0px) - 1px) !important;
+    min-height: 0 !important;
+    overflow: hidden;
+  }
+  /* Calendar takes whatever height is left above the noise square and stays square inside it
+     (contain: size so it never pushes the grid taller than the screen) */
+  .session-noise-only > .session-cal-cell {
+    grid-area: 1 / 1 !important;
+    align-self: stretch;
+    min-height: 0;
+    /* Size container: the calendar is a square as big as the smaller side of its cell */
+    container-type: size;
+  }
+  .session-noise-only > .session-cal-cell > div {
+    width: 100% !important;
+    height: var(--sq) !important;
+    aspect-ratio: auto;
+  }
+  /* Noise: a 1:1 square. The three sound tiles grow to share its height
+     (normal gap between them, no empty space); each tile centers its content vertically, so
+     the extra height becomes padding above and below */
+  .session-noise-only > .session-noise-cell > .noise-fit {
+    width: 100%;
+    height: auto !important;
+    aspect-ratio: 1 / 1; /* always square, whatever the column width */
+    display: flex;
+    flex-direction: column;
+  }
+  .session-noise-only .noise-fit > div,
+  .session-noise-only .noise-fit .noise-list {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .session-noise-only .noise-fit .noise-list > * {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .session-noise-only .noise-fit .noise-item {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+  .session-noise-only > .session-noise-cell { grid-area: 2 / 1 !important; }
+  /* Scratchpad: bottom of the middle column, next to the noise, exactly as tall as its square */
+  .session-noise-only > .session-scratch-cell {
+    grid-area: 2 / 2 !important;
+    align-self: end;
+    height: var(--sq);
+  }
+  .session-noise-only > .session-tasks-cell {
+    grid-area: 1 / 3 / 3 / 4 !important;
+  }
+  /* Timers: top of the middle column, next to the calendar, exactly as tall as its square */
+  .session-noise-only > .session-timers-cell {
+    grid-area: 1 / 2 !important;
+    align-self: start;
+  }
+  .session-noise-only > .session-timers-cell [data-tour="session-timer"] > div:not(.hidden) > .grid {
+    height: var(--sq) !important;
+  }
+}
+
+/* Study timer rework: big play/pause button that grows with the card (timer-card is an inline-size container) */
+.timer-card .study-play,
+.timer-panel .study-play {
+  width: clamp(3.25rem, 8cqw, 4.5rem);
+  height: clamp(3.25rem, 8cqw, 4.5rem);
+}
+
+/* Segmented control — the app's one style for horizontal selectors (Manual / AI, difficulty,
+   periods, tabs…): a thin rounded outline; the selected segment gets a soft gray fill and the
+   text color, the rest stay muted. In @layer components so utilities can still tweak a use. */
+@layer components {
+  .seg {
+    display: inline-flex;
+    align-items: center;
+    gap: 0;
+    padding: 2px;
+    border-radius: 9999px;
+    border: 1px solid color-mix(in srgb, var(--text-primary) 12%, transparent);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    max-width: 100%;
+  }
+  .seg-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    padding: 0.375rem 0.875rem;
+    border-radius: 9999px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    transition: color 0.15s;
+  }
+  .seg-item:hover { color: var(--text-primary); }
+  .seg-item[aria-pressed="true"],
+  .seg-item[aria-selected="true"],
+  .seg-item[aria-checked="true"],
+  .seg-item.is-active {
+    background: color-mix(in srgb, var(--text-primary) 10%, transparent);
+    color: var(--text-primary);
+  }
+}
+
+/* Study greeter (idle study timer): the name shimmers in the accent color. Nothing fades or rises
+   in, so the greeting is there from the first frame, like the rest of the app. Reduced motion: no shimmer. */
+.greeter-name {
+  background: linear-gradient(100deg, var(--accent-primary) 0%, var(--accent-primary) 40%, color-mix(in srgb, var(--accent-primary) 35%, white) 50%, var(--accent-primary) 60%, var(--accent-primary) 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: greeter-shine 4.5s ease-in-out 0.6s infinite;
+}
+@keyframes greeter-shine {
+  0% { background-position: 100% 0; }
+  60%, 100% { background-position: 0% 0; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .page-reveal > * > :not(.fixed, .session-sections, .kanban-board),
-  .page-reveal .session-sections > *,
-  .page-reveal .session-sections > .grid > * { animation-name: modal-fade; }
+  .greeter-name { animation: none; }
 }

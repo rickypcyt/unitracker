@@ -1,5 +1,6 @@
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import { Bold, Code, Code2, Heading1, Heading2, Heading3, Italic, List, ListChecks, ListOrdered, Minus, Quote, Redo2, Strikethrough, Underline as UnderlineIcon, Undo2 } from "lucide-react";
+import { createPortal } from "react-dom";
 import React, { useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 
 import Placeholder from "@tiptap/extension-placeholder";
@@ -21,6 +22,8 @@ interface MarkdownWysiwygProps {
   showPlaceholder?: boolean;
   /** Rendered between the toolbar and the editable text (e.g. the note's title) */
   header?: React.ReactNode;
+  /** Notes: render the toolbar here (outside the scrolling page) so it's always visible */
+  toolbarContainer?: HTMLElement | null;
 }
 
 const MarkdownWysiwyg = React.forwardRef<{ getCurrentContent: () => string }, MarkdownWysiwygProps>(({
@@ -33,6 +36,7 @@ const MarkdownWysiwyg = React.forwardRef<{ getCurrentContent: () => string }, Ma
   variant = 'default',
   showPlaceholder = true,
   header,
+  toolbarContainer,
 }, ref) => {
   const [title, setTitle] = useState(initialTitle);
 
@@ -51,8 +55,9 @@ const MarkdownWysiwyg = React.forwardRef<{ getCurrentContent: () => string }, Ma
       case 'tasks':
         return {
           placeholder: placeholder || "Describe your task in detail (supports markdown formatting)",
-          minHeight: "min-h-[80px] sm:min-h-[100px]",
-          border: "border-ui border-(--border-primary) rounded-lg focus-within:border-(--accent-primary) transition-all",
+          minHeight: "min-h-[80px]",
+          // The task form wraps the editor in its own card: no inner frame here
+          border: "",
           extensions: [StarterKit, Placeholder.configure({ placeholder: placeholder || "Describe your task in detail (supports markdown formatting)" })]
         };
       default:
@@ -121,6 +126,39 @@ const MarkdownWysiwyg = React.forwardRef<{ getCurrentContent: () => string }, Ma
     },
   });
 
+  // Task form: a slim one-line toolbar (marks + lists + quote), icon buttons without fills
+  const renderCompactToolbar = () => {
+    if (!editor || !ui) return null;
+    const chain = () => editor.chain().focus();
+    const Btn = ({ label, active, onClick, children }: { label: string; active?: boolean; onClick: () => void; children: React.ReactNode }) => (
+      <button
+        type="button"
+        title={label}
+        aria-label={label}
+        aria-pressed={active ?? false}
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={onClick}
+        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md transition-colors hover:bg-(--text-primary)/8 ${
+          active ? "text-(--accent-primary)" : "text-(--text-secondary) hover:text-(--text-primary)"
+        }`}
+      >
+        {children}
+      </button>
+    );
+    return (
+      <div role="toolbar" aria-label="Formatting" className="mb-1 flex items-center gap-0.5 overflow-x-auto border-b border-(--text-primary)/10 pb-1.5 hide-scrollbar">
+        <Btn label="Bold (Ctrl+B)" active={ui.bold} onClick={() => chain().toggleBold().run()}><Bold size={15} /></Btn>
+        <Btn label="Italic (Ctrl+I)" active={ui.italic} onClick={() => chain().toggleItalic().run()}><Italic size={15} /></Btn>
+        <Btn label="Strikethrough" active={ui.strike} onClick={() => chain().toggleStrike().run()}><Strikethrough size={15} /></Btn>
+        <Btn label="Inline code" active={ui.code} onClick={() => chain().toggleCode().run()}><Code size={15} /></Btn>
+        <span className="mx-1 h-4 w-px shrink-0 bg-(--text-primary)/15" aria-hidden="true" />
+        <Btn label="Bullet list" active={ui.bullet} onClick={() => chain().toggleBulletList().run()}><List size={16} /></Btn>
+        <Btn label="Numbered list" active={ui.ordered} onClick={() => chain().toggleOrderedList().run()}><ListOrdered size={16} /></Btn>
+        <Btn label="Quote" active={ui.quote} onClick={() => chain().toggleBlockquote().run()}><Quote size={15} /></Btn>
+      </div>
+    );
+  };
+
   const renderToolbar = () => {
     if (!editor || !ui) return null;
     const chain = () => editor.chain().focus();
@@ -133,40 +171,42 @@ const MarkdownWysiwyg = React.forwardRef<{ getCurrentContent: () => string }, Ma
         disabled={disabled}
         onMouseDown={(e) => e.preventDefault()}
         onClick={onClick}
-        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md transition-colors disabled:opacity-30 ${
-          active ? "bg-(--accent-primary)/15 text-(--accent-primary)" : "text-(--text-secondary)"
+        // Active = accent text, no fill; hover = soft gray circle
+        className={`flex size-9 shrink-0 items-center justify-center rounded-full disabled:opacity-30 ${
+          active ? "text-(--accent-primary)" : "text-(--text-secondary) hover:bg-(--text-primary)/6 hover:text-(--text-primary)"
         }`}
       >
         {children}
       </button>
     );
-    const Sep = () => <span className="mx-1 h-5 w-px shrink-0 bg-(--border-primary)" aria-hidden="true" />;
+    const Sep = () => <span className="mx-1.5 h-5 w-px shrink-0 bg-(--text-primary)/12" aria-hidden="true" />;
     return (
       <div
         role="toolbar"
         aria-label="Formatting"
-        className="sticky top-0 z-20 mb-4 flex items-center gap-0.5 overflow-x-auto rounded-lg border border-(--border-primary) bg-(--bg-secondary)/95 px-1.5 py-1 backdrop-blur-md hide-scrollbar"
+        // Floating pill: page-colored, thin border, sticks to the top while you scroll the note
+        className={`${toolbarContainer ? "pointer-events-auto" : "sticky top-3 z-20 mx-auto mb-6"} flex w-fit max-w-full items-center gap-0.5 overflow-x-auto rounded-full border border-(--text-primary)/12 bg-(--bg-primary)/90 px-1.5 py-1 shadow-lg shadow-black/20 backdrop-blur-xl hide-scrollbar`}
       >
-        <Btn label="Undo (Ctrl+Z)" disabled={!ui.canUndo} onClick={() => chain().undo().run()}><Undo2 size={16} /></Btn>
-        <Btn label="Redo (Ctrl+Y)" disabled={!ui.canRedo} onClick={() => chain().redo().run()}><Redo2 size={16} /></Btn>
+        <Btn label="Undo (Ctrl+Z)" disabled={!ui.canUndo} onClick={() => chain().undo().run()}><Undo2 size={18} /></Btn>
+        <Btn label="Redo (Ctrl+Y)" disabled={!ui.canRedo} onClick={() => chain().redo().run()}><Redo2 size={18} /></Btn>
         <Sep />
-        <Btn label="Heading 1" active={ui.h1} onClick={() => chain().toggleHeading({ level: 1 }).run()}><Heading1 size={17} /></Btn>
-        <Btn label="Heading 2" active={ui.h2} onClick={() => chain().toggleHeading({ level: 2 }).run()}><Heading2 size={17} /></Btn>
-        <Btn label="Heading 3" active={ui.h3} onClick={() => chain().toggleHeading({ level: 3 }).run()}><Heading3 size={17} /></Btn>
+        <Btn label="Heading 1" active={ui.h1} onClick={() => chain().toggleHeading({ level: 1 }).run()}><Heading1 size={19} /></Btn>
+        <Btn label="Heading 2" active={ui.h2} onClick={() => chain().toggleHeading({ level: 2 }).run()}><Heading2 size={19} /></Btn>
+        <Btn label="Heading 3" active={ui.h3} onClick={() => chain().toggleHeading({ level: 3 }).run()}><Heading3 size={19} /></Btn>
         <Sep />
-        <Btn label="Bold (Ctrl+B)" active={ui.bold} onClick={() => chain().toggleBold().run()}><Bold size={16} /></Btn>
-        <Btn label="Italic (Ctrl+I)" active={ui.italic} onClick={() => chain().toggleItalic().run()}><Italic size={16} /></Btn>
-        <Btn label="Underline (Ctrl+U)" active={ui.underline} onClick={() => chain().toggleUnderline().run()}><UnderlineIcon size={16} /></Btn>
-        <Btn label="Strikethrough" active={ui.strike} onClick={() => chain().toggleStrike().run()}><Strikethrough size={16} /></Btn>
-        <Btn label="Inline code" active={ui.code} onClick={() => chain().toggleCode().run()}><Code size={16} /></Btn>
+        <Btn label="Bold (Ctrl+B)" active={ui.bold} onClick={() => chain().toggleBold().run()}><Bold size={18} /></Btn>
+        <Btn label="Italic (Ctrl+I)" active={ui.italic} onClick={() => chain().toggleItalic().run()}><Italic size={18} /></Btn>
+        <Btn label="Underline (Ctrl+U)" active={ui.underline} onClick={() => chain().toggleUnderline().run()}><UnderlineIcon size={18} /></Btn>
+        <Btn label="Strikethrough" active={ui.strike} onClick={() => chain().toggleStrike().run()}><Strikethrough size={18} /></Btn>
+        <Btn label="Inline code" active={ui.code} onClick={() => chain().toggleCode().run()}><Code size={18} /></Btn>
         <Sep />
-        <Btn label="Bullet list" active={ui.bullet} onClick={() => chain().toggleBulletList().run()}><List size={17} /></Btn>
-        <Btn label="Numbered list" active={ui.ordered} onClick={() => chain().toggleOrderedList().run()}><ListOrdered size={17} /></Btn>
-        <Btn label="Task list" active={ui.task} onClick={() => chain().toggleTaskList().run()}><ListChecks size={17} /></Btn>
+        <Btn label="Bullet list" active={ui.bullet} onClick={() => chain().toggleBulletList().run()}><List size={19} /></Btn>
+        <Btn label="Numbered list" active={ui.ordered} onClick={() => chain().toggleOrderedList().run()}><ListOrdered size={19} /></Btn>
+        <Btn label="Task list" active={ui.task} onClick={() => chain().toggleTaskList().run()}><ListChecks size={19} /></Btn>
         <Sep />
-        <Btn label="Quote" active={ui.quote} onClick={() => chain().toggleBlockquote().run()}><Quote size={16} /></Btn>
-        <Btn label="Code block" active={ui.codeBlock} onClick={() => chain().toggleCodeBlock().run()}><Code2 size={16} /></Btn>
-        <Btn label="Divider" onClick={() => chain().setHorizontalRule().run()}><Minus size={16} /></Btn>
+        <Btn label="Quote" active={ui.quote} onClick={() => chain().toggleBlockquote().run()}><Quote size={18} /></Btn>
+        <Btn label="Code block" active={ui.codeBlock} onClick={() => chain().toggleCodeBlock().run()}><Code2 size={18} /></Btn>
+        <Btn label="Divider" onClick={() => chain().setHorizontalRule().run()}><Minus size={18} /></Btn>
       </div>
     );
   };
@@ -209,7 +249,8 @@ const MarkdownWysiwyg = React.forwardRef<{ getCurrentContent: () => string }, Ma
 
   return (
     <div className={`flex flex-col h-full ${className}`}>
-      {variant === 'notes' && renderToolbar()}
+      {variant === 'notes' && (toolbarContainer ? createPortal(renderToolbar(), toolbarContainer) : renderToolbar())}
+      {variant === 'tasks' && renderCompactToolbar()}
       {header}
       {showTitleInput && (
         <input
@@ -224,18 +265,18 @@ const MarkdownWysiwyg = React.forwardRef<{ getCurrentContent: () => string }, Ma
       {/* Editor Content - With proper borders and styling */}
       <div className="flex-1 flex flex-col">
         <div className="relative flex-1">
-          <div className={`relative ${variant === 'notes' ? 'py-2' : 'p-4'} bg-(--bg-primary) text-(--text-primary) focus:outline-none focus-within:outline-none ${config.minHeight} ${config.border || ''} cursor-text ${!showPlaceholder ? '[&_.ProseMirror_p.is-empty]:hidden [&_.ProseMirror_p.is-editor-empty]:hidden' : ''}`}>
+          <div className={`relative ${variant === 'notes' ? 'py-2' : variant === 'tasks' ? 'px-1 py-2' : 'p-4'} ${variant === 'tasks' ? 'bg-transparent' : 'bg-(--bg-primary)'} text-(--text-primary) focus:outline-none focus-within:outline-none ${config.minHeight} ${config.border || ''} cursor-text ${!showPlaceholder ? '[&_.ProseMirror_p.is-empty]:hidden [&_.ProseMirror_p.is-editor-empty]:hidden' : ''}`}>
             <EditorContent
               editor={editor}
               className="text-(--text-primary) focus:outline-none h-full cursor-text"
             />
             {!editor?.getText()?.trim() && variant === 'tasks' && (
               <div
-                className="absolute top-4 left-4 cursor-text select-none pointer-events-none"
+                className="absolute top-2 left-1 cursor-text select-none pointer-events-none"
                 onClick={() => editor?.commands.focus()}
               >
                 <span className="text-(--text-secondary) text-base opacity-60">
-                  Add task description here...
+                  Add notes, links or steps…
                 </span>
               </div>
             )}

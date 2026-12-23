@@ -157,23 +157,23 @@ const NotesSidepanel: React.FC<NotesSidepanelProps> = ({
     }
   };
 
-  const iconBtn = `flex items-center justify-center rounded-md text-(--text-secondary) ${roomy ? 'h-10 w-10' : 'h-7 w-7'}`;
+  const iconBtn = `flex items-center justify-center rounded-full text-(--text-secondary) hover:text-(--text-primary) ${roomy ? 'h-10 w-10' : 'h-8 w-8'}`;
   const iconSize = roomy ? 20 : 16;
-  const rowText = roomy ? 'text-base' : 'text-[13px]';
-  const rowPad = roomy ? 'py-2.5' : 'py-1';
+  const rowText = roomy ? 'text-[17px] tracking-tight' : 'text-[15px] tracking-tight';
+  const rowPad = roomy ? 'py-2.5' : 'py-1.5';
 
   if (error) {
     return (
-      <div className="h-full w-full bg-(--bg-secondary) p-4">
+      <div className="h-full w-full p-4">
         <div className="text-sm text-red-500">{error}</div>
       </div>
     );
   }
 
   return (
-    <div className="flex h-full w-full flex-col bg-(--bg-secondary)">
+    <div className="flex h-full w-full flex-col">
       {/* Toolbar */}
-      <div className={`flex items-center gap-1 px-2 pt-2 ${roomy ? 'justify-end' : 'justify-center'}`}>
+      <div className="flex items-center justify-end gap-1 px-3 pt-3">
         <button onClick={() => onCreateNote()} className={`${iconBtn} text-(--accent-primary)`} aria-label={t('notes.createNote')} title={t('notes.createNote')}>
           <Plus size={iconSize + 1} />
         </button>
@@ -197,8 +197,8 @@ const NotesSidepanel: React.FC<NotesSidepanelProps> = ({
       </div>
 
       {/* Search */}
-      <div className="px-2 py-2">
-        <div className={`flex items-center gap-2 rounded-md border border-(--border-primary) bg-(--bg-primary) px-2 transition-colors focus-within:border-(--accent-primary) ${roomy ? 'h-11 px-3' : 'h-7'}`}>
+      <div className="px-3 py-2">
+        <div className={`flex items-center gap-2 rounded-xl bg-(--text-primary)/6 px-3 ring-1 ring-transparent focus-within:ring-(--accent-primary)/50 ${roomy ? 'h-11' : 'h-9'}`}>
           <Search size={roomy ? 17 : 13} className="shrink-0 text-(--text-secondary)" />
           <input
             type="text"
@@ -223,7 +223,7 @@ const NotesSidepanel: React.FC<NotesSidepanelProps> = ({
       </div>
 
       {/* Tree */}
-      <div ref={treeRef} onKeyDown={handleTreeKeyDown} className="flex-1 overflow-y-auto px-2 pb-20 pt-1">
+      <div ref={treeRef} onKeyDown={handleTreeKeyDown} className="custom-scrollbar flex-1 overflow-y-auto px-3 pb-6 pt-1">
         {folders.length === 0 ? (
           <div className="py-8 text-center">
             <FileText className="mx-auto mb-2 h-8 w-8 text-(--text-secondary) opacity-50" />
@@ -264,7 +264,7 @@ const NotesSidepanel: React.FC<NotesSidepanelProps> = ({
                   </div>
 
                   {open && (
-                    <ul className="ml-2.5 border-l border-(--border-primary) pl-1.5" role="group">
+                    <ul className="ml-2.5 border-l border-(--text-primary)/10 pl-1.5" role="group">
                       {folderNotes.map(note => {
                         const key = noteKeyOf(note);
                         const active = !!note.id && selectedNoteId === note.id;
@@ -276,8 +276,8 @@ const NotesSidepanel: React.FC<NotesSidepanelProps> = ({
                               aria-current={active ? 'page' : undefined}
                               className={`flex w-full items-center gap-1.5 rounded px-2 text-left ${rowPad} ${rowText} ${
                                 active
-                                  ? 'bg-(--accent-primary)/15 font-medium text-(--text-primary)'
-                                  : 'text-(--text-secondary)'
+                                  ? 'font-semibold text-(--accent-primary)'
+                                  : 'text-(--text-secondary) hover:text-(--text-primary)'
                               }`}
                             >
                               <span className="truncate">{note.title || t('notes.noteTitlePlaceholder')}</span>

@@ -1,13 +1,12 @@
 import { usePersistentState } from '@/shared/hooks/usePersistentState';
-import { Plus, Search, X } from 'lucide-react';
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useFetchTasks, useTasksOnly, useWorkspace, useWorkspaceActions } from '@/store/appStore';
+import { Plus } from 'lucide-react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { useFetchTasks, useWorkspace, useWorkspaceActions } from '@/store/appStore';
 
 import { Helmet } from "react-helmet-async";
 import { KanbanBoard } from '@/features/tasks/components/KanbanBoard';
 import DemoTaskModal from '@/features/demo/DemoTaskModal';
-import { isDemoExplore, useDemoUserTasks } from '@/features/demo/demoExplore';
-import useDemoMode from '@/features/demo/useDemoMode';
+import { isDemoExplore } from '@/features/demo/demoExplore';
 import LoginPromptModal from '@/features/auth/modals/LoginPromptModal';
 import TaskFormManager from '@/features/tasks/components/TaskFormManager';
 import ColumnCountSelect, { type ColumnCount } from '@/features/tasks/components/ColumnCountSelect';
@@ -33,34 +32,7 @@ const TasksPage = memo(() => {
   const { workspaces, currentWorkspace: activeWorkspace } = useWorkspace();
   const { setCurrentWorkspace } = useWorkspaceActions();
   const fetchTasks = useFetchTasks();
-  const storeTasks = useTasksOnly();
-  // Signed out, the board shows the sample tasks (plus any tried in the demo), so count those
-  const { isDemo, demoTasks } = useDemoMode();
-  const demoUserTasks = useDemoUserTasks();
-  const allTasks = useMemo(
-    () => (isDemo ? [...demoTasks, ...demoUserTasks] : storeTasks),
-    [isDemo, demoTasks, demoUserTasks, storeTasks]
-  );
-  const [query, setQuery] = useState('');
   const lastWheelSwitchRef = useRef(0);
-
-  // Summary for the toolbar: pending / due today / overdue in the current workspace
-  const summary = useMemo(() => {
-    const todayKey = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD in local time
-    const scoped = (allTasks || []).filter((task: any) =>
-      !task.completed && (!activeWorkspace || activeWorkspace.id === 'all' || task.workspace_id === activeWorkspace.id)
-    );
-    let today = 0;
-    let overdue = 0;
-    scoped.forEach((task: any) => {
-      const raw = task.deadline || task.due_date;
-      if (!raw) return;
-      const key = String(raw).slice(0, 10);
-      if (key === todayKey) today += 1;
-      else if (key < todayKey) overdue += 1;
-    });
-    return { pending: scoped.length, today, overdue };
-  }, [allTasks, activeWorkspace]);
 
   // Touch swipe refs and state
   const touchStartX = useRef(0);
@@ -239,55 +211,30 @@ const TasksPage = memo(() => {
         <meta property="og:url" content="https://www.unitracker.me/tasks" />
         <link rel="canonical" href="https://www.unitracker.me/tasks" />
       </Helmet>
-      <div className="tasks-ui w-full pb-24 relative bg-(--bg-primary) z-0" onWheel={handleWheel}>
+      <div className="tasks-ui w-full px-(--content-inset) pb-24 relative z-0" onWheel={handleWheel}>
       {/* Mobile Workspace Selector (footer island shows the name from sm up) */}
       <div className="sm:hidden w-full mb-4">
         <WorkspaceSelector />
       </div>
       
-      {/* Toolbar: title + live summary on the left, search on the right */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <h1 className="m-0 p-0 text-(length:--t-page-title,24px) font-bold leading-none tracking-tight text-(--text-primary)">Tasks</h1>
-          <div className="flex items-center gap-1.5 whitespace-nowrap text-(length:--t-meta,12px) font-semibold leading-none tabular-nums">
-            <span className="rounded-full bg-(--accent-primary)/15 px-3 py-1.5 text-(--accent-primary)">{summary.pending} pending</span>
-            {summary.today > 0 && <span className="rounded-full bg-green-500/15 px-3 py-1.5 text-green-500">{summary.today} today</span>}
-            {summary.overdue > 0 && <span className="rounded-full bg-red-500/15 px-3 py-1.5 text-red-400">{summary.overdue} overdue</span>}
-          </div>
-        </div>
-        <div className="flex w-full items-center gap-2 sm:w-auto">
-        <ColumnCountSelect value={columnCount} onChange={handleColumnCountChange} />
-        <div className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-xl border border-(--border-primary) bg-(--bg-secondary) px-3 transition-colors focus-within:border-(--accent-primary) sm:w-72 sm:flex-none 2xl:w-80">
-          <Search size={15} className="shrink-0 text-(--text-secondary)" aria-hidden="true" />
-          <input
-            type="text"
-            value={query}
-            onChange={e => setQuery(e.target.value)}
-            onKeyDown={e => { if (e.key === 'Escape') setQuery(''); }}
-            placeholder="Search tasks…"
-            aria-label="Search tasks"
-            className="min-w-0 flex-1 border-none bg-transparent text-(length:--t-title,14px) text-(--text-primary) placeholder:text-(--text-secondary)/70 outline-none!"
-          />
-          {query && (
-            <button type="button" onClick={() => setQuery('')} className="shrink-0 text-(--text-secondary)" aria-label="Clear search">
-              <X size={14} />
-            </button>
-          )}
-        </div>
-        </div>
-      </div>
+      {/* No toolbar: the columns start right under the navbar; the column count lives by the + button */}
+      <h1 className="sr-only">Tasks</h1>
 
-      <KanbanBoard columnCount={columnCount} query={query} />
-      {/* Floating add task button */}
-      <div className="fixed bottom-20 right-6 sm:bottom-6 z-50 flex flex-row items-center gap-2">
+      <KanbanBoard columnCount={columnCount} />
+      {/* Floating bar, bottom-left: "+ Add task", then the column count (Completed tasks sits bottom-right) */}
+      <div className="fixed bottom-20 left-3 z-50 flex flex-row items-center gap-2 sm:bottom-6 sm:left-6">
         <button
           data-tour="add-task"
           onClick={handleAddTask}
-          className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-full border-ui border-(--accent-primary) text-(--accent-primary) bg-transparent shadow-lg shadow-(--accent-primary)/20 transition-all duration-300 flex items-center justify-center hover:scale-110 active:scale-95 overflow-hidden fab-shine"
+          className="relative flex h-12 items-center gap-2 rounded-full border border-(--text-primary)/15 bg-(--bg-primary) shadow-xl shadow-black/30 px-5 text-[17px] font-semibold tracking-tight text-(--accent-primary) sm:h-14"
           aria-label="Add new task"
         >
-          <Plus className="w-6 h-6 sm:w-7 sm:h-7 transition-transform duration-300" />
+          <Plus size={20} strokeWidth={2.5} />
+          Add task
         </button>
+        <div className="hidden sm:block">
+          <ColumnCountSelect value={columnCount} onChange={handleColumnCountChange} />
+        </div>
       </div>
       {/* Task Form Modal */}
       {showTaskForm && (

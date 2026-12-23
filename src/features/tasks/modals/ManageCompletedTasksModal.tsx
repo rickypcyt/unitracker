@@ -1,4 +1,4 @@
-import { Check, CheckCircle2, Edit2, Trash2, X } from 'lucide-react';
+import { Check, CheckCircle2, Edit2, Trash2 } from 'lucide-react';
 import React, { useState } from 'react';
 import { format, formatDistanceToNow, getTime, parse } from 'date-fns';
 import { useDeleteTaskSuccess, useFetchTasks, useTasks, useToggleTaskStatus, useUpdateTaskSuccess } from '@/store/appStore';
@@ -106,7 +106,7 @@ const ManageCompletedTasksModal: React.FC<ManageCompletedTasksModalProps> = ({
   if (!isOpen) return null;
   const isDemoOrLoggedOut = !isLoggedIn || isDemo;
   return <>
-      <BaseModal isOpen={isOpen} onClose={onClose} title="" maxWidth="max-w-2xl" padding="none" showHeader={false}>
+      <BaseModal isOpen={isOpen} onClose={onClose} title="Completed Tasks" maxWidth="max-w-2xl" padding="none" showHeader={false} closeFooter>
         <div className="flex max-h-[80vh] flex-col p-5 sm:p-6">
           <div className="relative mb-4 flex shrink-0 flex-col items-center">
             <h2 className="text-xl font-semibold text-(--text-primary)">
@@ -115,9 +115,6 @@ const ManageCompletedTasksModal: React.FC<ManageCompletedTasksModalProps> = ({
             <p className="mt-0.5 text-xs text-(--text-secondary)">
               {completedTasks.length} task{completedTasks.length === 1 ? '' : 's'} completed
             </p>
-            <button onClick={onClose} className="absolute right-0 top-0 p-1 text-(--text-secondary) hover:text-(--text-primary) transition-colors" aria-label="Close">
-              <X size={24} />
-            </button>
           </div>
 
           {months.length === 0 ? <div className="text-center py-8">

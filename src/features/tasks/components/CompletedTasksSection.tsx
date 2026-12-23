@@ -53,60 +53,51 @@ export const CompletedTasksSection: React.FC<CompletedTasksSectionProps> = ({
   }
 
   return (
-    /* Floating footer island — anchored bottom-left at the same level as the
-       FABs, always visible; click the header to expand the list upward */
-    <div className="fixed z-40 bottom-36 left-3 right-3 sm:left-6 sm:right-auto sm:bottom-6 sm:w-[24rem]">
-      <div className="w-full bg-(--bg-secondary) rounded-xl border-ui border-(--border-primary) shadow-xl overflow-hidden">
-        {/* Collapsible task list sorted most recent first — expands upward */}
-        <div
-          className="relative hide-scrollbar max-h-[50vh] overflow-y-auto px-3"
-          style={{ display: showCompleted ? 'block' : 'none' }}
-        >
-          {tasksByMonth.map((group) => (
-            <div key={group.label}>
-              <div className="flex items-center gap-2 px-1 pt-2 pb-1 select-none">
-                <span className="text-xs font-semibold uppercase tracking-wider text-(--text-secondary)">
-                  {group.label}
-                </span>
-                <span className="text-xs text-(--text-secondary)">
-                  {group.tasks.length} task{group.tasks.length === 1 ? '' : 's'}
-                </span>
+    /* Floating island, bottom-right (the Add task / columns pills sit bottom-left). Collapsed it's a
+       pill like them; opened, the list grows upward, grouped by month. */
+    <div className="fixed z-40 bottom-36 left-3 right-3 sm:bottom-6 sm:left-auto sm:right-6 sm:w-[26rem]">
+      <div className={`w-full overflow-hidden border border-(--text-primary)/15 bg-(--bg-primary) shadow-xl shadow-black/30 ${showCompleted ? 'rounded-3xl' : 'rounded-[1.75rem]'}`}>
+        {showCompleted && (
+          <div className="hide-scrollbar max-h-[55vh] overflow-y-auto px-2 pt-2">
+            {tasksByMonth.map((group) => (
+              <div key={group.label} className="pb-1">
+                <div className="flex items-baseline justify-between gap-2 px-3 pt-2 pb-1 select-none">
+                  <span className="text-[15px] font-semibold tracking-tight text-(--text-primary)">{group.label}</span>
+                  <span className="text-[13px] font-semibold tabular-nums tracking-tight text-(--text-secondary)">
+                    {group.tasks.length} {group.tasks.length === 1 ? 'task' : 'tasks'}
+                  </span>
+                </div>
+                <TaskList
+                  tasks={group.tasks}
+                  onTaskToggle={onTaskToggle}
+                  onTaskDelete={onTaskDelete}
+                  onEditTask={onEditTask}
+                  onTaskContextMenu={onTaskContextMenu}
+                />
               </div>
-              <TaskList
-                tasks={group.tasks}
-                onTaskToggle={onTaskToggle}
-                onTaskDelete={onTaskDelete}
-                onEditTask={onEditTask}
-                onTaskContextMenu={onTaskContextMenu}
-              />
-            </div>
-          ))}
-        </div>
-
-        {/* Header bar — stays pinned to the bottom edge */}
-        <div
-          className="flex items-center justify-between w-full px-3 py-2.5 cursor-pointer select-none border-t border-(--border-primary)"
-          onClick={onToggleShowCompleted}
-        >
-          <div className="flex items-center gap-2 min-w-0 flex-1">
-            <CheckCircle2 size={18} className="text-emerald-400 shrink-0" />
-            <h3 className="font-semibold text-base text-emerald-400 truncate">
-              Completed Tasks
-            </h3>
-            <span className="text-sm text-(--text-secondary) shrink-0">
-              {completedTasks.length} done
-            </span>
-            <ChevronDown
-              size={18}
-              className={`text-(--text-secondary) transition-transform duration-200 shrink-0 ${showCompleted ? '' : 'rotate-180'}`}
-            />
+            ))}
           </div>
+        )}
+
+        {/* Header — pinned to the bottom edge, same height as the pills */}
+        <div
+          role="button"
+          tabIndex={0}
+          aria-expanded={showCompleted}
+          onClick={onToggleShowCompleted}
+          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onToggleShowCompleted(); } }}
+          className={`flex h-12 w-full cursor-pointer select-none items-center gap-2.5 px-5 sm:h-14 ${showCompleted ? 'border-t border-(--text-primary)/10' : ''}`}
+        >
+          <CheckCircle2 size={19} strokeWidth={2.4} className="shrink-0 text-emerald-400" />
+          <span className="truncate text-[17px] font-semibold tracking-tight text-(--text-primary)">Completed</span>
+          <span className="shrink-0 text-[15px] font-semibold tabular-nums tracking-tight text-(--text-secondary)">{completedTasks.length}</span>
+          <ChevronDown size={18} className={`shrink-0 text-(--text-secondary) ${showCompleted ? '' : 'rotate-180'}`} />
           {showCompleted && (
             <button
               onClick={(e) => { e.stopPropagation(); onDeleteAllCompletedTasks(); }}
-              className="flex items-center gap-1 text-xs text-red-500 hover:text-red-400 transition-colors px-2 py-1 rounded-lg hover:bg-red-500/10 shrink-0 ml-2"
+              className="ml-auto flex shrink-0 items-center gap-1.5 text-[15px] font-semibold tracking-tight text-(--text-secondary) hover:text-red-500"
             >
-              <Trash2 size={14} />
+              <Trash2 size={15} />
               Clear all
             </button>
           )}

@@ -396,7 +396,7 @@ const WorkspaceMembersModal = ({
   const chipBase = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-ui text-sm font-medium transition-colors max-w-full';
 
   return (
-    <BaseModal isOpen={isOpen} onClose={onClose} title={t('sharing.modalTitle')} maxWidth="max-w-md">
+    <BaseModal isOpen={isOpen} onClose={onClose} title={t('sharing.modalTitle')} maxWidth="max-w-md" closeFooter>
       <div className="space-y-6">
         {/* 1. Which workspace to share (or create one for it) */}
         <section>

@@ -9,7 +9,11 @@ interface NavigationContextType {
   navOrder: Array<{ page: Page; icon: any; label: string }>;
   setNavOrder: (order: Array<{ page: Page; icon: any; label: string }>) => void;
   isSettingsOpen: boolean;
-  openSettings: () => void;
+  /** Opens Settings, optionally at a section (e.g. 'profile', 'sharing'). Also switches section
+   *  when Settings is already open. */
+  openSettings: (section?: unknown) => void;
+  /** Section requested by the last openSettings call; `nonce` changes on every call. */
+  settingsRequest: { section: string | null; nonce: number };
   closeSettings: () => void;
   isNavCollapsed: boolean;
   toggleNavCollapse: () => void;
@@ -51,7 +55,12 @@ export const NavigationProvider = ({ children }: { children: React.ReactNode }) 
     return saved ? saved === 'true' : true;
   });
 
-  const openSettings = useCallback(() => setIsSettingsOpen(true), []);
+  const [settingsRequest, setSettingsRequest] = useState<{ section: string | null; nonce: number }>({ section: null, nonce: 0 });
+  // `section` is ignored unless it's a string (onClick={openSettings} passes the click event)
+  const openSettings = useCallback((section?: unknown) => {
+    setSettingsRequest(prev => ({ section: typeof section === 'string' ? section : null, nonce: prev.nonce + 1 }));
+    setIsSettingsOpen(true);
+  }, []);
   const closeSettings = useCallback(() => setIsSettingsOpen(false), []);
   const toggleNavCollapse = useCallback(() => {
     setIsNavCollapsed(prev => {
@@ -75,25 +84,22 @@ export const NavigationProvider = ({ children }: { children: React.ReactNode }) 
     navigate(PAGE_PATHS[page]);
   }, [navigate]);
 
+  // ← / → switch tabs in navbar order (wraps around). Ignored while typing, inside a dialog,
+  // or with Alt/Meta/Shift held.
   const handleKeyPress = useCallback((event: KeyboardEvent) => {
-    if (event.ctrlKey) {
-      const pageMap = {
-        'session': { left: 'habits', right: 'notes' },
-        'tasks': { left: 'analytics', right: 'habits' },
-        'analytics': { left: 'notes', right: 'tasks' },
-        'habits': { left: 'tasks', right: 'session' },
-        'notes': { left: 'session', right: 'analytics' },
-        'focusWidget': { left: 'session', right: 'session' },
-        'admin': { left: 'analytics', right: 'tasks' },      };
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    if (event.altKey || event.metaKey || event.shiftKey || event.defaultPrevented) return;
+    const target = event.target as HTMLElement | null;
+    if (target?.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"], [role="dialog"], [role="slider"], [role="menu"], [role="listbox"]')) return;
+    if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
 
-      const routes = pageMap[activePage] || pageMap['session'];
-      
-      if (event.key === 'ArrowLeft') {
-        navigateTo(routes.left as Page);
-      } else if (event.key === 'ArrowRight') {
-        navigateTo(routes.right as Page);
-      }
-    }
+    const TAB_ORDER: Page[] = ['tasks', 'habits', 'session', 'notes', 'analytics'];
+    const current = TAB_ORDER.indexOf(activePage);
+    const from = current === -1 ? TAB_ORDER.indexOf('session') : current;
+    const step = event.key === 'ArrowLeft' ? -1 : 1;
+    event.preventDefault();
+    navigateTo(TAB_ORDER[(from + step + TAB_ORDER.length) % TAB_ORDER.length]);
+    window.dispatchEvent(new Event('nav-arrow-used'));
   }, [activePage, navigateTo]);
 
   useEffect(() => {
@@ -102,7 +108,7 @@ export const NavigationProvider = ({ children }: { children: React.ReactNode }) 
   }, [handleKeyPress]);
 
   return (
-    <NavigationContext.Provider value={{ activePage, navigateTo, navOrder, setNavOrder, isSettingsOpen, openSettings, closeSettings, isNavCollapsed, toggleNavCollapse }}>
+    <NavigationContext.Provider value={{ activePage, navigateTo, navOrder, setNavOrder, isSettingsOpen, openSettings, settingsRequest, closeSettings, isNavCollapsed, toggleNavCollapse }}>
       {children}
     </NavigationContext.Provider>
   );

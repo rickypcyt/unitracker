@@ -107,7 +107,6 @@ const splitNote = (note: string) => {
 const composeNote = (active: string, done: string[]) =>
   (active === "" ? done : [active, ...done]).join("\n");
 
-const SHOW_DONE_KEY = "unitracker.scratchpad.showCompleted";
 
 type SyncStatus = "saved" | "saving" | "error";
 
@@ -115,7 +114,8 @@ const SAVE_DEBOUNCE_MS = 600;
 const RETRY_BASE_MS = 3000;
 const RETRY_MAX_MS = 60000;
 
-const ScratchPad = memo(() => {
+/** `fillHeight`: no height cap, the pad fills whatever its parent gives it (session grid). */
+const ScratchPad = memo(({ fillHeight = false }: { fillHeight?: boolean }) => {
   const { user, isAuthLoading } = useAuth();
   const { t } = useTranslation();
   const [text, setText] = useState(loadNote);
@@ -124,13 +124,8 @@ const ScratchPad = memo(() => {
   // Which line was just copied ("a3" = active line 3, "d1" = completed item 1), for the check feedback
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const copiedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [showDone, setShowDone] = useState(() => {
-    try {
-      return localStorage.getItem(SHOW_DONE_KEY) !== "0";
-    } catch {
-      return true;
-    }
-  });
+  // Completed always starts collapsed; it only opens when the user clicks it
+  const [showDone, setShowDone] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const mirrorRef = useRef<HTMLDivElement | null>(null);
   const userIdRef = useRef<string | null>(null);
@@ -326,16 +321,7 @@ const ScratchPad = memo(() => {
   const doneTodos = done.length;
   const totalTodos = parsedLines.filter(p => p.type === "checkbox").length + doneTodos;
 
-  const toggleShowDone = () => {
-    setShowDone(prev => {
-      try {
-        localStorage.setItem(SHOW_DONE_KEY, prev ? "0" : "1");
-      } catch {
-        // ignore
-      }
-      return !prev;
-    });
-  };
+  const toggleShowDone = () => setShowDone(prev => !prev);
 
   // Completed section: uncheck sends the item back to the end of the editor
   const uncheckDone = (index: number) => {
@@ -537,8 +523,8 @@ const ScratchPad = memo(() => {
 
   const surfaceFont: React.CSSProperties = {
     fontFamily: '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
-    fontSize: "14px",
-    lineHeight: "24px",
+    fontSize: "15px",
+    lineHeight: "28px",
     // Textareas don't inherit the page's letter-spacing, the mirror div does: pin both to the same value
     // (and turn ligatures off) so the typed text and the drawn text never drift apart.
     letterSpacing: "normal",
@@ -546,19 +532,20 @@ const ScratchPad = memo(() => {
     fontKerning: "none",
     whiteSpace: "pre-wrap",
     overflowWrap: "anywhere",
-    // Extra room on the right for the per-line copy + delete icons, on BOTH layers so wrapping stays identical
-    padding: "12px 60px 12px 12px",
+    // Extra room on the right for the per-line copy + delete icons, on BOTH layers so wrapping stays identical.
+    // Hanging indent: each line (the checkbox) starts flush left at 0, and when its text wraps the
+    // continuation starts 4ch in (the width of "[ ] "), aligned with the text instead of under the check.
+    padding: "10px 60px 10px 4ch",
+    textIndent: "-4ch each-line",
   };
 
   return (
-    <div className="w-full h-full min-h-[260px] max-h-[460px] rounded-2xl border border-(--border-primary) bg-(--bg-primary) p-4 flex flex-col overflow-hidden">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+    <div className={`w-full h-full ${fillHeight ? "min-h-0" : "min-h-[260px] max-h-[460px]"} flex flex-col gap-3 overflow-hidden border border-(--text-primary)/15 rounded-3xl p-5`}>
+      {/* Header hidden: no title, counter or toolbar, the card is just the note (kept in code) */}
+      <div hidden className="hidden">
         <div className="flex items-center gap-2">
-          <div className="p-2 rounded-lg bg-(--accent-primary)/10">
-            <StickyNote size={18} className="text-(--accent-primary)" />
-          </div>
-          <h3 className="text-base sm:text-lg font-bold tracking-tight text-(--text-primary) leading-tight">
+          <StickyNote size={18} className="text-(--text-secondary)" />
+          <h3 className="text-base font-semibold tracking-tight text-(--text-primary) leading-tight">
             {t('session.scratchpad.title')}
           </h3>
           {totalTodos > 0 && (
@@ -568,7 +555,7 @@ const ScratchPad = memo(() => {
           )}
           <button
             onClick={toggleCheckboxInSelection}
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-(--border-primary) text-(--text-secondary)"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-(--text-secondary) transition-colors hover:bg-(--text-primary)/10 hover:text-(--text-primary)"
             title={t('session.scratchpad.insertCheckbox')}
             aria-label={t('session.scratchpad.insertCheckbox')}
           >
@@ -587,7 +574,7 @@ const ScratchPad = memo(() => {
           {text && (
             <button
               onClick={() => handleChange("")}
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-(--text-secondary)"
+              className="flex h-8 w-8 items-center justify-center rounded-full text-(--text-secondary) transition-colors hover:bg-(--text-primary)/10 hover:text-(--text-primary)"
               title={t('session.scratchpad.clearNote')}
               aria-label={t('session.scratchpad.clearNote')}
             >
@@ -600,33 +587,37 @@ const ScratchPad = memo(() => {
       {/* Body — one selectable surface: a transparent textarea over a mirror layer that draws the checkboxes */}
       {/* One scroll for everything: the editor grows with its text (it never scrolls by itself) and the
           Completed section sits right below it inside the same scroll container. */}
-      <div className="custom-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain rounded-xl bg-(--bg-secondary)/50">
-      <div className="relative min-h-[140px] shrink-0 grow">
+      <div className="custom-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
+      <div className="grid min-h-[140px] shrink-0 grow">
         <div
           ref={mirrorRef}
           aria-hidden="true"
-          className="scratchpad-mono pointer-events-none relative text-(--text-primary)"
+          className="scratchpad-mono pointer-events-none relative col-start-1 row-start-1 text-(--text-primary)"
           style={surfaceFont}
         >
           {lines.map((line, i) => {
             const p = parsedLines[i];
             const marker = line.match(MARKER_RE);
-            // Copy + delete icons on every line with content: copy only on hover, delete faint until hovered
+            // Copy + delete icons on every line with content, centered vertically on the line (also
+            // when it wraps). The hovered line gets a soft rounded box behind it, icons included.
             const copied = copiedKey === `a${i}`;
+            const hovered = hoverLine === i && line.trim() !== "";
             const trash = line.trim() !== "" && (
               <>
+                {/* The box starts 4ch further left (the hanging indent) so it also covers the checkbox */}
+                {hovered && <span aria-hidden className="absolute -inset-y-0.5 -right-[58px] -z-10 rounded-lg bg-(--text-primary)/7" style={{ left: "calc(-4ch - 0.5rem)" }} />}
                 <span
                   data-copy={i}
-                  className={`absolute -right-[52px] top-0 flex h-6 w-6 items-center justify-center transition-opacity ${
-                    copied ? "text-emerald-400 opacity-100" : hoverLine === i ? "text-(--text-secondary) opacity-100" : "opacity-0"
+                  className={`absolute -right-[52px] top-1/2 flex h-7 w-6 -translate-y-1/2 items-center justify-center ${
+                    copied ? "text-emerald-400" : hovered ? "text-(--text-primary)" : "text-(--text-secondary)"
                   }`}
                 >
                   {copied ? <Check size={14} /> : <Copy size={14} />}
                 </span>
                 <span
                   data-trash={i}
-                  className={`absolute -right-7 top-0 flex h-6 w-6 items-center justify-center transition-opacity ${
-                    hoverLine === i ? "text-red-500 opacity-100" : "text-(--text-secondary) opacity-30"
+                  className={`absolute -right-7 top-1/2 flex h-7 w-6 -translate-y-1/2 items-center justify-center ${
+                    hovered ? "text-red-500" : "text-(--text-secondary)"
                   }`}
                 >
                   <Trash2 size={14} />
@@ -634,22 +625,23 @@ const ScratchPad = memo(() => {
               </>
             );
             if (!p || p.type !== "checkbox" || !marker) {
-              return <div key={i} data-line={i} className="relative">{trash}{line === "" ? <br /> : line}</div>;
+              return <div key={i} data-line={i} className="relative isolate">{trash}{line === "" ? <br /> : line}</div>;
             }
             const rest = line.slice(marker[0].length);
             return (
-              <div key={i} data-line={i} className="relative">
+              <div key={i} data-line={i} className="relative isolate">
                 {trash}
-                {/* The raw marker stays in the layout (transparent) so widths match the textarea exactly; the icon is drawn over it */}
-                <span data-checkbox={i} className="relative inline-block">
-                  <span className="text-transparent">{marker[0]}</span>
-                  <span className="absolute top-1/2 flex -translate-y-1/2" style={{ left: "calc((3ch - 16px) / 2)" }}>
-                    {p.checked ? (
-                      <CheckCircle2 size={16} strokeWidth={2.2} className="text-(--accent-primary)" />
-                    ) : (
-                      <Circle size={16} strokeWidth={2.2} className="text-(--text-secondary)" />
-                    )}
-                  </span>
+                {/* The raw marker stays in the layout (transparent) so widths match the textarea exactly */}
+                <span className="text-transparent">{marker[0]}</span>
+                {/* The check is drawn on the line box itself, centered vertically on the whole line (also
+                    when it wraps), like the copy / delete icons. left -4ch = where the hanging indent puts
+                    the marker. data-checkbox is the click target. */}
+                <span data-checkbox={i} className="absolute top-1/2 flex h-7 -translate-y-1/2 items-center indent-0" style={{ left: "-4ch" }}>
+                  {p.checked ? (
+                    <CheckCircle2 size={19} strokeWidth={2} className="text-(--accent-primary)" />
+                  ) : (
+                    <Circle size={19} strokeWidth={1.75} className="text-(--text-secondary)/80" />
+                  )}
                 </span>
                 <span className={p.checked ? "text-(--text-secondary) line-through" : ""}>{rest}</span>
               </div>
@@ -667,37 +659,39 @@ const ScratchPad = memo(() => {
           spellCheck={false}
           placeholder={t('session.scratchpad.textPlaceholder', { defaultValue: 'Write everything you need to do. Start a line with [ ] to make it a checkbox.' })}
           aria-label={t('session.scratchpad.title')}
-          className="scratchpad-mono hide-scrollbar absolute inset-0 h-full w-full resize-none overflow-hidden border-0 bg-transparent text-transparent caret-(--text-primary) outline-none placeholder:text-(--text-secondary)/50 selection:bg-(--accent-primary)/30 focus:outline-none"
+          className="scratchpad-mono hide-scrollbar relative col-start-1 row-start-1 h-full w-full resize-none overflow-hidden border-0 bg-transparent text-transparent caret-(--text-primary) outline-none placeholder:text-(--text-secondary)/50 selection:bg-(--accent-primary)/30 focus:outline-none"
           style={surfaceFont}
         />
       </div>
 
+      </div>
+
       {/* Completed: checked items live here instead of staying crossed out in the note */}
       {done.length > 0 && (
-        // Keep-style: no box, just a divider, a quiet "N completed" toggle and rows that look like the editor's lines
-        <div className="mx-2 mb-2 shrink-0 border-t border-(--border-primary) pt-1">
+        // Pinned to the bottom of the card like Pending tasks' "Add task": full-width row with a top
+        // border; when expanded the list opens below the row and scrolls on its own
+        <div className="-mx-5 -mb-5 shrink-0 border-t border-(--text-primary)/15">
           <button
             type="button"
             onClick={toggleShowDone}
             aria-expanded={showDone}
-            className="flex w-full items-center gap-1.5 rounded-lg px-1 py-1.5 text-(--text-secondary) select-none hover:text-(--text-primary)"
+            className="flex w-full items-center gap-3.5 px-5 py-4 text-left text-[16px] font-medium text-(--text-secondary) select-none transition-colors hover:text-(--text-primary)"
           >
-            <ChevronDown
-              size={16}
-              className={`shrink-0 transition-transform duration-200 ${showDone ? "" : "-rotate-90"}`}
-            />
-            <span className="text-sm">
+            <span className="flex h-[22px] w-[22px] shrink-0 items-center justify-center">
+              <ChevronDown size={20} className={showDone ? "" : "-rotate-90"} />
+            </span>
+            <span>
               <span className="tabular-nums">{done.length}</span>{" "}
               {t('session.scratchpad.completed', { defaultValue: 'Completed' }).toLowerCase()}
             </span>
           </button>
           {showDone && (
-            <ul>
+            <ul className="custom-scrollbar max-h-48 overflow-y-auto overscroll-contain px-5 pb-3">
               {done.map((line, i) => {
                 const p = parseLine(line);
                 if (p.type !== "checkbox") return null;
                 return (
-                  <li key={`${i}-${line}`} className="group flex h-7 items-center gap-2 rounded-md pl-3 pr-1 hover:bg-(--bg-secondary)/60">
+                  <li key={`${i}-${line}`} className="-mx-2 flex h-9 items-center gap-2.5 rounded-lg px-2 hover:bg-(--text-primary)/7">
                     <button
                       type="button"
                       onClick={() => uncheckDone(i)}
@@ -705,9 +699,9 @@ const ScratchPad = memo(() => {
                       title={t('session.scratchpad.markNotDone')}
                       aria-label={t('session.scratchpad.markNotDone')}
                     >
-                      <CheckCircle2 size={16} strokeWidth={2.2} className="text-(--accent-primary)" />
+                      <CheckCircle2 size={19} strokeWidth={2} className="text-(--accent-primary)" />
                     </button>
-                    <span className="scratchpad-mono min-w-0 flex-1 truncate text-sm text-(--text-secondary)/80 line-through decoration-(--text-secondary)/50">{p.text}</span>
+                    <span className="scratchpad-mono min-w-0 flex-1 truncate text-[15px] text-(--text-secondary)/80 line-through decoration-(--text-secondary)/50">{p.text}</span>
                     {p.doneAt && <span className="shrink-0 text-xs tabular-nums text-(--text-secondary)/70">{p.doneAt}</span>}
                     <button
                       type="button"
@@ -715,7 +709,7 @@ const ScratchPad = memo(() => {
                       className={`shrink-0 ${
                         copiedKey === `d${i}`
                           ? "text-emerald-400 opacity-100"
-                          : "text-(--text-secondary) opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+                          : "text-(--text-secondary) hover:text-(--text-primary)"
                       }`}
                       title={copiedKey === `d${i}` ? t('session.scratchpad.copied') : t('session.scratchpad.copyLine')}
                       aria-label={t('session.scratchpad.copyLine')}
@@ -725,7 +719,7 @@ const ScratchPad = memo(() => {
                     <button
                       type="button"
                       onClick={() => deleteDone(i)}
-                      className="shrink-0 text-(--text-secondary) opacity-0 hover:text-red-500 group-hover:opacity-100 focus-visible:opacity-100"
+                      className="shrink-0 text-(--text-secondary) hover:text-red-500"
                       title={t('common.delete', { defaultValue: 'Delete' })}
                       aria-label={t('common.delete', { defaultValue: 'Delete' })}
                     >
@@ -738,7 +732,6 @@ const ScratchPad = memo(() => {
           )}
         </div>
       )}
-      </div>
     </div>
   );
 });

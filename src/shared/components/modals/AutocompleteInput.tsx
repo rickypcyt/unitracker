@@ -1,3 +1,4 @@
+import { Check, ChevronDown } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import React from 'react';
@@ -53,20 +54,21 @@ const AutocompleteInput: React.FC<AutocompleteInputProps> = ({
     if (inputRef.current) resizeToContent(inputRef.current);
   }, [value]);
 
+  // Show every suggestion when empty, otherwise the ones that match
+  const filterFor = (val: string) => (val
+    ? suggestions.filter(s => s.toLowerCase().includes(val.toLowerCase()))
+    : suggestions);
+  const openList = () => {
+    setFiltered(filterFor(value));
+    setShowSuggestions(true);
+  };
+
   const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const val = e.target.value;
     resizeToContent(e.target);
     onChange(val);
-    if (val) {
-      const filtered = suggestions.filter(s =>
-        s.toLowerCase().includes(val.toLowerCase())
-      );
-      setFiltered(filtered);
-      setShowSuggestions(true);
-    } else {
-      setFiltered([]);
-      setShowSuggestions(false);
-    }
+    setFiltered(filterFor(val));
+    setShowSuggestions(true);
   };
 
   const handleSuggestionClick = (suggestion: string) => {
@@ -131,39 +133,53 @@ const AutocompleteInput: React.FC<AutocompleteInputProps> = ({
         rows={1}
         value={value}
         onChange={handleInputChange}
-        onFocus={() => value && setShowSuggestions(true)}
+        onFocus={openList}
+        onClick={openList}
         onBlur={() => setTimeout(() => setShowSuggestions(false), 100)}
         onKeyDown={handleKeyDown}
         placeholder={placeholder}
-        className={`w-full px-3 py-2 bg-(--bg-primary) border-ui ${
-          error ? 'border-red-500' : 'border-(--border-primary)'
-        } rounded-lg text-(--text-primary) placeholder-(--text-secondary) focus:outline-none focus:border-(--accent-primary) transition-all resize-none overflow-hidden leading-6 ${inputClassName}`}
+        className={`block w-full border-0 py-2 pl-3 pr-9 rounded-xl bg-(--text-primary)/6 hover:bg-(--text-primary)/9 ring-1 ring-transparent focus:outline-none focus:ring-(--accent-primary)/50 focus:bg-(--text-primary)/9 transition-colors ${
+          error ? 'ring-red-500/60!' : ''
+        } font-medium tracking-tight text-(--text-primary) placeholder-(--text-secondary)/60 resize-none overflow-hidden leading-6 ${inputClassName}`}
         autoComplete="off"
         {...props}
       />
+      {suggestions.length > 0 && (
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-label="Show suggestions"
+          onMouseDown={e => { e.preventDefault(); if (showSuggestions) setShowSuggestions(false); else { inputRef.current?.focus(); openList(); } }}
+          className="absolute right-1.5 top-[1.25rem] -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-lg text-(--text-secondary) hover:text-(--text-primary)"
+        >
+          <ChevronDown size={16} className={showSuggestions && filtered.length > 0 ? 'rotate-180' : ''} />
+        </button>
+      )}
       {showSuggestions && filtered.length > 0 && (
         <ul
           ref={listRef}
-          className="absolute z-9999 mt-1 w-full bg-(--bg-primary) border-ui border-(--border-primary) rounded-lg shadow-lg max-h-48 overflow-y-auto"
+          role="listbox"
+          className="absolute z-9999 mt-1.5 w-full max-h-60 overflow-y-auto rounded-2xl border border-(--text-primary)/12 bg-(--bg-primary)/95 p-1.5 shadow-2xl shadow-black/30 backdrop-blur-xl"
         >
           {filtered.map((suggestion, idx) => (
             <li
               id={`${id}-suggestion-${idx}`}
               key={suggestion}
-              className={`px-4 py-2 cursor-pointer select-none ${
-                idx === activeIndex
-                  ? 'text-(--accent-primary) border-l-ui border-(--accent-primary)'
-                  : 'text-(--text-primary) hover:bg-(--bg-secondary)'
-              }`}
+              role="option"
+              aria-selected={suggestion === value}
+              className={`flex items-center gap-2.5 rounded-xl px-3 py-2 cursor-pointer select-none transition-colors font-medium tracking-tight ${
+                idx === activeIndex ? 'bg-(--text-primary)/8' : ''
+              } ${suggestion === value ? 'text-(--accent-primary)' : 'text-(--text-primary)'}`}
               onMouseDown={() => handleSuggestionClick(suggestion)}
               onMouseEnter={() => setActiveIndex(idx)}
             >
-              {suggestion}
+              <span className="flex-1 truncate">{suggestion}</span>
+              {suggestion === value && <Check size={16} className="shrink-0" />}
             </li>
           ))}
         </ul>
       )}
-      {error && <p className="mt-1 text-base text-red-500">{error}</p>}
+      {error && <p className="mt-1 text-sm text-red-500">{error}</p>}
     </div>
   );
 };

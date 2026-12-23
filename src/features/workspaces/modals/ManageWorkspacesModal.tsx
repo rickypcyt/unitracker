@@ -216,6 +216,7 @@ const ManageWorkspacesModal = ({ isOpen, onClose, workspaces, onWorkspaceUpdated
       onClose={handleClose}
       title="Manage Workspaces"
       maxWidth="max-w-2xl"
+      closeFooter
     >
       {error && (
         <div className="mb-4 p-3 bg-red-500/10 border-ui border-red-500 rounded-lg text-red-500 text-sm">

@@ -188,7 +188,7 @@ const SessionsModal = ({
           <p className="text-sm mt-1">Start a new study session to begin tracking!</p>
         </>}
     </div> : <div className="space-y-3">
-      {currentSessions.map(session => <div key={session.id} className={`animate-in fade-in slide-in-from-bottom-2 duration-200 bg-(--bg-secondary) rounded-lg p-4 border-ui border-(--border-primary) ${activeTab === 'today' ? 'hover:border-(--accent-primary)/30 transition-colors cursor-pointer' : ''}`} onClick={() => activeTab === 'today' && handleContinueSession(session.id)}>
+      {currentSessions.map(session => <div key={session.id} className={`bg-(--bg-secondary) rounded-lg p-4 border-ui border-(--border-primary) ${activeTab === 'today' ? 'hover:border-(--accent-primary)/30 transition-colors cursor-pointer' : ''}`} onClick={() => activeTab === 'today' && handleContinueSession(session.id)}>
           <div className="flex justify-between items-start">
             <div className="flex-1">
               <div className="flex items-center gap-2 mb-1">

@@ -19,6 +19,10 @@ import {
   type SessionLayoutId,
 } from "@/features/session/sessionLayouts";
 
+// New session layout (CSS: .session-noise-only in index.css): timers, calendar, pending tasks, noise
+// and scratchpad placed by CSS grid. Set to false to go back to the previous grid layout.
+const SESSION_NOISE_ONLY = true;
+
 const SessionPage = memo(() => {
   const { t } = useTranslation();
   const ui = useUi();
@@ -86,12 +90,13 @@ const SessionPage = memo(() => {
       )}
       {/* No active session → "Ready to focus?" card. The timer cards stay mounted (just hidden) so
           StudyTimer keeps handling the start/resume events and never remounts mid-start. */}
-      {!activeSessionId && (
+      {/* New layout: no idle card, the timers show right away (00:00:00 + play starts a session) */}
+      {!activeSessionId && !SESSION_NOISE_ONLY && (
         <div className={`min-w-0 h-full ${flat ? "2xl:col-start-2 2xl:col-span-3 2xl:row-start-1" : ""}`}>
           <SessionIdleCard />
         </div>
       )}
-      <div className={activeSessionId ? (flat ? "2xl:contents" : "") : "hidden"}>
+      <div className={activeSessionId || SESSION_NOISE_ONLY ? (flat ? "2xl:contents" : "") : "hidden"}>
         <TimerCards isSynced={isSynced} isRunning={isRunning} className={flat ? "2xl:contents" : ""} />
       </div>
     </div>
@@ -111,39 +116,40 @@ const SessionPage = memo(() => {
 
   // md (768–1023): 2 columns. Timers full width, then pending tasks | calendar, then
   //   noise | scratchpad. (A 3-column layout is too cramped for the timer cards here.)
-  // lg–xl (1024–1535): 4 columns. Row 1: calendar | timers (2 cols) | noise. Row 2:
-  //   scratchpad (2 cols) | pending tasks (2 cols).
+  // lg–xl (1024–1535): 4 columns. Row 1: calendar | timers (2 cols). Row 2: noise |
+  //   scratchpad (2 cols). Pending tasks fills the 4th column across both rows.
   // 2xl (≥1536): 5 equal columns (the 5th is pending tasks, same width as the timers). Row 1: calendar, pomo, sessions,
   //   countdown. Row 2: noise | scratchpad (3 cols). The timer cards are square and set the
   //   row height, so calendar and noise are the same square size; every other block is
   //   absolute in its cell (fills it, scrolls inside). Pending tasks spans both rows.
   const timersMonthRow = (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-5 2xl:grid-rows-2 gap-4 items-stretch">
+    <div className={`${SESSION_NOISE_ONLY ? "session-noise-only " : ""}grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-5 lg:grid-rows-[auto_minmax(0,1fr)] lg:h-[calc(100dvh_-_var(--navbar-h)_-_var(--demo-banner-h,0px)_-_1px)] lg:min-h-176 gap-4 items-stretch`}>
       {/* Timers: full width on md, the middle two columns on lg; on 2xl the cards are placed directly in this grid (row 1, cols 2-4) */}
-      <div className="min-w-0 order-1 md:col-span-2 lg:col-start-2 lg:row-start-1 2xl:contents">
-        {renderTimers(true)}
+      {/* In noise-only mode the wrapper stays a real box (no 2xl:contents) so CSS can place it */}
+      <div className={`session-timers-cell min-w-0 order-1 md:col-span-2 lg:col-start-2 lg:row-start-1 ${SESSION_NOISE_ONLY ? "" : "2xl:contents"}`}>
+        {renderTimers(!SESSION_NOISE_ONLY)}
       </div>
       {/* Scratchpad */}
-      <div className="min-w-0 min-h-0 order-2 md:order-5 lg:col-start-1 lg:col-span-2 lg:row-start-2 2xl:col-start-2 2xl:col-span-3 2xl:row-start-2 2xl:relative">
-        <div className="md:h-full md:*:max-h-none 2xl:absolute 2xl:inset-0 2xl:*:min-h-0">
-          <ScratchPad />
+      <div className="session-scratch-cell min-w-0 min-h-0 order-2 md:order-5 lg:col-start-2 lg:col-span-2 lg:row-start-2 lg:relative 2xl:col-start-2 2xl:col-span-3 2xl:row-start-2">
+        <div className="md:h-full lg:absolute lg:inset-0 lg:*:min-h-0">
+          <ScratchPad fillHeight />
         </div>
       </div>
       {/* Calendar */}
-      <div className="min-w-0 order-3 lg:col-start-1 lg:row-start-1 2xl:relative 2xl:min-h-0">
+      <div className="session-cal-cell min-w-0 order-3 lg:col-start-1 lg:row-start-1 2xl:relative 2xl:min-h-0">
         <div className="md:h-full md:[&>section]:aspect-auto md:[&>section]:h-full 2xl:absolute 2xl:inset-0">
           <MonthView fillHeight />
         </div>
       </div>
       {/* Noise generator */}
-      <div className="order-4 lg:col-start-4 lg:row-start-1 2xl:col-start-1 2xl:row-start-2 min-w-0 2xl:relative 2xl:min-h-0">
-        <div className="noise-fit dashboard-noise-card w-full overflow-hidden p-3 md:h-full 2xl:absolute 2xl:inset-0 2xl:overflow-y-auto">
+      <div className="session-noise-cell order-4 lg:col-start-1 lg:row-start-2 2xl:col-start-1 2xl:row-start-2 min-w-0 lg:relative lg:min-h-0">
+        <div className="noise-fit dashboard-noise-card w-full overflow-hidden md:h-full lg:absolute lg:inset-0 lg:overflow-y-auto">
           <NoiseGenerator />
         </div>
       </div>
       {/* Pending tasks — on 2xl it spans both rows (absolute, scrolls inside) */}
-      <div className="min-w-0 order-5 md:order-2 lg:col-start-3 lg:col-span-2 lg:row-start-2 2xl:col-start-5 2xl:col-span-1 2xl:row-start-1 2xl:row-span-2 2xl:relative 2xl:min-h-0">
-        <div className="md:h-full 2xl:absolute 2xl:inset-0">
+      <div className="session-tasks-cell min-w-0 order-5 md:order-2 lg:col-start-4 lg:row-start-1 lg:row-span-2 lg:relative lg:min-h-0 2xl:col-start-5 2xl:col-span-1 2xl:row-start-1 2xl:row-span-2">
+        <div className="md:h-full lg:absolute lg:inset-0">
           <PendingTasks fillHeight />
         </div>
       </div>
@@ -207,7 +213,7 @@ const SessionPage = memo(() => {
         <meta property="og:url" content="https://www.unitracker.me/session" />
         <link rel="canonical" href="https://www.unitracker.me/session" />
       </Helmet>
-      <div className="w-full session-page pb-24 sm:pb-4" style={{ fontSize: 'clamp(0.875rem, 0.85rem + 0.15vw, 1rem)' }}>
+      <div className="w-full session-page px-(--content-inset) pb-24 sm:pb-4 lg:pb-0" style={{ fontSize: 'clamp(0.875rem, 0.85rem + 0.15vw, 1rem)' }}>
         <div
           className="session-sections w-full max-w-360 lg:max-w-none mx-auto flex flex-col gap-4"
         >

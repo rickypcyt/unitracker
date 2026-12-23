@@ -1,4 +1,4 @@
-import { CheckCircle2, Circle, Pencil, Trash2, Zap } from "lucide-react";
+import { Check, Pencil, Repeat, Trash2 } from "lucide-react";
 import { formatDateShort, getTimeRemainingString, parseDateFromString } from '@/shared/utils/dateUtils';
 
 import React from 'react';
@@ -161,130 +161,112 @@ export const TaskItem: React.FC<TaskItemProps> = ({
     };
 
     
-    const hasMeta =
-        (task.recurrence_type === 'weekly' && !!task.recurrence_weekdays?.length) ||
-        (!!task.deadline && task.deadline !== '') ||
-        (!task.completed && !!task.activetask);
+    const hasDeadline = !!task.deadline && task.deadline !== '';
+    const isWeekly = task.recurrence_type === 'weekly' && !!task.recurrence_weekdays?.length;
+    const showSubject = !!(showAssignment && task.assignment);
+    const hasMeta = showSubject || isWeekly || hasDeadline || (!task.completed && !!task.activetask);
 
-    const chip = "inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-(length:--t-meta,13px) font-medium leading-none whitespace-nowrap";
-    const deadlineColor = task.deadline && task.deadline !== ''
+    const deadlineColor = hasDeadline
         ? (isTaskForToday(task.deadline) ? 'text-green-500' : getDeadlineColor(task.deadline))
         : 'text-(--text-secondary)';
+    const dot = <span aria-hidden className="text-(--text-secondary)/50">·</span>;
 
     return (
         <div
-            className={`group relative grid grid-cols-[auto_minmax(0,1fr)] pl-2 pr-3 py-2.5 rounded-xl cursor-pointer gap-2.5 items-center overflow-hidden
-                bg-(--bg-primary) border border-(--border-primary)
-                focus:outline-none
-                ${task.completed ? 'opacity-50' : ''}
-            `}
+            // Its own box on the column card: soft gray fill + thin border, a touch lighter on hover (no motion)
+            className={`group relative flex cursor-pointer items-center gap-3 rounded-2xl border border-(--text-primary)/12 bg-(--text-primary)/6 px-3.5 py-3 hover:bg-(--text-primary)/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--accent-primary)/60 ${task.completed ? 'opacity-55' : ''}`}
             onDoubleClick={handleDoubleClick}
             onContextMenu={(e) => onContextMenu(e, task)}
             tabIndex={0}
             role="listitem"
         >
-            {/* Left side: complete toggle */}
-            <div className="col-start-1 row-start-1 flex items-center self-stretch shrink-0">
-                <button
-                    onClick={handleToggleClick}
-                    onMouseDown={(e) => e.stopPropagation()}
-                    onTouchStart={(e) => e.stopPropagation()}
-                    className="bg-transparent border-none cursor-pointer flex items-center justify-center focus:outline-none rounded-full h-7 w-7"
-                    aria-label={task.completed ? "Mark as incomplete" : "Mark as complete"}
-                >
-                    {task.completed ? (
-                        <CheckCircle2 className="text-(--accent-primary)" size={20} strokeWidth={2.2} />
-                    ) : (
-                        <Circle className={getDifficultyColor(task.difficulty || 'medium')} size={20} strokeWidth={2.2} />
-                    )}
-                </button>
-            </div>
+            {/* Complete toggle: a 2px ring in the difficulty color; done = accent ring + check (no fill) */}
+            <button
+                onClick={handleToggleClick}
+                onMouseDown={(e) => e.stopPropagation()}
+                onTouchStart={(e) => e.stopPropagation()}
+                className={`flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full border-none bg-transparent ring-2 ring-inset ring-current focus:outline-none ${
+                    task.completed ? 'text-(--accent-primary)' : getDifficultyColor(task.difficulty || 'medium')
+                }`}
+                aria-label={task.completed ? "Mark as incomplete" : "Mark as complete"}
+            >
+                {task.completed && <Check size={14} strokeWidth={3.5} />}
+            </button>
 
-            {/* Contenido principal */}
-            <div className="col-start-2 row-start-1 min-w-0 flex flex-col justify-center gap-1.5">
-                {/* Row 1: Assignment + Title on the left, edit / delete pinned to the right */}
-                <div className="w-full flex items-center justify-between gap-2">
-                    <div className="flex min-w-0 flex-1 items-center gap-2">
-                        {showAssignment && task.assignment && (
+            {/* Title, then one quiet meta line: subject · when · time */}
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+                <span
+                    className={`line-clamp-2 text-[17px] font-semibold leading-snug tracking-tight wrap-break-word ${
+                        task.completed ? 'text-(--text-secondary) line-through' : 'text-(--text-primary)'
+                    }`}
+                    title={task.title}
+                >
+                    {task.title}
+                </span>
+
+                {hasMeta && (
+                    <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-[15px] font-semibold leading-tight tracking-tight">
+                        {showSubject && (
                             <span
-                                className="shrink-0 truncate text-(--accent-primary) text-(length:--t-meta,13px) font-semibold uppercase tracking-wide max-w-[40%]"
+                                className="max-w-[45%] truncate text-(--accent-primary)"
                                 style={subjectColor ? { color: subjectColor } : undefined}
                             >
                                 {task.assignment}
                             </span>
                         )}
-                        <span
-                            className={`min-w-0 font-medium text-(length:--t-title,15px) leading-snug overflow-hidden text-ellipsis line-clamp-2 ${
-                                task.completed
-                                    ? "line-through text-(--text-secondary)"
-                                    : "text-(--text-primary)"
-                            }`}
-                            title={task.title}
-                        >
-                            {task.title}
-                        </span>
-                    </div>
-                    <div className="ml-auto flex items-center gap-0.5 shrink-0">
-                        <button
-                            onClick={(e) => { e.stopPropagation(); e.preventDefault(); onEditTask(task); }}
-                            onMouseDown={(e) => e.stopPropagation()}
-                            className="p-1 rounded-md text-(--text-secondary) hover:text-(--text-primary) hover:bg-(--bg-secondary) transition-colors"
-                            title="Edit task"
-                            aria-label="Edit task"
-                        >
-                            <Pencil size={15} />
-                        </button>
-                        {onDelete && (
-                            <button
-                                onClick={(e) => { e.stopPropagation(); e.preventDefault(); onDelete(task.id); }}
-                                onMouseDown={(e) => e.stopPropagation()}
-                                className="p-1 rounded-md text-(--text-secondary) hover:text-red-500 hover:bg-red-500/10 transition-colors"
-                                title="Delete task"
-                                aria-label="Delete task"
-                            >
-                                <Trash2 size={15} />
-                            </button>
+                        {showSubject && (isWeekly || hasDeadline) && dot}
+                        {isWeekly ? (
+                            <span className="inline-flex min-w-0 items-center gap-1 text-(--accent-primary)">
+                                <Repeat size={14} strokeWidth={2.5} className="shrink-0" />
+                                <span className="truncate">{formatRecurrenceText(task.recurrence_weekdays!)}</span>
+                            </span>
+                        ) : hasDeadline ? (
+                            <span className={`whitespace-nowrap ${deadlineColor}`}>
+                                {formatDateShort(task.deadline)}
+                                <span className="font-medium opacity-75"> · {getTimeRemainingString(task.deadline)}</span>
+                            </span>
+                        ) : null}
+                        {(isWeekly || hasDeadline) && task.start_at && (
+                            <>
+                                {dot}
+                                <span className="whitespace-nowrap font-medium tabular-nums text-(--text-secondary)">
+                                    {formatTimeRange(task.start_at, task.end_at)}
+                                </span>
+                            </>
                         )}
-                    </div>
-                </div>
-
-                {/* Row 2: meta chips — deadline / recurrence / time (hidden when the task has none) */}
-                {hasMeta && <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 min-w-0">
-                {task.recurrence_type === 'weekly' && task.recurrence_weekdays && task.recurrence_weekdays.length > 0 ? (
-                    <>
-                        <span className={`${chip} text-(--accent-primary)`} style={{ backgroundColor: 'color-mix(in srgb, currentColor 10%, transparent)' }}>
-                            <Zap size={13} className="shrink-0" />
-                            <span className="truncate max-w-48">{formatRecurrenceText(task.recurrence_weekdays)}</span>
-                        </span>
-                        {task.start_at && (
-                            <span className={`${chip} text-(--text-secondary) bg-(--bg-secondary)`}>
-                                {formatTimeRange(task.start_at, task.end_at)}
+                        {/* Only the "Working on this" flag is shown; there are no other statuses */}
+                        {!task.completed && task.activetask && (
+                            <span className="ml-auto">
+                                <ActiveTaskPill task={task} />
                             </span>
                         )}
-                    </>
-                ) : task.deadline && task.deadline !== '' ? (
-                    <>
-                        <span className={`${chip} ${deadlineColor}`} style={{ backgroundColor: 'color-mix(in srgb, currentColor 10%, transparent)' }}>
-                            <span className="truncate">{formatDateShort(task.deadline)}</span>
-                            <span className="opacity-70">· {getTimeRemainingString(task.deadline)}</span>
-                        </span>
-                        {task.start_at && (
-                            <span className={`${chip} text-(--text-secondary) bg-(--bg-secondary)`}>
-                                {formatTimeRange(task.start_at, task.end_at)}
-                            </span>
-                        )}
-                    </>
-                ) : null}
-                {/* Only the "Working on this" flag is shown; there are no other statuses */}
-                {!task.completed && task.activetask && (
-                    <span className="ml-auto">
-                        <ActiveTaskPill task={task} />
-                    </span>
+                    </div>
                 )}
-                </div>}
-
             </div>
 
+            {/* Edit / delete: always there, centered on the row, muted until hovered */}
+            <div className="flex shrink-0 items-center gap-0.5 self-center">
+                <button
+                    onClick={(e) => { e.stopPropagation(); e.preventDefault(); onEditTask(task); }}
+                    onMouseDown={(e) => e.stopPropagation()}
+                    className="flex size-8 items-center justify-center rounded-full text-(--text-secondary)/70 hover:text-(--text-primary)"
+                    title="Edit task"
+                    aria-label="Edit task"
+                >
+                    <Pencil size={16} />
+                </button>
+                {onDelete && (
+                    <button
+                        onClick={(e) => { e.stopPropagation(); e.preventDefault(); onDelete(task.id); }}
+                        onMouseDown={(e) => e.stopPropagation()}
+                        className="flex size-8 items-center justify-center rounded-full text-(--text-secondary)/70 hover:text-red-500"
+                        title="Delete task"
+                        aria-label="Delete task"
+                    >
+                        <Trash2 size={16} />
+                    </button>
+                )}
+            </div>
         </div>
     );
 };

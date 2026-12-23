@@ -1,6 +1,6 @@
-import { CalendarDays, CheckCircle2, ChevronDown, Plus, ChevronRight, Circle, EyeOff, Layers, ListTodo, Pencil, RefreshCw, Trash2 } from 'lucide-react';
+import { CalendarDays, CheckCircle2, ChevronDown, Plus, ChevronRight, EyeOff, Layers, ListTodo, Pencil, RefreshCw, Trash2 } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
-import { addWeeks, differenceInDays, endOfWeek, format, isBefore, isToday, isTomorrow, isValid, parseISO, startOfDay } from 'date-fns';
+import { addWeeks, differenceInCalendarDays, endOfWeek, format, isBefore, isToday, isTomorrow, isValid, parseISO, startOfDay } from 'date-fns';
 import { track } from '@vercel/analytics';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useNavigation } from '@/shared/context/NavigationContext';
@@ -11,7 +11,7 @@ import { getDemoTasks } from '@/features/demo/demoData';
 import ActionTooltip from '@/shared/components/ui/ActionTooltip';
 import type { Task } from '@/schemas/task';
 import { useTranslation } from 'react-i18next';
-import { subjectTint, useSubjectColorStore } from '@/features/tasks/subjectColors';
+import { useSubjectColorStore } from '@/features/tasks/subjectColors';
 
 const getDueDate = (task: Task) => {
   const value = task.deadline || task.due_date;
@@ -136,73 +136,79 @@ const PendingTasks = ({ fillHeight = false }: { fillHeight?: boolean }) => {
   const renderTask = (task: Task, showContext = false) => {
     const due = getDueDate(task);
     const overdue = due && isBefore(startOfDay(due), startOfDay(new Date()));
+    // Days until the due date (negative = overdue), counted in calendar days
+    const daysLeft = due ? differenceInCalendarDays(startOfDay(due), startOfDay(new Date())) : null;
+    const remaining = daysLeft === null
+      ? null
+      : daysLeft < 0
+        ? t('session.pendingTasks.overdueBy', { count: -daysLeft })
+        : daysLeft === 0
+          ? t('session.pendingTasks.dueToday')
+          : daysLeft === 1
+            ? t('session.pendingTasks.dueTomorrow')
+            : t('session.pendingTasks.daysLeft', { count: daysLeft });
+    const urgency = daysLeft === null
+      ? 'text-(--text-secondary)'
+      : daysLeft < 0
+        ? 'text-red-400'
+        : daysLeft <= 1
+          ? 'text-amber-400'
+          : 'text-(--text-secondary)';
+    const subjectColor = task.assignment ? subjectColors[task.assignment] : undefined;
+    // Boxed row like the Tasks page items: ring checkbox · title over due date · subject on the right
     return (
-      <li key={task.id} onContextMenu={e => openContextMenu(e, task)} className={`group shrink-0 flex items-center gap-1 rounded-lg border pl-0 pr-1 py-1 ${overdue ? 'border-red-500/40 bg-red-500/5' : 'border-(--border-primary) bg-(--bg-secondary)/40'}`}>
-        <button onClick={() => void toggleTask(task)} disabled={busy !== null} aria-label={t('session.pendingTasks.completeAria', { title: task.title })} className="shrink-0 min-h-8 min-w-7 pl-1 flex items-center justify-start text-(--accent-primary) disabled:opacity-50"><Circle size={18} strokeWidth={2.2} /></button>
+      <li key={task.id} onContextMenu={e => openContextMenu(e, task)} className="group relative shrink-0 flex items-center gap-3 rounded-2xl border border-(--text-primary)/12 bg-(--text-primary)/6 px-3.5 py-3 hover:bg-(--text-primary)/10">
+        <button
+          onClick={() => void toggleTask(task)}
+          disabled={busy !== null}
+          aria-label={t('session.pendingTasks.completeAria', { title: task.title })}
+          className={`flex size-6 shrink-0 items-center justify-center rounded-full ring-2 ring-inset disabled:opacity-50 ${
+            overdue ? 'ring-red-400/80 hover:ring-red-400' : 'ring-(--text-secondary)/50 hover:ring-(--accent-primary)'
+          }`}
+        />
         <div className="min-w-0 flex-1">
-          <div className="flex items-start gap-1">
-            <button onClick={() => editTask(task)} className="min-w-0 text-sm font-semibold leading-tight text-left text-(--text-primary) wrap-break-word">{task.title}</button>
-            {/* Actions right after the title (not pinned to the far right); always visible on touch, revealed on hover/focus with a mouse */}
-            <div className="-my-1 flex items-center shrink-0 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100 transition-opacity">
-              <button onClick={() => editTask(task)} disabled={busy !== null} aria-label={t('session.pendingTasks.editAria', { title: task.title })} className="p-1 text-(--text-secondary) disabled:opacity-50"><Pencil size={14} /></button>
-              <button onClick={() => ignoreTask(task)} disabled={busy !== null} aria-label={t('session.pendingTasks.ignoreAria', { title: task.title })} className="p-1 text-(--text-secondary) disabled:opacity-50"><EyeOff size={14} /></button>
-              <button onClick={() => requestDelete(task)} disabled={busy !== null} aria-label={t('session.pendingTasks.deleteAria', { title: task.title })} className="p-1 text-red-400 disabled:opacity-50"><Trash2 size={14} /></button>
-            </div>
-          </div>
-          <div className="mt-0.5 flex flex-wrap items-center gap-1">
-            <span className={`inline-flex items-center gap-1 rounded px-1 text-[11px] leading-4 font-medium ${overdue ? 'bg-red-500/10 text-red-400' : due && isToday(due) ? 'bg-green-500/10 text-green-500' : 'bg-(--bg-secondary) text-(--text-secondary)'}`}>
-              <CalendarDays size={11} />
-              {due ? (() => {
-                if (isToday(due)) return t('common.today');
-                if (overdue) {
-                  const daysAgo = differenceInDays(new Date(), due);
-                  return t('session.pendingTasks.daysAgo', { count: daysAgo });
-                }
-                return format(due, 'EEE, MMM d');
-              })() : t('common.noDueDate')}
+          <button onClick={() => editTask(task)} className="block w-full truncate text-left text-[17px] font-semibold leading-snug tracking-tight text-(--text-primary)" title={task.title}>
+            {task.title}
+          </button>
+          <p className="mt-1 flex min-w-0 items-center gap-1.5 text-[14px] font-semibold leading-tight tracking-tight">
+            <CalendarDays size={14} className="shrink-0 text-(--text-secondary)" />
+            <span className="text-(--text-secondary)">{due ? format(due, 'EEE d MMM') : t('common.noDueDate')}</span>
+            {remaining && (
+              <>
+                <span className="text-(--text-secondary)/50" aria-hidden="true">·</span>
+                <span className={urgency}>{remaining}</span>
+              </>
+            )}
+          </p>
+        </div>
+        {task.assignment && (
+          <div className="flex max-w-[40%] shrink-0 flex-col items-end text-right">
+            <span
+              className="max-w-full truncate text-[14px] font-semibold tracking-tight text-(--accent-primary)"
+              style={subjectColor ? { color: subjectColor } : undefined}
+              title={task.assignment}
+            >
+              {task.assignment}
             </span>
-            {showContext && task.assignment && (
-              <span
-                className="inline-flex min-w-0 max-w-40 items-center rounded bg-(--accent-primary)/10 px-1 text-[11px] leading-4 font-medium text-(--accent-primary)"
-                style={subjectColors[task.assignment] ? { color: subjectColors[task.assignment], backgroundColor: subjectTint(subjectColors[task.assignment]!) } : undefined}
-                title={task.assignment}
-              >
-                <span className="truncate">{task.assignment}</span>
-              </span>
-            )}
             {showContext && showWorkspace && task.workspace_id && workspaceNames.get(task.workspace_id) && (
-              <span className="inline-flex min-w-0 max-w-36 items-center gap-1 rounded bg-(--bg-secondary) px-1 text-[11px] leading-4 font-medium text-(--text-secondary)" title={workspaceNames.get(task.workspace_id)}>
-                <Layers size={11} className="shrink-0" />
-                <span className="truncate">{workspaceNames.get(task.workspace_id)}</span>
-              </span>
+              <span className="max-w-full truncate text-[12px] font-semibold tracking-tight text-(--text-secondary)">{workspaceNames.get(task.workspace_id)}</span>
             )}
           </div>
+        )}
+        {/* Actions: always visible on touch, revealed on hover/focus with a mouse */}
+        <div className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-0.5 rounded-full bg-[color-mix(in_srgb,var(--text-primary)_16%,var(--bg-primary))] p-0.5 shadow-md [@media(hover:hover)]:pointer-events-none [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:pointer-events-auto [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:pointer-events-auto [@media(hover:hover)]:group-focus-within:opacity-100">
+          <button onClick={() => editTask(task)} disabled={busy !== null} aria-label={t('session.pendingTasks.editAria', { title: task.title })} className="flex h-7 w-7 items-center justify-center rounded-full text-(--text-secondary) hover:bg-(--text-primary)/10 hover:text-(--text-primary) disabled:opacity-50"><Pencil size={14} /></button>
+          <button onClick={() => ignoreTask(task)} disabled={busy !== null} aria-label={t('session.pendingTasks.ignoreAria', { title: task.title })} className="flex h-7 w-7 items-center justify-center rounded-full text-(--text-secondary) hover:bg-(--text-primary)/10 hover:text-(--text-primary) disabled:opacity-50"><EyeOff size={14} /></button>
+          <button onClick={() => requestDelete(task)} disabled={busy !== null} aria-label={t('session.pendingTasks.deleteAria', { title: task.title })} className="flex h-7 w-7 items-center justify-center rounded-full text-red-400 hover:bg-red-400/15 disabled:opacity-50"><Trash2 size={14} /></button>
         </div>
       </li>
     );
   };
 
   return (
-    <section aria-labelledby="pending-tasks-title" className={`w-full h-full min-h-0 ${fillHeight ? 'max-h-[700px] xl:max-h-none' : 'max-h-[700px]'} overflow-hidden flex flex-col rounded-2xl border border-(--border-primary) bg-(--bg-primary) p-4`}>
-      <div className="flex flex-nowrap items-center justify-between gap-2 sm:gap-3 mb-4 pb-3 border-b border-(--border-primary)">
-        <div className="flex items-center gap-2 min-w-0">
-          <div className="p-2 rounded-lg bg-(--accent-primary)/10">
-            <ListTodo size={18} className="text-(--accent-primary)" />
-          </div>
-          <h3 id="pending-tasks-title" className="truncate text-base sm:text-lg font-bold tracking-tight text-(--text-primary)">{t('session.pendingTasks.title')}</h3>
-          <span className="shrink-0 text-xs font-semibold rounded-full px-2 py-0.5 bg-(--accent-primary)/15 text-(--accent-primary)">{pending.length}</span>
-        </div>
-        <ActionTooltip content={t('session.pendingTasks.addTask', { defaultValue: 'Add task' })}>
-          <button
-            type="button"
-            onClick={goAddTask}
-            aria-label={t('session.pendingTasks.addTask', { defaultValue: 'Add task' })}
-            className="shrink-0 flex h-9 w-9 items-center justify-center rounded-lg border-ui border-(--accent-primary) text-(--accent-primary) transition-colors hover:bg-(--accent-primary)/10"
-          >
-            <Plus size={18} />
-          </button>
-        </ActionTooltip>
-      </div>
+    <section aria-labelledby="pending-tasks-title" className={`w-full h-full min-h-0 ${fillHeight ? 'max-h-[700px] xl:max-h-none' : 'max-h-[700px]'} overflow-hidden flex flex-col border border-(--text-primary)/15 rounded-3xl p-5`}>
+      {/* No header: the card is just the list, with an "Add task" row pinned to its bottom */}
+      <h3 id="pending-tasks-title" className="sr-only">{t('session.pendingTasks.title')}</h3>
       {hiddenCount > 0 && (
         <ActionTooltip content={t('session.pendingTasks.restoreIgnoredTooltip')}>
           <button onClick={restoreIgnored} className="mb-3 min-h-11 text-xs text-(--accent-primary)">{t('session.pendingTasks.restoreIgnored', { count: hiddenCount })}</button>
@@ -225,7 +231,7 @@ const PendingTasks = ({ fillHeight = false }: { fillHeight?: boolean }) => {
           <button
             type="button"
             onClick={() => navigateTo('tasks')}
-            className="inline-flex items-center gap-2 rounded-xl border-ui border-(--accent-primary) px-4 py-2 text-sm font-semibold text-(--accent-primary) transition-colors hover:bg-(--accent-primary)/10"
+            className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-(--accent-primary) transition-colors hover:bg-(--accent-primary)/15"
           >
             {t('session.pendingTasks.goToTasks', { defaultValue: 'Go to Tasks' })}
           </button>
@@ -253,15 +259,14 @@ const PendingTasks = ({ fillHeight = false }: { fillHeight?: boolean }) => {
                     {t(`session.pendingTasks.bucket.${bucket.id}`, { defaultValue: bucket.label })}
                   </span>
                   <span className="shrink-0 text-xs font-semibold tabular-nums text-(--text-secondary)">{bucket.tasks.length}</span>
-                  <span className="h-px flex-1 bg-(--border-primary)" aria-hidden="true" />
                 </button>
-                <ul className={`flex flex-col space-y-1 ${bucketCollapsed ? 'hidden' : ''}`}>
+                <ul className={`flex flex-col space-y-2.5 ${bucketCollapsed ? 'hidden' : ''}`}>
                   {bucket.tasks.map(task => renderTask(task, true))}
                 </ul>
               </div>
             );
           }) : sections.map(section => (
-            <div key={section.id} className={showWorkspace ? 'flex shrink-0 flex-col gap-2 rounded-xl border-ui border-(--border-primary) p-2' : 'flex shrink-0 flex-col gap-3'}>
+            <div key={section.id} className={showWorkspace ? 'flex shrink-0 flex-col gap-2 rounded-2xl bg-(--bg-primary)/25 p-2' : 'flex shrink-0 flex-col gap-3'}>
               {showWorkspace && (
                 <button
                   type="button"
@@ -295,10 +300,9 @@ const PendingTasks = ({ fillHeight = false }: { fillHeight?: boolean }) => {
                   {assignment}
                 </span>
                 <span className="shrink-0 text-xs font-semibold tabular-nums text-(--text-secondary)">{tasks.length}</span>
-                <span className="h-px flex-1 bg-(--border-primary)" aria-hidden="true" />
               </button>
               {/* Tasks List */}
-              <ul className={`flex flex-col space-y-1 ${assignmentCollapsed ? 'hidden' : ''}`}>
+              <ul className={`flex flex-col space-y-2.5 ${assignmentCollapsed ? 'hidden' : ''}`}>
                 {tasks.map(task => renderTask(task))}
               </ul>
             </div>
@@ -308,6 +312,18 @@ const PendingTasks = ({ fillHeight = false }: { fillHeight?: boolean }) => {
           ))}
         </div>
       )}
+
+      {/* Add task: flush with the bottom of the card, separated from the list by a top border */}
+      <button
+        type="button"
+        onClick={goAddTask}
+        className="-mx-5 -mb-5 mt-3 flex shrink-0 items-center gap-3.5 border-t border-(--text-primary)/15 px-5 py-4 text-left text-[16px] font-medium text-(--text-secondary) transition-colors hover:text-(--accent-primary)"
+      >
+        <span className="flex h-[22px] w-[22px] shrink-0 items-center justify-center">
+          <Plus size={20} />
+        </span>
+        {t('session.pendingTasks.addTask', { defaultValue: 'Add task' })}
+      </button>
 
       {modals}
     </section>

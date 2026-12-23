@@ -1,23 +1,36 @@
+import ProfileButton from '@/features/profile/components/ProfileButton';
 import {
+  BookOpen,
   CheckCircle,
   Clock,
   Database,
+  FolderKanban,
+  History,
+  Share2,
+  UserRound,
   Download,
   Info,
   Languages,
-  List,
   Moon,
   Palette,
   Sparkles,
   Sun,
 } from "lucide-react";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import LanguageToggle from "@/shared/components/ui/LanguageToggle";
 
 import { ACCENT_COLORS, accentColorI18nKey } from "@/features/settings/theme";
-import BaseModal from "@/shared/components/modals/BaseModal";
+import BaseModal, { EmbedModalContext } from "@/shared/components/modals/BaseModal";
+import ProfileModal from "@/features/profile/modals/ProfileModal";
+import ManageWorkspacesModal from "@/features/workspaces/modals/ManageWorkspacesModal";
+import WorkspaceMembersModal from "@/features/workspaces/modals/WorkspaceMembersModal";
+import { useFriendManagement } from "@/features/profile/hooks/useFriendManagement";
+import { useWorkspace, useWorkspaceActions } from "@/store/appStore";
+import { useNavigation } from "@/shared/context/NavigationContext";
+import { SettingsNavContext } from "@/features/settings/settingsNav";
+import type { Workspace } from "@/types/workspace";
 import DataExportImportPanel from "@/features/settings/components/DataExportImportPanel";
 import ManageAssignmentsModal from "@/features/tasks/modals/ManageAssignmentsModal";
 import ManageCompletedTasksModal from "@/features/tasks/modals/ManageCompletedTasksModal";
@@ -40,14 +53,88 @@ interface SettingsProps {
   onClose: () => void;
 }
 
-type Tab = "appearance" | "data" | "whatsNew" | "about";
+type Tab =
+  | "appearance" | "profile"
+  | "workspaces" | "sharing" | "assignments" | "sessions" | "completedTasks"
+  | "data" | "whatsNew" | "about";
 
-const TAB_CONFIG: { id: Tab; icon: React.ComponentType<any> }[] = [
-  { id: "appearance", icon: Palette },
-  { id: "data", icon: Database },
-  { id: "whatsNew", icon: Sparkles },
-  { id: "about", icon: Info },
+// Side panel, grouped. Everything that used to open its own modal is a section here now.
+const TAB_GROUPS: { label: string; tabs: { id: Tab; icon: React.ComponentType<any>; label: string }[] }[] = [
+  { label: "General", tabs: [
+    { id: "appearance", icon: Palette, label: "Appearance" },
+    { id: "profile", icon: UserRound, label: "Profile & friends" },
+  ] },
+  { label: "Manage", tabs: [
+    { id: "workspaces", icon: FolderKanban, label: "Workspaces" },
+    { id: "sharing", icon: Share2, label: "Sharing" },
+    { id: "assignments", icon: BookOpen, label: "Assignments" },
+    { id: "sessions", icon: History, label: "Sessions" },
+    { id: "completedTasks", icon: CheckCircle, label: "Completed tasks" },
+  ] },
+  { label: "App", tabs: [
+    { id: "data", icon: Database, label: "Data" },
+    { id: "whatsNew", icon: Sparkles, label: "What's new" },
+    { id: "about", icon: Info, label: "About" },
+  ] },
 ];
+const ALL_TABS = TAB_GROUPS.flatMap(g => g.tabs.map(tab => tab.id));
+const EMBEDDED_TABS: Tab[] = ["profile", "workspaces", "sharing", "assignments", "sessions", "completedTasks"];
+
+/** Sharing section: needs the workspace list and friends, loaded only while it's shown */
+const SharingSection = ({ onClose }: { onClose: () => void }) => {
+  const { user } = useAuth() as { user: { id?: string } | null };
+  const userId = user?.id ?? null;
+  const { friends } = useFriendManagement(userId);
+  const { workspaces, currentWorkspace } = useWorkspace();
+  const { setWorkspaces } = useWorkspaceActions();
+  if (!userId) return <p className="p-6 text-[15px] tracking-tight text-(--text-secondary)">Sign in to share workspaces.</p>;
+  return (
+    <WorkspaceMembersModal
+      isOpen
+      onClose={onClose}
+      workspaces={workspaces}
+      initialWorkspaceId={currentWorkspace?.id ?? null}
+      currentUserId={userId}
+      friends={friends}
+      onWorkspaceCreated={(ws: Workspace) => setWorkspaces([...workspaces, ws])}
+      onLeftWorkspace={id => setWorkspaces(workspaces.filter(ws => ws.id !== id))}
+    />
+  );
+};
+
+/** Workspaces section: rename / icon / delete the workspaces I own */
+const WorkspacesSection = ({ onClose }: { onClose: () => void }) => {
+  const { user } = useAuth() as { user: { id?: string } | null };
+  const userId = user?.id ?? null;
+  const { workspaces, currentWorkspace } = useWorkspace();
+  const { setWorkspaces, setCurrentWorkspace } = useWorkspaceActions();
+  const owned = useMemo(
+    () => workspaces.filter(ws => !ws.user_id || !userId || ws.user_id === userId),
+    [workspaces, userId]
+  );
+  return (
+    <ManageWorkspacesModal
+      isOpen
+      onClose={onClose}
+      workspaces={owned}
+      onWorkspaceUpdated={(updated: Workspace) => {
+        setWorkspaces(workspaces.map(ws => (ws.id === updated.id ? updated : ws)));
+        if (currentWorkspace?.id === updated.id) setCurrentWorkspace(updated);
+      }}
+      onWorkspaceDeleted={id => {
+        const rest = workspaces.filter(ws => ws.id !== id);
+        setWorkspaces(rest);
+        if (currentWorkspace?.id === id) setCurrentWorkspace(rest[0] ?? null);
+      }}
+    />
+  );
+};
+
+// Rework building blocks: a gray card with hairline-divided rows, captions at 15px, rows at 17px
+const GROUP = "overflow-hidden rounded-3xl border border-(--text-primary)/15 divide-y divide-(--text-primary)/10";
+const CAPTION = "mb-2 px-1 text-[15px] font-semibold tracking-tight text-(--text-secondary)";
+const ROW = "flex flex-col gap-3 px-5 py-4";
+const ROW_TITLE = "flex items-center gap-2.5 text-[17px] font-semibold tracking-tight text-(--text-primary)";
 
 const SettingsContent: React.FC = () => {
   const {
@@ -57,12 +144,18 @@ const SettingsContent: React.FC = () => {
     handleThemeChange,
     currentTheme,
   } = useTheme();
-  const { isLoggedIn } = useAuth() as { isLoggedIn: boolean };
   const canInstall = useCanInstall();
   const [activeTab, setActiveTab] = useState<Tab>("appearance");
-  const [showManageAssignmentsModal, setShowManageAssignmentsModal] = useState(false);
-  const [showSessionsModal, setShowSessionsModal] = useState(false);
-  const [showCompletedTasksModal, setShowCompletedTasksModal] = useState(false);
+  const { settingsRequest } = useNavigation();
+  // openSettings('profile') etc. (from the navbar avatar, share buttons…) jumps to that section
+  useEffect(() => {
+    const requested = settingsRequest.section as Tab | null;
+    if (requested && ALL_TABS.includes(requested)) setActiveTab(requested);
+  }, [settingsRequest]);
+  const goToSection = (section: string) => {
+    if (ALL_TABS.includes(section as Tab)) setActiveTab(section as Tab);
+  };
+  const backToAppearance = () => setActiveTab("appearance");
   const { hasNewChanges, markAsSeen } = useChangelog();
   const { t, i18n } = useTranslation();
 
@@ -83,245 +176,221 @@ const SettingsContent: React.FC = () => {
 
   return (
     <>
-        <div className="flex flex-col w-full h-full min-w-0 overflow-hidden">
-          {/* Tab bar */}
-          <div role="group" aria-label="Settings sections" className="flex shrink-0 w-full items-stretch sm:items-center justify-between gap-1 px-3 sm:px-6 pb-3 sm:pb-4 pt-1 overflow-x-auto border-b border-(--border-primary)/50">
-            {TAB_CONFIG.map(({ id, icon: Icon }) => (
-              <button
-                key={id}
-                onClick={() => setActiveTab(id)}
-                aria-pressed={activeTab === id}
-                className={`shrink-0 sm:flex-1 sm:shrink flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors relative ${
-                  activeTab === id
-                    ? "bg-(--bg-secondary) text-(--text-primary)"
-                    : "text-(--text-secondary) hover:text-(--text-primary) hover:bg-(--bg-secondary)/50"
-                }`}
-              >
-                <Icon size={16} className="shrink-0" />
-                <span className="whitespace-nowrap text-center">{t(`settings.tabs.${id}`)}</span>
-                {id === "whatsNew" && hasNewChanges && (
-                  <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-(--accent-primary)" />
-                )}
-              </button>
+        {/* Side panel (always, also on phones: icons only there) | content */}
+        <SettingsNavContext.Provider value={goToSection}>
+        <div className="flex h-full w-full min-w-0 overflow-hidden">
+          <nav aria-label="Settings sections" className="flex w-16 shrink-0 flex-col gap-4 overflow-y-auto overflow-x-hidden border-r border-(--text-primary)/10 p-2 hide-scrollbar sm:w-60 sm:p-4">
+            <div className="hidden sm:block">
+              <ProfileButton variant="row" />
+            </div>
+            {TAB_GROUPS.map(group => (
+              <div key={group.label} className="flex flex-col gap-0.5">
+                <p className="mb-1 hidden px-3 text-[13px] font-semibold tracking-tight text-(--text-secondary)/70 sm:block">{group.label}</p>
+                {group.tabs.map(({ id, icon: Icon, label }) => {
+                  const active = activeTab === id;
+                  return (
+                    <button
+                      key={id}
+                      onClick={() => setActiveTab(id)}
+                      aria-pressed={active}
+                      title={label}
+                      className={`relative flex w-full items-center justify-center gap-3 rounded-xl px-3 py-2.5 text-left text-[17px] font-semibold tracking-tight hover:bg-(--text-primary)/6 sm:justify-start ${active ? 'text-(--accent-primary)' : 'text-(--text-secondary) hover:text-(--text-primary)'}`}
+                    >
+                      <Icon size={18} className="shrink-0" />
+                      <span className="hidden flex-1 truncate sm:inline">{label}</span>
+                      {id === "whatsNew" && hasNewChanges && <span className="absolute top-2 right-2 size-2 shrink-0 rounded-full bg-(--accent-primary) sm:static" />}
+                    </button>
+                  );
+                })}
+              </div>
             ))}
-          </div>
+          </nav>
 
-          {/* Tab content */}
-          <div className="flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden p-4 sm:p-6">
+          {/* Sections that used to be their own modals: the modal renders in place (EmbedModalContext) */}
+          {EMBEDDED_TABS.includes(activeTab) ? (
+            <div className="min-h-0 min-w-0 flex-1 overflow-hidden">
+              <EmbedModalContext.Provider value={true}>
+                {activeTab === "profile" && <ProfileModal isOpen onClose={backToAppearance} />}
+                {activeTab === "workspaces" && <WorkspacesSection onClose={backToAppearance} />}
+                {activeTab === "sharing" && <SharingSection onClose={backToAppearance} />}
+                {activeTab === "assignments" && <ManageAssignmentsModal isOpen onClose={backToAppearance} />}
+                {activeTab === "sessions" && <ManageSessionsModal isOpen onClose={backToAppearance} />}
+                {activeTab === "completedTasks" && <ManageCompletedTasksModal isOpen onClose={backToAppearance} />}
+              </EmbedModalContext.Provider>
+            </div>
+          ) : (
+          <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6">
             {activeTab === "appearance" && (
-              <div className="space-y-5">
-                {/* Theme selector */}
-                <div>
-                  <div className="flex items-center gap-2 mb-3">
-                    {currentTheme === "dark" ? <Moon size={18} className="text-(--text-secondary)" /> : <Sun size={18} className="text-(--text-secondary)" />}
-                    <span className="text-sm font-medium text-(--text-primary)">{t("settings.theme.label")}</span>
-                  </div>
-                  <div className="relative">
-                    <div className="w-full h-11 bg-(--bg-secondary) border-ui border-(--border-primary) rounded-lg relative overflow-hidden">
-                      <div
-                        className="absolute top-1 bottom-1 rounded-md border-ui transition-all duration-300 ease-in-out"
-                        style={{
-                          borderColor: accentPalette,
-                          width: "calc(50% - 4px)",
-                          left: themePreference === "light" ? "2px" : "calc(50% + 2px)",
-                        }}
-                      />
-                      <button
-                        onClick={() => handleThemeChange("light")}
-                        className="absolute left-0 top-0 w-1/2 h-full flex items-center justify-center gap-1.5 transition-colors"
-                        aria-label="Light theme"
-                      >
-                        <Sun size={17} className={themePreference === "light" ? "text-(--accent-primary)" : "text-(--text-secondary)"} />
-                        <span className={`text-sm ${themePreference === "light" ? "text-(--accent-primary)" : "text-(--text-secondary)"}`}>{t("settings.theme.light")}</span>
-                      </button>
-                      <button
-                        onClick={() => handleThemeChange("dark")}
-                        className="absolute right-0 top-0 w-1/2 h-full flex items-center justify-center gap-1.5 transition-colors"
-                        aria-label="Dark theme"
-                      >
-                        <Moon size={17} className={themePreference === "dark" ? "text-(--accent-primary)" : "text-(--text-secondary)"} />
-                        <span className={`text-sm ${themePreference === "dark" ? "text-(--accent-primary)" : "text-(--text-secondary)"}`}>{t("settings.theme.dark")}</span>
-                      </button>
+              <div className="space-y-6">
+                <section>
+                  <h3 className={CAPTION}>{t("settings.tabs.appearance")}</h3>
+                  <div className={GROUP}>
+                    {/* Theme */}
+                    <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+                      <span className={ROW_TITLE}>
+                        {currentTheme === "dark" ? <Moon size={18} className="text-(--text-secondary)" /> : <Sun size={18} className="text-(--text-secondary)" />}
+                        {t("settings.theme.label")}
+                      </span>
+                      <div role="group" aria-label={t("settings.theme.label")} className="seg flex!">
+                        <button onClick={() => handleThemeChange("light")} aria-pressed={themePreference === "light"} aria-label="Light theme" className="seg-item">
+                          <Sun size={16} />{t("settings.theme.light")}
+                        </button>
+                        <button onClick={() => handleThemeChange("dark")} aria-pressed={themePreference === "dark"} aria-label="Dark theme" className="seg-item">
+                          <Moon size={16} />{t("settings.theme.dark")}
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Accent color: round swatches; the chosen one gets a 2px ring (no scale, no motion) */}
+                    <div className={ROW}>
+                      <div className="flex items-center justify-between gap-3">
+                        <span className={ROW_TITLE}>
+                          <Palette size={18} className="text-(--text-secondary)" />
+                          {t("settings.accentColor")}
+                        </span>
+                        <span className="text-[15px] font-semibold tracking-tight text-(--accent-primary)">{selectedAccentName}</span>
+                      </div>
+                      <div className="grid grid-cols-6 gap-2.5 sm:grid-cols-9">
+                        {ACCENT_COLORS.map((color: AccentColor) => (
+                          <button
+                            key={color.value}
+                            onClick={() => handleAccentColorChange(color.value)}
+                            className={`relative mx-auto aspect-square w-full max-w-10 rounded-full ${
+                              accentPalette === color.value
+                                ? "ring-2 ring-(--text-primary) ring-offset-[3px] ring-offset-(--bg-primary)"
+                                : ""
+                            }`}
+                            // The swatch always shows its own colour, never the current accent
+                            style={{ backgroundColor: color.value }}
+                            aria-label={t("accentColors.selectAria", { name: t(accentColorI18nKey(color.name)) })}
+                            aria-pressed={accentPalette === color.value}
+                            title={t(accentColorI18nKey(color.name))}
+                          >
+                            <span className="sr-only">{t(accentColorI18nKey(color.name))}</span>
+                          </button>
+                        ))}
+                      </div>
                     </div>
                   </div>
-                </div>
+                </section>
 
-                {/* Accent color */}
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center gap-2">
-                      <Palette size={18} className="text-(--text-secondary)" />
-                      <span className="text-sm font-medium text-(--text-primary)">{t("settings.accentColor")}</span>
+                <section>
+                  <h3 className={CAPTION}>{t("settings.language")} · {t("settings.timezone")}</h3>
+                  <div className={GROUP}>
+                    <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+                      <span className={ROW_TITLE}>
+                        <Languages size={18} className="text-(--text-secondary)" />
+                        {t("settings.language")}
+                      </span>
+                      <LanguageToggle langs={["en", "es", "hi"]} />
                     </div>
-                    <span className="text-xs text-(--text-secondary)">{selectedAccentName}</span>
+                    <div className={ROW}>
+                      <span className={ROW_TITLE}>
+                        <Clock size={18} className="text-(--text-secondary)" />
+                        {t("settings.timezone")}
+                      </span>
+                      <TimezoneSelector showCurrentTime={true} className="w-full" />
+                    </div>
                   </div>
-                  <div className="grid grid-cols-6 sm:grid-cols-9 gap-2">
-                    {ACCENT_COLORS.map((color: AccentColor) => (
-                      <button
-                        key={color.value}
-                        onClick={() => handleAccentColorChange(color.value)}
-                        className={`relative aspect-square rounded-lg transition-all ${
-                          accentPalette === color.value
-                            ? "ring-2 ring-(--text-primary) ring-offset-2 ring-offset-(--bg-primary) scale-110"
-                            : "hover:scale-105 hover:opacity-90"
-                        }`}
-                        // The swatch always shows its own colour, never the current accent
-                        style={{ backgroundColor: color.value }}
-                        aria-label={t("accentColors.selectAria", { name: t(accentColorI18nKey(color.name)) })}
-                        title={t(accentColorI18nKey(color.name))}
-                      >
-                        <span className="sr-only">{t(accentColorI18nKey(color.name))}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Language */}
-                <div>
-                  <div className="flex items-center gap-2 mb-3">
-                    <Languages size={18} className="text-(--text-secondary)" />
-                    <span className="text-sm font-medium text-(--text-primary)">{t("settings.language")}</span>
-                  </div>
-                  <LanguageToggle langs={["en", "es", "hi"]} />
-                </div>
-
-                {/* Timezone */}
-                <div>
-                  <div className="flex items-center gap-2 mb-3">
-                    <Clock size={18} className="text-(--text-secondary)" />
-                    <span className="text-sm font-medium text-(--text-primary)">{t("settings.timezone")}</span>
-                  </div>
-                  <TimezoneSelector showCurrentTime={true} className="w-full" />
-                </div>
+                </section>
 
                 {/* Install as app (Edge/Chrome only offer this when not yet installed) */}
                 {canInstall && (
-                  <div>
-                    <div className="flex items-center gap-2 mb-1">
-                      <Download size={18} className="text-(--text-secondary)" />
-                      <span className="text-sm font-medium text-(--text-primary)">{t("settings.install.label")}</span>
+                  <section>
+                    <h3 className={CAPTION}>{t("settings.install.label")}</h3>
+                    <div className={GROUP}>
+                      <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+                        <p className="min-w-0 flex-1 text-[15px] tracking-tight text-(--text-secondary)">{t("settings.install.description")}</p>
+                        <button
+                          onClick={() => void promptInstall()}
+                          className="flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-[17px] font-semibold tracking-tight text-(--accent-primary)"
+                        >
+                          <Download size={17} />
+                          {t("settings.install.button")}
+                        </button>
+                      </div>
                     </div>
-                    <p className="text-xs text-(--text-secondary) mb-3">{t("settings.install.description")}</p>
-                    <button
-                      onClick={() => void promptInstall()}
-                      className="flex items-center gap-2 px-4 py-2 rounded-xl bg-(--bg-secondary) border-ui border-(--border-primary) text-(--text-primary) hover:border-(--accent-primary)/50 transition-colors text-sm font-medium"
-                    >
-                      <Download size={16} className="text-(--accent-primary)" />
-                      {t("settings.install.button")}
-                    </button>
-                  </div>
+                  </section>
                 )}
               </div>
             )}
 
             {activeTab === "data" && (
               <div className="space-y-6">
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  <button
-                    onClick={() => setShowManageAssignmentsModal(true)}
-                    disabled={!isLoggedIn}
-                    title={!isLoggedIn ? t("settings.account.signInToSync") : undefined}
-                    className="flex flex-row items-center justify-start sm:flex-col sm:items-center sm:justify-center gap-2 px-3 py-3 sm:py-4 rounded-xl bg-(--bg-secondary) border-ui border-(--border-primary) text-(--text-primary) hover:border-(--accent-primary)/50 transition-colors text-sm font-medium text-left sm:text-center disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-(--border-primary)"
-                  >
-                    <List size={20} className="text-(--accent-primary)" />
-                    {t("settings.data.manageAssignments")}
-                  </button>
-                  <button
-                    onClick={() => setShowSessionsModal(true)}
-                    disabled={!isLoggedIn}
-                    title={!isLoggedIn ? t("settings.account.signInToSync") : undefined}
-                    className="flex flex-row items-center justify-start sm:flex-col sm:items-center sm:justify-center gap-2 px-3 py-3 sm:py-4 rounded-xl bg-(--bg-secondary) border-ui border-(--border-primary) text-(--text-primary) hover:border-(--accent-primary)/50 transition-colors text-sm font-medium text-left sm:text-center disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-(--border-primary)"
-                  >
-                    <Clock size={20} className="text-(--accent-primary)" />
-                    {t("settings.data.manageSessions")}
-                  </button>
-                  <button
-                    onClick={() => setShowCompletedTasksModal(true)}
-                    disabled={!isLoggedIn}
-                    title={!isLoggedIn ? t("settings.account.signInToSync") : undefined}
-                    className="flex flex-row items-center justify-start sm:flex-col sm:items-center sm:justify-center gap-2 px-3 py-3 sm:py-4 rounded-xl bg-(--bg-secondary) border-ui border-(--border-primary) text-(--text-primary) hover:border-(--accent-primary)/50 transition-colors text-sm font-medium text-left sm:text-center disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-(--border-primary)"
-                  >
-                    <CheckCircle size={20} className="text-(--accent-primary)" />
-                    {t("settings.data.manageCompletedTasks")}
-                  </button>
-                </div>
-
-                <div className="border-t border-(--border-primary)/50 pt-4">
-                  <DataExportImportPanel />
-                </div>
+                <DataExportImportPanel />
               </div>
             )}
 
             {activeTab === "whatsNew" && (
-              <div className="space-y-4">
+              <div className="space-y-2.5">
                 {getLocalizedChangelog(i18n.language).map((entry, index) => (
-                  <div key={index} className="border-ui border-(--border-primary) rounded-lg p-4 bg-(--bg-secondary)/30">
+                  <div key={index} className="rounded-3xl border border-(--text-primary)/15 px-5 py-4">
                     <div className="flex items-center justify-between mb-3">
-                      <h4 className="text-sm font-semibold text-(--text-primary)">{entry.date}</h4>
-                      <span className="text-xs text-(--text-secondary)">{entry.time}</span>
+                      <h4 className="text-[17px] font-semibold tracking-tight text-(--text-primary)">{entry.date}</h4>
+                      <span className="text-[13px] font-semibold tracking-tight text-(--text-secondary)">{entry.time}</span>
                     </div>
                     <div className="space-y-3">
                       {entry.changes.added && entry.changes.added.length > 0 && (
                         <div>
-                          <h5 className="text-xs font-medium text-green-600 dark:text-green-400 mb-1.5 flex items-center gap-2">
-                            <span className="w-2 h-2 bg-green-600 dark:bg-green-400 rounded-full" />
+                          <h5 className="mb-1.5 flex items-center gap-2 text-[15px] font-semibold tracking-tight text-green-600 dark:text-green-400">
+                            <span className="size-2 rounded-full bg-green-600 dark:bg-green-400" />
                             {t("settings.changelog.added")}
                           </h5>
-                          <ul className="space-y-0.5 ml-0">
+                          <ul className="ml-4 list-disc space-y-1 marker:text-(--text-secondary)/50">
                             {entry.changes.added.map((change, i) => (
-                              <li key={i} className="text-sm text-(--text-secondary)">- {change}</li>
+                              <li key={i} className="text-[15px] leading-snug tracking-tight text-(--text-secondary)">{change}</li>
                             ))}
                           </ul>
                         </div>
                       )}
                       {entry.changes.improved && entry.changes.improved.length > 0 && (
                         <div>
-                          <h5 className="text-xs font-medium text-blue-600 dark:text-blue-400 mb-1.5 flex items-center gap-2">
-                            <span className="w-2 h-2 bg-blue-600 dark:bg-blue-400 rounded-full" />
+                          <h5 className="mb-1.5 flex items-center gap-2 text-[15px] font-semibold tracking-tight text-blue-600 dark:text-blue-400">
+                            <span className="size-2 rounded-full bg-blue-600 dark:bg-blue-400" />
                             {t("settings.changelog.improved")}
                           </h5>
-                          <ul className="space-y-0.5 ml-0">
+                          <ul className="ml-4 list-disc space-y-1 marker:text-(--text-secondary)/50">
                             {entry.changes.improved.map((change, i) => (
-                              <li key={i} className="text-sm text-(--text-secondary)">- {change}</li>
+                              <li key={i} className="text-[15px] leading-snug tracking-tight text-(--text-secondary)">{change}</li>
                             ))}
                           </ul>
                         </div>
                       )}
                       {entry.changes.fixed && entry.changes.fixed.length > 0 && (
                         <div>
-                          <h5 className="text-xs font-medium text-orange-600 dark:text-orange-400 mb-1.5 flex items-center gap-2">
-                            <span className="w-2 h-2 bg-orange-600 dark:bg-orange-400 rounded-full" />
+                          <h5 className="mb-1.5 flex items-center gap-2 text-[15px] font-semibold tracking-tight text-orange-600 dark:text-orange-400">
+                            <span className="size-2 rounded-full bg-orange-600 dark:bg-orange-400" />
                             {t("settings.changelog.fixed")}
                           </h5>
-                          <ul className="space-y-0.5 ml-0">
+                          <ul className="ml-4 list-disc space-y-1 marker:text-(--text-secondary)/50">
                             {entry.changes.fixed.map((change, i) => (
-                              <li key={i} className="text-sm text-(--text-secondary)">- {change}</li>
+                              <li key={i} className="text-[15px] leading-snug tracking-tight text-(--text-secondary)">{change}</li>
                             ))}
                           </ul>
                         </div>
                       )}
                       {entry.changes.soon && entry.changes.soon.length > 0 && (
                         <div>
-                          <h5 className="text-xs font-medium text-purple-600 dark:text-purple-400 mb-1.5 flex items-center gap-2">
-                            <span className="w-2 h-2 bg-purple-600 dark:bg-purple-400 rounded-full" />
+                          <h5 className="mb-1.5 flex items-center gap-2 text-[15px] font-semibold tracking-tight text-purple-600 dark:text-purple-400">
+                            <span className="size-2 rounded-full bg-purple-600 dark:bg-purple-400" />
                             {t("settings.changelog.comingSoon")}
                           </h5>
-                          <ul className="space-y-0.5 ml-0">
+                          <ul className="ml-4 list-disc space-y-1 marker:text-(--text-secondary)/50">
                             {entry.changes.soon.map((change, i) => (
-                              <li key={i} className="text-sm text-(--text-secondary)">- {change}</li>
+                              <li key={i} className="text-[15px] leading-snug tracking-tight text-(--text-secondary)">{change}</li>
                             ))}
                           </ul>
                         </div>
                       )}
                       {entry.changes.removed && entry.changes.removed.length > 0 && (
                         <div>
-                          <h5 className="text-xs font-medium text-red-600 dark:text-red-400 mb-1.5 flex items-center gap-2">
-                            <span className="w-2 h-2 bg-red-600 dark:bg-red-400 rounded-full" />
+                          <h5 className="mb-1.5 flex items-center gap-2 text-[15px] font-semibold tracking-tight text-red-600 dark:text-red-400">
+                            <span className="size-2 rounded-full bg-red-600 dark:bg-red-400" />
                             {t("settings.changelog.removed")}
                           </h5>
-                          <ul className="space-y-0.5 ml-0">
+                          <ul className="ml-4 list-disc space-y-1 marker:text-(--text-secondary)/50">
                             {entry.changes.removed.map((change, i) => (
-                              <li key={i} className="text-sm text-(--text-secondary) line-through">{change}</li>
+                              <li key={i} className="text-[15px] leading-snug tracking-tight text-(--text-secondary) line-through">{change}</li>
                             ))}
                           </ul>
                         </div>
@@ -333,45 +402,35 @@ const SettingsContent: React.FC = () => {
             )}
 
             {activeTab === "about" && (
-              <div className="space-y-5">
-                <div>
-                  <h3 className="text-base font-bold mb-2 text-(--text-primary)">{t("settings.about.theStory")}</h3>
-                  <p className="text-sm text-(--text-secondary) leading-relaxed">
-                    {t("settings.about.storyBody")}
-                  </p>
-                </div>
-                <div>
-                  <h3 className="text-base font-bold mb-2 text-(--text-primary)">{t("settings.about.aboutMe")}</h3>
-                  <p className="text-sm text-(--text-secondary) leading-relaxed">
-                    {t("settings.about.aboutMeBody")}
-                  </p>
-                </div>
-                <div>
-                  <h3 className="text-base font-bold mb-2 text-(--text-primary)">{t("settings.about.getInTouch")}</h3>
-                  <p className="text-sm text-(--text-secondary) leading-relaxed mb-2">
-                    {t("settings.about.getInTouchBody")}
-                  </p>
-                  <a
-                    href="mailto:info@unitracker.me"
-                    className="flex items-center gap-2 text-(--accent-primary) text-sm font-medium hover:underline"
-                  >
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4">
+              <div className="space-y-2.5">
+                {([
+                  [t("settings.about.theStory"), t("settings.about.storyBody")],
+                  [t("settings.about.aboutMe"), t("settings.about.aboutMeBody")],
+                ] as const).map(([title, body]) => (
+                  <section key={title} className="rounded-3xl border border-(--text-primary)/15 px-5 py-4">
+                    <h3 className="mb-1.5 text-[17px] font-semibold tracking-tight text-(--text-primary)">{title}</h3>
+                    <p className="text-[15px] leading-relaxed tracking-tight text-(--text-secondary)">{body}</p>
+                  </section>
+                ))}
+                <section className="rounded-3xl border border-(--text-primary)/15 px-5 py-4">
+                  <h3 className="mb-1.5 text-[17px] font-semibold tracking-tight text-(--text-primary)">{t("settings.about.getInTouch")}</h3>
+                  <p className="mb-3 text-[15px] leading-relaxed tracking-tight text-(--text-secondary)">{t("settings.about.getInTouchBody")}</p>
+                  <a href="mailto:info@unitracker.me" className="inline-flex items-center gap-2 text-[17px] font-semibold tracking-tight text-(--accent-primary)">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-5">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25H4.5a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5H4.5a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-.876 1.797l-7.5 5.625a2.25 2.25 0 01-2.748 0l-7.5-5.625A2.25 2.25 0 012.25 6.993V6.75" />
                     </svg>
                     info@unitracker.me
                   </a>
-                </div>
-                <div className="border-t border-(--border-primary) pt-4 text-center text-xs text-(--text-secondary)">
+                </section>
+                <p className="pt-2 text-center text-[13px] font-semibold tracking-tight text-(--text-secondary)">
                   {t("settings.about.thankYou")}
-                </div>
+                </p>
               </div>
             )}
           </div>
+          )}
         </div>
-      {/* Sub-modals */}
-      <ManageAssignmentsModal isOpen={showManageAssignmentsModal} onClose={() => setShowManageAssignmentsModal(false)} />
-      <ManageSessionsModal isOpen={showSessionsModal} onClose={() => setShowSessionsModal(false)} />
-      <ManageCompletedTasksModal isOpen={showCompletedTasksModal} onClose={() => setShowCompletedTasksModal(false)} />
+        </SettingsNavContext.Provider>
     </>
   );
 };
@@ -388,10 +447,17 @@ const Settings: React.FC<SettingsProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       title={t("settings.title")}
-      maxWidth="max-w-2xl"
+      maxWidth="max-w-5xl"
       padding="none"
-      height="h-[min(85dvh,42rem)]"
+      height="h-[min(85dvh,46rem)]"
       className="overflow-hidden"
+      footer={
+        <div className="flex justify-end">
+          <button onClick={onClose} className="rounded-full px-4 py-2 text-[17px] font-semibold tracking-tight text-(--accent-primary)">
+            {t("common.close", { defaultValue: "Close" })}
+          </button>
+        </div>
+      }
     >
       <SettingsContent />
     </BaseModal>

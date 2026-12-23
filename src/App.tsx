@@ -88,6 +88,9 @@ const pagesMap: Record<string, FC> = {
 // -------------------------
 // PageContent component
 // -------------------------
+// Floating footer island hidden for now to give pages the full screen; flip to true to bring it back.
+const SHOW_FLOATING_FOOTER = false;
+
 const PageContent: FC = () => {
   const { activePage, isSettingsOpen, closeSettings } = useNavigation();
   const { workspaces, currentWorkspace: activeWorkspace } = useWorkspace();
@@ -168,7 +171,7 @@ const PageContent: FC = () => {
           {/* Navbar is in normal flow, so no top offset is needed to clear it.
               Pages get one uniform top gap here; full-bleed pages (notes) opt out. */}
           {/* Keyed by page so the staggered reveal replays on every tab change */}
-          <div key={activePage} className={`page-reveal overflow-x-hidden ${activePage === 'notes' ? '' : 'page-gutter pt-6 pb-32'}`}>
+          <div key={activePage} className={`overflow-x-hidden ${activePage === 'notes' ? '' : (SHOW_FLOATING_FOOTER ? 'page-gutter pt-px pb-32' : activePage === 'session' ? 'page-gutter pt-px pb-6 lg:pb-0' : 'page-gutter pt-px pb-6')}`}>
             {activePage === 'session' && <SessionPage />}
 
             {activePage === 'tasks' && (
@@ -184,7 +187,7 @@ const PageContent: FC = () => {
             {activePage === 'admin' && <AdminDashboard />}          </div>
         </Suspense>
       </main>
-      <FloatingFooter
+      {SHOW_FLOATING_FOOTER && <FloatingFooter
         workspaces={workspacesWithTaskCount}
         activeWorkspace={activeWorkspace}
         onSelectWorkspace={handleSelectWorkspace}
@@ -194,7 +197,7 @@ const PageContent: FC = () => {
         onRefreshWorkspaces={refreshWorkspaces}
         friends={friends}
         {...(user?.id && { currentUserId: user.id })}
-      />
+      />}
       <Settings
         isOpen={isSettingsOpen}
         onClose={closeSettings} />

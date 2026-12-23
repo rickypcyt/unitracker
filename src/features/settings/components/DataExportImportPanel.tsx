@@ -36,28 +36,27 @@ const DataExportImportPanel = () => {
     await restoreBackup(file);
   };
 
-  const btnClass = "inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all active:scale-95";
-  const secondaryBtn = `${btnClass} border-ui border-(--border-primary) text-(--text-primary) hover:bg-(--bg-secondary)/50`;
+  // Rework: text buttons in the accent color (no fills, no borders, no motion)
+  const secondaryBtn = "inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[17px] font-semibold tracking-tight text-(--accent-primary) disabled:opacity-50";
+  const groupClass = "overflow-hidden rounded-3xl border border-(--text-primary)/15";
+  const captionClass = "mb-2 px-1 text-[15px] font-semibold tracking-tight text-(--text-secondary)";
 
   return (
     <div className="space-y-6">
       {/* Export Section */}
       <div>
-        <div className="flex items-center gap-2 mb-3">
-          <Download size={18} className="text-(--accent-primary)" />
-          <h4 className="text-sm font-bold text-(--text-primary)">{t('dataTransfer.exportTitle')}</h4>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <h4 className={captionClass}>{t('dataTransfer.exportTitle')}</h4>
+        <div className={`grid grid-cols-1 divide-y divide-(--text-primary)/10 sm:grid-cols-3 sm:divide-x sm:divide-y-0 ${groupClass}`}>
           {/* Tasks */}
-          <div className="border-ui border-(--border-primary) rounded-xl p-3 space-y-2">
-            <div className="flex items-center gap-2 text-xs font-semibold text-(--text-secondary)">
-              <FileText size={14} />
+          <div className="flex items-center justify-between gap-2 px-5 py-4 sm:flex-col sm:items-center sm:justify-center">
+            <div className="flex items-center gap-2 text-[17px] font-semibold tracking-tight text-(--text-primary)">
+              <FileText size={18} className="text-(--text-secondary)" />
               {t('dataTransfer.tasks')}
             </div>
             <button
               onClick={() => handleExportClick('tasks', 'csv')}
               disabled={exporting}
-              className={secondaryBtn + ' w-full justify-center'}
+              className={secondaryBtn}
             >
               {exporting ? <Loader2 size={14} className="animate-spin" /> : <FileSpreadsheet size={14} />}
               CSV
@@ -65,15 +64,15 @@ const DataExportImportPanel = () => {
           </div>
 
           {/* Sessions */}
-          <div className="border-ui border-(--border-primary) rounded-xl p-3 space-y-2">
-            <div className="flex items-center gap-2 text-xs font-semibold text-(--text-secondary)">
-              <Clock size={14} />
+          <div className="flex items-center justify-between gap-2 px-5 py-4 sm:flex-col sm:items-center sm:justify-center">
+            <div className="flex items-center gap-2 text-[17px] font-semibold tracking-tight text-(--text-primary)">
+              <Clock size={18} className="text-(--text-secondary)" />
               {t('dataTransfer.sessions')}
             </div>
             <button
               onClick={() => handleExportClick('sessions', 'csv')}
               disabled={exporting}
-              className={secondaryBtn + ' w-full justify-center'}
+              className={secondaryBtn}
             >
               {exporting ? <Loader2 size={14} className="animate-spin" /> : <FileSpreadsheet size={14} />}
               CSV
@@ -81,15 +80,15 @@ const DataExportImportPanel = () => {
           </div>
 
           {/* Stats */}
-          <div className="border-ui border-(--border-primary) rounded-xl p-3 space-y-2">
-            <div className="flex items-center gap-2 text-xs font-semibold text-(--text-secondary)">
-              <Database size={14} />
+          <div className="flex items-center justify-between gap-2 px-5 py-4 sm:flex-col sm:items-center sm:justify-center">
+            <div className="flex items-center gap-2 text-[17px] font-semibold tracking-tight text-(--text-primary)">
+              <Database size={18} className="text-(--text-secondary)" />
               {t('dataTransfer.stats')}
             </div>
             <button
               onClick={() => handleExportClick('stats', 'csv')}
               disabled={exporting}
-              className={secondaryBtn + ' w-full justify-center'}
+              className={secondaryBtn}
             >
               {exporting ? <Loader2 size={14} className="animate-spin" /> : <FileSpreadsheet size={14} />}
               CSV
@@ -100,11 +99,8 @@ const DataExportImportPanel = () => {
 
       {/* Backup / Restore Section */}
       <div>
-        <div className="flex items-center gap-2 mb-3">
-          <Database size={18} className="text-(--accent-primary)" />
-          <h4 className="text-sm font-bold text-(--text-primary)">{t('dataTransfer.backupTitle')}</h4>
-        </div>
-        <div className="flex flex-wrap gap-3">
+        <h4 className={captionClass}>{t('dataTransfer.backupTitle')}</h4>
+        <div className={`flex flex-wrap items-center gap-2 px-3 py-3 ${groupClass}`}>
           <button
             onClick={() => void exportBackup()}
             disabled={exporting}
@@ -129,7 +125,7 @@ const DataExportImportPanel = () => {
             className="hidden"
           />
         </div>
-        <p className="text-xs text-(--text-secondary) mt-2">
+        <p className="mt-2 px-1 text-[13px] tracking-tight text-(--text-secondary)">
           {t('dataTransfer.backupHint')}
         </p>
       </div>

@@ -10,17 +10,13 @@ const LanguageToggle = ({ langs = ['en', 'es', 'hi'] }: { langs?: string[] }) =>
   const { i18n } = useTranslation();
   const current = i18n.resolvedLanguage ?? i18n.language;
   return (
-    <div className="flex items-center rounded-md border border-(--border-primary) overflow-hidden text-[12px] font-medium">
+    <div className="seg text-[13px]!">
       {langs.map((lng) => (
         <button
           key={lng}
           type="button"
           onClick={() => void i18n.changeLanguage(lng)}
-          className={`px-2.5 py-1.5 transition-colors ${
-            current === lng
-              ? 'bg-(--bg-secondary) text-(--text-primary)'
-              : 'text-(--text-secondary) hover:text-(--text-primary)'
-          }`}
+          className="seg-item px-2.5! py-1!"
           aria-pressed={current === lng}
         >
           {LABELS[lng] ?? lng.toUpperCase()}

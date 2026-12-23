@@ -170,7 +170,7 @@ const ManageSessionsModal: React.FC<ManageSessionsModalProps> = ({ isOpen, onClo
 
   if (!isLoggedIn && !isDemo) {
     return (
-      <BaseModal isOpen={isOpen} onClose={onClose} title={title} maxWidth="max-w-md">
+      <BaseModal isOpen={isOpen} onClose={onClose} title={title} maxWidth="max-w-md" closeFooter>
         <div className="flex flex-col items-center gap-4 py-6 text-center">
           <p className="text-sm text-(--text-secondary)">{t('sessionsManager.signInText')}</p>
           <button
@@ -188,7 +188,7 @@ const ManageSessionsModal: React.FC<ManageSessionsModalProps> = ({ isOpen, onClo
 
   return (
     <>
-      <BaseModal isOpen={isOpen} onClose={onClose} title={title} maxWidth="max-w-3xl">
+      <BaseModal isOpen={isOpen} onClose={onClose} title={title} maxWidth="max-w-3xl" closeFooter>
         {isEmpty ? (
           <div className="flex flex-col items-center text-center py-10 px-4">
             <BookOpen size={40} className="text-(--text-secondary) mb-3" />
@@ -199,7 +199,7 @@ const ManageSessionsModal: React.FC<ManageSessionsModalProps> = ({ isOpen, onClo
           <div className="space-y-4">
             {/* Month picker + search */}
             <div className="flex flex-col sm:flex-row gap-2 sm:items-center">
-              <div className="flex-1 min-w-0 flex gap-1.5 overflow-x-auto hide-scrollbar" role="tablist" aria-label={title}>
+              <div className="seg flex! flex-1 min-w-0 overflow-x-auto hide-scrollbar" role="tablist" aria-label={title}>
                 {months.map(m => {
                   const active = !q && m.key === month;
                   return (
@@ -208,11 +208,7 @@ const ManageSessionsModal: React.FC<ManageSessionsModalProps> = ({ isOpen, onClo
                       role="tab"
                       aria-selected={active}
                       onClick={() => { setMonth(m.key); setQuery(''); }}
-                      className={`shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-ui text-sm font-medium capitalize transition-colors ${
-                        active
-                          ? 'border-(--accent-primary) text-(--accent-primary)'
-                          : 'border-(--border-primary) text-(--text-secondary) hover:text-(--text-primary) hover:border-(--accent-primary)/50'
-                      }`}
+                      className="seg-item shrink-0 capitalize"
                     >
                       {monthLabel(m.date)}
                       <span className="text-xs opacity-70 tabular-nums">{m.count}</span>

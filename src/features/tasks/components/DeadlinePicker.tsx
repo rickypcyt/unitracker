@@ -1,16 +1,23 @@
-import 'react-datepicker/dist/react-datepicker.css';
-import '@/features/tasks/components/datepicker-overrides.css';
-import '@/features/tasks/components/deadline-picker.css';
-
-import { differenceInCalendarDays, format, startOfDay } from 'date-fns';
-import { AlertTriangle, CalendarOff, Clock, Sparkles, X } from 'lucide-react';
+import {
+  addDays,
+  addMonths,
+  differenceInCalendarDays,
+  format,
+  isSameDay,
+  isSameMonth,
+  nextMonday,
+  startOfDay,
+  startOfMonth,
+  startOfWeek,
+} from 'date-fns';
+import { AlertTriangle, CalendarOff, ChevronLeft, ChevronRight, CornerDownLeft, Sparkles, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
-import DatePicker from 'react-datepicker';
 import { parseNaturalDate } from '@/shared/utils/parseNaturalDate';
 import { to12Hour } from '@/shared/utils/timeUtils';
 import { useDatePickerLocale } from '@/shared/hooks/useDatePickerLocale';
 import { useTasksOnly } from '@/store/appStore';
+import TimeInput from '@/shared/components/ui/TimeInput';
 
 export type DeadlineValue = {
   /** DD/MM/YYYY, or '' when unset */
@@ -93,7 +100,8 @@ const DeadlinePicker = ({ deadline, time, noDeadline, error, autoOpen = false, e
   };
   const pickTime = (value: string) => {
     if (!value) return;
-    onChange({ deadline, time: `${value}:00`, noDeadline: false });
+    // Picking a time before a day means "today at that time"
+    onChange({ deadline: deadline || toDeadlineString(today), time: `${value}:00`, noDeadline: false });
   };
   const applyQuery = () => {
     if (!parsed) return;
@@ -102,21 +110,43 @@ const DeadlinePicker = ({ deadline, time, noDeadline, error, autoOpen = false, e
   };
   const clearDate = () => onChange({ deadline: '', time: null, noDeadline: false });
 
-  const renderDay = (dayOfMonth: number, date?: Date) => {
-    const count = date ? workload.get(dayKey(date)) ?? 0 : 0;
-    return <>
-        {dayOfMonth}
-        {count > 0 && <span className="deadline-cal__dots" aria-hidden>
-            {Array.from({ length: Math.min(count, 3) }, (_, i) => <span key={i} className="deadline-cal__dot" />)}
-          </span>}
-      </>;
-  };
+  // Month shown in the calendar (follows the chosen date when it changes from outside)
+  const [viewMonth, setViewMonth] = useState(() => startOfMonth(selectedDate ?? today));
+  const [lastSelectedKey, setLastSelectedKey] = useState(deadline);
+  if (deadline !== lastSelectedKey) {
+    setLastSelectedKey(deadline);
+    if (selectedDate && !isSameMonth(selectedDate, viewMonth)) setViewMonth(startOfMonth(selectedDate));
+  }
+  const locale = datePickerLocale.locale;
+  // Always 6 weeks, so the calendar never changes height between months
+  const gridStart = startOfWeek(viewMonth, { weekStartsOn: 1 });
+  const days = Array.from({ length: 42 }, (_, i) => addDays(gridStart, i));
+  const weekdayLabels = Array.from({ length: 7 }, (_, i) => format(addDays(gridStart, i), 'EEEEEE', { locale }));
 
+  // One-tap shortcuts for the most common deadlines
+  const quickPicks: { label: string; date: Date }[] = [
+    { label: 'Today', date: today },
+    { label: 'Tomorrow', date: addDays(today, 1) },
+    { label: 'Next Monday', date: nextMonday(today) },
+    { label: 'In a week', date: addDays(today, 7) },
+  ];
+  // Common due times; any other time goes in the field next to them
+  const timePresets: { label: string; value: string }[] = [
+    { label: '9:00', value: '09:00' },
+    { label: '12:00', value: '12:00' },
+    { label: '17:00', value: '17:00' },
+    { label: '23:59', value: '23:59' },
+  ];
+
+  const pillClass = (active: boolean) => `rounded-full px-3 py-1.5 text-[15px] font-semibold tracking-tight transition-colors ${active ? 'text-(--accent-primary) ring-2 ring-inset ring-(--accent-primary)' : 'text-(--text-secondary) hover:text-(--text-primary)'}`;
+
+  // Layout, top to bottom: magic date search (main input) → quick picks → calendar →
+  // chosen day summary → time. One column, flat, inside the form's Deadline card.
   return <div id="deadline" className="w-full space-y-3">
-      {/* Natural-language input */}
+      {/* 1. Magic search: type the deadline in words */}
       <div>
         <div className="relative">
-          <Sparkles size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-(--text-secondary) pointer-events-none" />
+          <Sparkles size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-(--accent-primary)" />
           <input type="text" autoFocus={autoOpen} value={query} onChange={e => setQuery(e.target.value)} onBlur={applyQuery} onKeyDown={e => {
           if (e.key === 'Enter') {
             e.preventDefault();
@@ -126,62 +156,91 @@ const DeadlinePicker = ({ deadline, time, noDeadline, error, autoOpen = false, e
             e.stopPropagation();
             setQuery('');
           }
-        }} placeholder='Type a date — "tomorrow 5pm", "next fri", "15 dec", "in 3 days"' aria-label="Type a deadline" className="w-full pl-9 pr-3 py-2 bg-(--bg-primary) border-ui border-(--border-primary) rounded-lg text-sm text-(--text-primary) placeholder-(--text-secondary) focus:outline-none focus:border-(--accent-primary) transition-all" />
+        }} placeholder='Type a date: "fri 5pm", "15 dec", "in 3 days"' aria-label="Type a deadline" className="block w-full rounded-xl border-0 bg-(--text-primary)/6 py-2.5 pl-11 pr-11 text-[17px] font-medium tracking-tight text-(--text-primary) placeholder-(--text-secondary)/60 ring-1 ring-transparent transition-colors hover:bg-(--text-primary)/9 focus:bg-(--text-primary)/9 focus:outline-none focus:ring-(--accent-primary)/50" />
+          {parsed && <button type="button" onMouseDown={e => e.preventDefault()} onClick={applyQuery} aria-label="Use this date" className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-(--accent-primary) hover:bg-(--accent-primary)/12">
+              <CornerDownLeft size={16} />
+            </button>}
         </div>
-        {query.trim() && <p className={`mt-1 text-xs ${parsed ? 'text-(--text-secondary)' : 'text-(--text-secondary) italic'}`}>
-            {parsed ? <>
-                Enter → <span className="font-semibold text-(--text-primary)">{format(parsed.date, 'EEEE d MMM', { locale: datePickerLocale.locale })}</span>
-                {parsed.time && ` at ${to12Hour(parsed.time)}`} · {relativeText(parsed.date).toLowerCase()}
-              </> : 'Keep typing…'}
-          </p>}
+        {/* One line under the search: what you're typing resolves to, otherwise the chosen day */}
+        {(query.trim() || selectedDate || noDeadline) && <div className="mt-1.5 flex min-h-7 items-center justify-between gap-2 px-1 text-[15px] tracking-tight text-(--text-secondary)">
+          {query.trim() ? <p className="min-w-0 truncate">
+              {parsed ? <>
+                  <span className="inline-block font-semibold text-(--text-primary) first-letter:uppercase">{format(parsed.date, 'EEEE d MMMM', { locale })}</span>
+                  {parsed.time && ` · ${to12Hour(parsed.time)}`} · {relativeText(parsed.date).toLowerCase()}
+                </> : <span className="italic">Keep typing…</span>}
+            </p> : selectedDate ? <>
+              <p className="min-w-0 truncate">
+                <span className="inline-block font-semibold text-(--text-primary) first-letter:uppercase">{format(selectedDate, 'EEEE d MMMM', { locale })}</span>
+                <span className="text-(--accent-primary)"> · {relativeText(selectedDate)}</span>
+                {isPast && <span className="text-amber-500"> · <AlertTriangle size={13} className="inline -mt-0.5" /> past</span>}
+                {selectedLoad > 0 && <span> · {selectedLoad === 1 ? '1 other task' : `${selectedLoad} other tasks`} that day</span>}
+              </p>
+              <button type="button" onClick={clearDate} aria-label="Clear deadline" className="-mr-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-(--text-primary)/10 hover:text-(--text-primary)">
+                <X size={15} />
+              </button>
+            </> : noDeadline ? <p className="flex items-center gap-1.5 font-semibold">
+              <CalendarOff size={15} className="shrink-0" />
+              No deadline
+            </p> : null}
+        </div>}
       </div>
 
-      <div className="flex flex-col sm:flex-row gap-4">
-        {/* Calendar */}
-        <div className={`deadline-cal flex-1 min-w-0 transition-opacity ${disabled ? 'opacity-40 pointer-events-none' : ''}`}>
-          <DatePicker selected={selectedDate} openToDate={selectedDate ?? today} onChange={(d: Date | null) => pickDate(d)} inline locale={datePickerLocale.locale} calendarStartDay={1} renderDayContents={renderDay} dayClassName={d => (d < today ? 'deadline-cal__past' : '')} />
-        </div>
+      {/* 2. Quick picks */}
+      {/* Spread over the full width: equal columns, no empty space on the right */}
+      <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+        {quickPicks.map(({ label, date }) => <button key={label} type="button" aria-pressed={!!selectedDate && isSameDay(selectedDate, date)} onClick={() => pickDate(date)} className={pillClass(!!selectedDate && isSameDay(selectedDate, date))}>
+            {label}
+          </button>)}
+      </div>
 
-        {/* Summary + time */}
-        <div className="sm:w-52 shrink-0 flex flex-col gap-4">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-(--text-secondary) mb-1">Due</p>
-            {selectedDate ? <div className="flex items-start gap-2">
-                <div className="flex-1 min-w-0">
-                  <p className="text-base font-semibold text-(--text-primary) leading-tight first-letter:uppercase">
-                    {format(selectedDate, 'EEEE d MMMM', { locale: datePickerLocale.locale })}
-                  </p>
-                  <p className="text-sm text-(--text-secondary)">
-                    {relativeText(selectedDate)}
-                    {hhmm && ` · ${to12Hour(hhmm)}`}
-                  </p>
-                </div>
-                <button type="button" onClick={clearDate} aria-label="Clear deadline" className="p-1 rounded-md text-(--text-secondary) hover:text-(--text-primary) hover:bg-(--bg-secondary) transition-colors">
-                  <X size={16} />
+      {/* 3. Calendar: own grid; chosen day = accent ring + text (no fill) */}
+      <div className={`transition-opacity ${disabled ? 'pointer-events-none opacity-40' : ''}`}>
+        <div className="mb-1 flex items-center justify-between px-1">
+          <p className="text-[17px] font-semibold tracking-tight text-(--text-primary) first-letter:uppercase">
+            {format(viewMonth, 'LLLL yyyy', { locale })}
+          </p>
+          <div className="flex items-center">
+            <button type="button" onClick={() => setViewMonth(m => addMonths(m, -1))} aria-label="Previous month" className="flex h-8 w-8 items-center justify-center rounded-full text-(--text-secondary) transition-colors hover:bg-(--text-primary)/10 hover:text-(--text-primary)">
+              <ChevronLeft size={18} />
+            </button>
+            <button type="button" onClick={() => setViewMonth(m => addMonths(m, 1))} aria-label="Next month" className="flex h-8 w-8 items-center justify-center rounded-full text-(--text-secondary) transition-colors hover:bg-(--text-primary)/10 hover:text-(--text-primary)">
+              <ChevronRight size={18} />
+            </button>
+          </div>
+        </div>
+        <div className="grid grid-cols-7 text-center">
+          {weekdayLabels.map((w, i) => <span key={i} className="pb-1 text-[13px] font-semibold tracking-tight text-(--text-secondary) first-letter:uppercase">{w}</span>)}
+          {days.map(d => {
+          const selected = !!selectedDate && isSameDay(d, selectedDate);
+          const isToday = isSameDay(d, today);
+          const outside = !isSameMonth(d, viewMonth);
+          const past = d < today;
+          const count = workload.get(dayKey(d)) ?? 0;
+          return <div key={d.toISOString()} className="flex justify-center">
+                <button type="button" onClick={() => pickDate(d)} aria-pressed={selected} aria-label={format(d, 'EEEE d MMMM yyyy', { locale })} className={`relative flex size-8 items-center justify-center rounded-full text-[15px] font-semibold leading-none tabular-nums tracking-normal transition-colors ${selected ? 'font-bold text-(--accent-primary) ring-2 ring-inset ring-(--accent-primary)' : isToday ? 'font-bold text-(--accent-primary) hover:bg-(--text-primary)/10' : outside ? 'text-(--text-secondary)/40 hover:bg-(--text-primary)/8' : past ? 'text-(--text-secondary)/70 hover:bg-(--text-primary)/8' : 'text-(--text-primary) hover:bg-(--text-primary)/10'}`}>
+                  {format(d, 'd')}
+                  {count > 0 && <span aria-hidden className="absolute bottom-0.5 left-1/2 flex -translate-x-1/2 gap-0.5">
+                      {Array.from({ length: Math.min(count, 3) }, (_, i) => <span key={i} className={`size-1 rounded-full ${selected ? 'bg-(--accent-primary)' : 'bg-(--text-secondary)'}`} />)}
+                    </span>}
                 </button>
-              </div> : noDeadline ? <div className="flex items-center gap-2 text-(--text-secondary) italic">
-                <CalendarOff size={18} className="shrink-0" />
-                No deadline
-              </div> : <p className="text-sm text-(--text-secondary)">Pick a day or type one above</p>}
-
-            {isPast && <p className="mt-2 flex items-center gap-1.5 text-xs text-amber-500">
-                <AlertTriangle size={14} className="shrink-0" />
-                This date is in the past
-              </p>}
-            {selectedDate && selectedLoad > 0 && <p className="mt-2 text-xs text-(--text-secondary)">
-                {selectedLoad === 1 ? '1 other task' : `${selectedLoad} other tasks`} due this day
-              </p>}
-          </div>
-
-          <div>
-            <label htmlFor="deadline-time" className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-(--text-secondary) mb-1">
-              <Clock size={14} />
-              Time
-            </label>
-            <input id="deadline-time" type="time" disabled={!selectedDate} value={hhmm} onClick={e => { try { e.currentTarget.showPicker(); } catch { /* picker already open or unsupported */ } }} onChange={e => pickTime(e.target.value)} className="w-full px-3 py-2 bg-(--bg-primary) border-ui border-(--border-primary) rounded-lg text-(--text-primary) focus:outline-none focus:border-(--accent-primary) transition-all leading-6 disabled:opacity-40 disabled:cursor-not-allowed" />
-          </div>
+              </div>;
+        })}
         </div>
       </div>
+
+      {/* 5. Time: always visible below the date — common times in one tap, or any time in the field */}
+      {!disabled && <div className="border-t border-(--text-primary)/10 pt-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="px-1 text-[15px] font-semibold tracking-tight text-(--text-secondary)">Due time</p>
+            <div className="seg">
+              {timePresets.map(p => <button key={p.value} type="button" aria-pressed={hhmm === p.value} onClick={() => pickTime(p.value)} className="seg-item tabular-nums">
+                  {p.label}
+                </button>)}
+            </div>
+            <label htmlFor="deadline-time" className="sr-only">Custom time</label>
+            <TimeInput id="deadline-time" value={hhmm} onChange={pickTime} className={`rounded-xl border-0 bg-(--text-primary)/6 px-3 py-1.5 text-[17px] font-semibold tabular-nums tracking-tight ring-1 ring-transparent transition-colors hover:bg-(--text-primary)/9 focus:outline-none focus:ring-(--accent-primary)/50 ${hhmm && !timePresets.some(p => p.value === hhmm) ? 'text-(--accent-primary)' : 'text-(--text-primary)'}`} />
+          </div>
+        </div>}
       {error && <p className="text-sm text-red-500">{error}</p>}
     </div>;
 };

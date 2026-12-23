@@ -94,7 +94,7 @@ const TimezoneSelector: React.FC<TimezoneSelectorProps> = ({
       {/* Trigger Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 w-full h-11 px-3 bg-(--bg-secondary) border-ui border-(--border-primary) rounded-lg hover:bg-(--bg-tertiary) transition-colors text-base text-(--text-primary)"
+        className={`flex h-11 w-full items-center gap-2 rounded-xl bg-(--text-primary)/6 px-3 text-[17px] font-medium tracking-tight text-(--text-primary) ${isOpen ? 'ring-2 ring-inset ring-(--accent-primary)/50' : ''}`}
         aria-label="Select timezone"
       >
         <Globe size={18} className="shrink-0" />
@@ -105,11 +105,11 @@ const TimezoneSelector: React.FC<TimezoneSelectorProps> = ({
           <span className="text-sm text-(--text-secondary) shrink-0">(System)</span>
         )}
         {showCurrentTime && (
-          <span className="text-sm text-(--accent-primary) font-mono shrink-0">
+          <span className="shrink-0 text-[15px] font-semibold tabular-nums text-(--accent-primary)">
             {formatCurrentTime(currentTz)}
           </span>
         )}
-        <ChevronDown size={16} className={`shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+        <ChevronDown size={16} className={`shrink-0 text-(--text-secondary) ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
       {/* Dropdown */}
@@ -126,7 +126,7 @@ const TimezoneSelector: React.FC<TimezoneSelectorProps> = ({
           
           {/* Dropdown Content */}
           <div 
-            className="fixed z-50 w-80 bg-(--bg-secondary) border-ui border-(--border-primary) rounded-lg shadow-lg max-h-96 overflow-hidden"
+            className="fixed z-50 w-80 max-h-96 overflow-hidden rounded-2xl border border-(--text-primary)/12 bg-(--bg-primary)/95 shadow-2xl backdrop-blur-xl"
             style={{
               top: `${getDropdownPosition().top}px`,
               left: `${getDropdownPosition().left}px`,

@@ -1,11 +1,12 @@
-import { CalendarOff, Repeat, Sparkles, Wand2 } from 'lucide-react';
+import { CalendarDays, CalendarOff, Repeat, Sparkles, Wand2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { parseDateForDB, to12Hour, to24Hour } from '@/shared/utils/timeUtils';
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import AutocompleteInput from '@/shared/components/modals/AutocompleteInput';
+import TimeInput from '@/shared/components/ui/TimeInput';
 import DeadlinePicker, { type DeadlineValue } from '@/features/tasks/components/DeadlinePicker';
 import WorkspaceDropdown from '@/features/workspaces/components/WorkspaceDropdown';
 import BaseModal from '@/shared/components/modals/BaseModal';
@@ -15,7 +16,17 @@ import { useTaskSubmit } from '@/features/tasks/hooks/useTaskSubmit';
 import { useTasks } from '@/store/appStore';
 
 // The Tiptap editor is heavy: load it when the form opens, not with the app (or the landing page)
-const MarkdownWysiwyg = lazy(() => import('@/shared/components/editor/MarkdownWysiwyg'));
+/** Descriptions used to be rich text (HTML/markdown). The form now edits plain text: turn old HTML
+ *  into readable lines (block ends and <br> become line breaks, tags dropped). */
+const toPlainText = (value: string): string => {
+  if (!value || !/<[a-z][\s\S]*>/i.test(value)) return value || '';
+  const html = value
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(p|div|h[1-6]|li|blockquote|pre)>/gi, '\n')
+    .replace(/<li[^>]*>/gi, '• ');
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  return (doc.body.textContent || '').replace(/\n{3,}/g, '\n\n').trim();
+};
 import { useWorkspace } from '@/store/appStore';
 
 type TaskFormProps = {
@@ -27,19 +38,22 @@ type TaskFormProps = {
   onClose: () => void;
   onTaskCreated?: (id: string) => void;
   onSwitchToAI?: () => void;
+  instant?: boolean;
 };
+/** Same fixed height for the Manual and AI forms, so switching tabs doesn't resize the modal */
+export const TASK_MODAL_HEIGHT = 'sm:h-[min(46rem,90dvh)]';
 const DIFFICULTY_OPTIONS = [{
   value: 'easy',
   label: 'Easy',
-  activeClass: 'bg-[#00FF41]/15 text-[#00FF41]'
+  activeClass: 'text-[#00C853]! dark:text-[#00FF41]!'
 }, {
   value: 'medium',
   label: 'Medium',
-  activeClass: 'bg-[#00BFFF]/15 text-[#00BFFF]'
+  activeClass: 'text-[#0091EA]! dark:text-[#00BFFF]!'
 }, {
   value: 'hard',
   label: 'Hard',
-  activeClass: 'bg-[#FF003C]/15 text-[#FF003C]'
+  activeClass: 'text-[#FF003C]!'
 }] as const;
 const TaskForm = ({
   initialWorkspaceId = null,
@@ -49,7 +63,8 @@ const TaskForm = ({
   focusOnDate = false,
   onClose,
   onTaskCreated,
-  onSwitchToAI
+  onSwitchToAI,
+  instant = false
 }: TaskFormProps) => {
   const {
     saveTask
@@ -97,7 +112,7 @@ const TaskForm = ({
   // Form State
   const initialFormState = {
     title: initialTask?.title || '',
-    description: initialTask?.description || '',
+    description: toPlainText(initialTask?.description || ''),
     deadline: getInitialDeadline(),
     // New tasks start without a date and must pick one (or explicitly "No deadline")
     noDeadline: initialTask ? !initialTask.deadline : false,
@@ -327,25 +342,25 @@ const TaskForm = ({
   const selectableWorkspaces = (workspaces || []).filter((w: any) => w.id !== 'all');
   const modalTitle = initialTask ? 'Edit Task' : initialAssignment ? `Add Task for ${initialAssignment}` : 'Add Task';
   // Render Components
-  const renderTabSelector = () => <div className="w-full flex justify-center mb-4">
-      <div className="flex items-center gap-1 bg-(--bg-secondary) rounded-lg p-1">
-        <span className="flex items-center gap-1.5 px-4 py-2 rounded-md text-base font-medium bg-(--bg-primary) text-(--text-primary) shadow-sm">
-          <Wand2 size={16} />
+  // Manual / AI switch: small segmented control (selected segment = text color, others muted)
+  const renderTabSelector = () => <div className="mb-3 flex justify-center">
+      <div className="seg">
+        <span className="seg-item is-active">
+          <Wand2 size={14} />
           Manual
         </span>
-        <button type="button" className="flex items-center gap-1.5 px-4 py-2 rounded-md text-base font-medium text-(--text-secondary) hover:text-(--text-primary) transition-colors" onClick={() => onSwitchToAI?.()}>
-          <Sparkles size={16} />
+        <button type="button" className="seg-item" onClick={() => onSwitchToAI?.()}>
+          <Sparkles size={14} />
           Auto (AI)
         </button>
       </div>
     </div>;
   const renderDifficultySelector = () => {
     return <div>
-        <label className="block text-sm font-medium text-(--text-secondary) mb-1.5">Difficulty</label>
-        <div className="flex rounded-lg border-ui border-(--border-primary) overflow-hidden divide-x divide-(--border-primary)">
+        <div className="seg grid! w-full grid-cols-3">
           {DIFFICULTY_OPTIONS.map(option => {
             const isSelected = option.value === formData.difficulty;
-            return <button key={option.value} type="button" onClick={() => handleChange('difficulty', option.value)} className={`flex-1 px-3 py-2 text-sm font-medium transition-all ${isSelected ? `${option.activeClass} font-semibold` : 'text-(--text-secondary) hover:text-(--text-primary) hover:bg-(--bg-secondary)'}`}>
+            return <button key={option.value} type="button" aria-pressed={isSelected} onClick={() => handleChange('difficulty', option.value)} className={`seg-item ${isSelected ? option.activeClass : ''}`}>
               {option.label}
             </button>;
           })}
@@ -378,41 +393,28 @@ const TaskForm = ({
   const WEEKDAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const WEEKDAY_VALUES = [1, 2, 3, 4, 5, 6, 0]; // Mon=1 ... Sun=0 (JS getDay())
 
-  const renderToggleChip = (active: boolean, icon: ReactNode, label: string, onToggle: () => void) => <button type="button" aria-pressed={active} onClick={onToggle} className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border-ui text-sm font-medium whitespace-nowrap transition-colors ${active ? 'border-(--accent-primary) text-(--accent-primary) bg-(--accent-primary)/10' : 'border-(--border-primary) text-(--text-secondary) hover:text-(--text-primary) hover:bg-(--bg-secondary)'}`}>
-      {icon}
-      {label}
-    </button>;
-
-  // "Repeat weekly" and "No deadline" share the same chip style and sit together
-  const renderScheduleToggles = () => <div className="flex flex-wrap items-center gap-2">
-      {renderToggleChip(!!formData.isRecurring, <Repeat size={16} />, 'Repeat weekly', () => {
-      form.clearErrors('recurrence' as keyof TaskFormValues);
-      handleChange('isRecurring', !formData.isRecurring);
-    })}
-      {!formData.isRecurring && renderToggleChip(!!formData.noDeadline && !formData.deadline, <CalendarOff size={16} />, 'No deadline', () => handleDeadlineChange({
-      deadline: '',
-      time: null,
-      noDeadline: !(formData.noDeadline && !formData.deadline)
-    }))}
-    </div>;
-
-  const renderRecurrenceSection = () => <div>
-      {formData.isRecurring && <div>
-          <p className="text-sm text-(--text-secondary) mb-2">Repeat on:</p>
-          <div className="flex flex-wrap gap-1">
-            {WEEKDAY_VALUES.map((d, i) => <label key={d} className={`inline-flex items-center justify-center w-12 h-12 rounded-lg cursor-pointer transition-all text-base font-medium ${(formData.recurrence_weekdays || []).includes(d) ? 'border-ui border-(--accent-primary) text-(--accent-primary) font-semibold bg-transparent' : 'border-ui border-(--border-primary) text-(--text-secondary) hover:bg-(--bg-secondary) hover:text-(--text-primary)'}`}>
-                <input type="checkbox" className="sr-only" checked={(formData.recurrence_weekdays || []).includes(d)} onChange={e => {
-            form.clearErrors('recurrence' as keyof TaskFormValues);
-            const current = (formData.recurrence_weekdays || []) as number[];
-            const next = e.target.checked ? [...current, d].sort((a, b) => a - b) : current.filter(x => x !== d);
-            handleChange('recurrence_weekdays', next);
-          }} />
-                {WEEKDAY_LABELS[i]}
-              </label>)}
-          </div>
-          {displayErrors.recurrence_weekdays && <p className="mt-1 text-base text-red-500">{displayErrors.recurrence_weekdays}</p>}
-          {recurrenceError && <p className="mt-2 text-base text-red-500">{recurrenceError}</p>}
-        </div>}
+  // One selector for the kind of date, in the app's segmented style: Deadline · Weekly · None
+  const scheduleMode: 'deadline' | 'weekly' | 'none' = formData.isRecurring ? 'weekly' : formData.noDeadline && !formData.deadline ? 'none' : 'deadline';
+  const setScheduleMode = (mode: 'deadline' | 'weekly' | 'none') => {
+    if (mode === scheduleMode) return;
+    form.clearErrors('recurrence' as keyof TaskFormValues);
+    if (mode === 'weekly') {
+      handleChange('isRecurring', true);
+      return;
+    }
+    if (formData.isRecurring) handleChange('isRecurring', false);
+    if (mode === 'none') handleDeadlineChange({ deadline: '', time: null, noDeadline: true });
+    else if (formData.noDeadline) handleDeadlineChange({ deadline: formData.deadline || '', time: null, noDeadline: false });
+  };
+  const renderScheduleToggles = () => <div className="seg grid! w-full grid-cols-3" role="group" aria-label="Date type">
+      {([
+      ['deadline', <CalendarDays key="i" size={15} />, 'Deadline'],
+      ['weekly', <Repeat key="i" size={15} />, 'Weekly'],
+      ['none', <CalendarOff key="i" size={15} />, 'No date'],
+    ] as const).map(([mode, icon, label]) => <button key={mode} type="button" aria-pressed={scheduleMode === mode} onClick={() => setScheduleMode(mode)} className="seg-item">
+          {icon}
+          {label}
+        </button>)}
     </div>;
 
   // Local state for time inputs (12h format for display)
@@ -479,45 +481,97 @@ const TaskForm = ({
     el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`;
   }, [formData.title]);
 
-  const renderStartTimeInput = () => {
-    return <div className="w-full">
-        <label className="block text-sm font-medium text-(--text-secondary) mb-1">Start time</label>
-        <div className="relative flex items-center w-full">
-          <input type="time" onClick={e => { try { e.currentTarget.showPicker(); } catch { /* picker already open or unsupported */ } }} value={formData.start_at ? formData.start_at.slice(0, 5) : ''} onChange={e => {
-          const v = e.target.value; // HH:MM (24h)
-          setIsManualTimeUpdate(true);
-          handleChange('start_at', v ? `${v}:00` : null);
-          setDisplayStartTime(v ? to12Hour(v) : '');
-          setTimeout(() => setIsManualTimeUpdate(false), 100);
-        }} className="w-full px-3 py-2 bg-(--bg-primary) border-ui border-(--border-primary) rounded-lg text-(--text-primary) focus:outline-none focus:border-(--accent-primary) transition-all leading-6" />
+  // Weekly schedule, Apple Reminders/Calendar style: frequency presets, a row of day circles,
+  // a grouped list with Starts / Ends, and a one-line summary.
+  const renderWeeklySchedule = () => {
+    const selected = ((formData.recurrence_weekdays || []) as number[]);
+    const has = (d: number) => selected.includes(d);
+    const setDays = (days: number[]) => {
+      form.clearErrors('recurrence' as keyof TaskFormValues);
+      handleChange('recurrence_weekdays', [...days].sort((a, b) => a - b));
+    };
+    const toggleDay = (d: number) => setDays(has(d) ? selected.filter(x => x !== d) : [...selected, d]);
+    const same = (days: number[]) => days.length === selected.length && days.every(has);
+    const PRESETS: { label: string; days: number[] }[] = [
+      { label: 'Every day', days: [0, 1, 2, 3, 4, 5, 6] },
+      { label: 'Weekdays', days: [1, 2, 3, 4, 5] },
+      { label: 'Weekends', days: [0, 6] },
+    ];
+    const activePreset = PRESETS.find(p => same(p.days));
+    const FULL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const orderedNames = WEEKDAY_VALUES.filter(has).map(d => FULL[d]!);
+    const dayText = activePreset ? activePreset.label.toLowerCase()
+      : orderedNames.length === 0 ? null
+      : orderedNames.length === 1 ? `every ${orderedNames[0]}`
+      : `every ${orderedNames.slice(0, -1).join(', ')} and ${orderedNames[orderedNames.length - 1]}`;
+    const start = formData.start_at ? String(formData.start_at).slice(0, 5) : '';
+    const end = formData.end_at ? String(formData.end_at).slice(0, 5) : '';
+    const setTime = (field: 'start_at' | 'end_at', v: string) => {
+      setIsManualTimeUpdate(true);
+      handleChange(field, v ? `${v}:00` : null);
+      (field === 'start_at' ? setDisplayStartTime : setDisplayEndTime)(v ? to12Hour(v) : '');
+      setTimeout(() => setIsManualTimeUpdate(false), 100);
+    };
+    const timeClass = 'rounded-lg border-0 bg-(--text-primary)/8 px-2.5 py-1 text-right text-[17px] font-semibold tabular-nums tracking-tight text-(--text-primary) ring-1 ring-transparent transition-colors hover:bg-(--text-primary)/12 focus:outline-none focus:ring-(--accent-primary)/50';
+
+    return <div className="space-y-4">
+        {/* Frequency */}
+        <div className="seg grid! w-full grid-cols-3">
+          {PRESETS.map(p => <button key={p.label} type="button" aria-pressed={activePreset === p} onClick={() => setDays(p.days)} className="seg-item">
+              {p.label}
+            </button>)}
         </div>
-        {displayErrors.start_at && <p className="mt-1 text-base text-red-500">{displayErrors.start_at}</p>}
+
+        {/* Days across the full width; on = 2px accent ring + accent text (no fill, no 1px borders) */}
+        <div className="grid grid-cols-7 gap-1.5" role="group" aria-label="Repeat on">
+          {WEEKDAY_VALUES.map((d, i) => <button key={d} type="button" aria-pressed={has(d)} aria-label={FULL[d]} title={FULL[d]} onClick={() => toggleDay(d)} className={`mx-auto flex aspect-square w-full max-w-11 items-center justify-center rounded-full text-[15px] font-semibold leading-none tracking-normal transition-colors ${has(d) ? 'text-(--accent-primary) ring-2 ring-inset ring-(--accent-primary)' : 'text-(--text-secondary) hover:text-(--text-primary)'}`}>
+              {WEEKDAY_LABELS[i]!.charAt(0)}
+            </button>)}
+        </div>
+
+        {/* Times: grouped list, label left, value right */}
+        <div className="divide-y divide-(--text-primary)/10 overflow-visible rounded-xl bg-(--text-primary)/5">
+          <div className="flex items-center justify-between gap-3 px-3.5 py-2">
+            <span className="text-[17px] font-semibold tracking-tight text-(--text-primary)">Starts</span>
+            <TimeInput id="weekly-start" value={start} onChange={v => setTime('start_at', v)} className={timeClass} />
+          </div>
+          <div className="flex items-center justify-between gap-3 px-3.5 py-2">
+            <span className="text-[17px] font-semibold tracking-tight text-(--text-primary)">Ends</span>
+            <TimeInput id="weekly-end" value={end} onChange={v => setTime('end_at', v)} className={timeClass} />
+          </div>
+        </div>
+
+        {/* Summary + errors */}
+        <p className="px-1 text-[15px] tracking-tight text-(--text-secondary)">
+          {dayText ? <>Repeats <span className="font-semibold text-(--text-primary)">{dayText}</span>{start && end ? ` · ${start}–${end}` : ''}</> : 'Pick the days it repeats on'}
+        </p>
+        {displayErrors.start_at && <p className="text-sm text-red-500">{displayErrors.start_at}</p>}
+        {displayErrors.end_at && <p className="text-sm text-red-500">{displayErrors.end_at}</p>}
+        {displayErrors.recurrence_weekdays && <p className="text-sm text-red-500">{displayErrors.recurrence_weekdays}</p>}
+        {recurrenceError && <p className="text-sm text-red-500">{recurrenceError}</p>}
       </div>;
   };
-  const renderEndTimeInput = () => {
-    return <div className="w-full">
-        <label className="block text-sm font-medium text-(--text-secondary) mb-1">{formData.isRecurring ? 'End Time' : 'Deadline'}</label>
-        <div className="relative flex items-center w-full">
-          <input type="time" onClick={e => { try { e.currentTarget.showPicker(); } catch { /* picker already open or unsupported */ } }} value={formData.end_at ? formData.end_at.slice(0, 5) : ''} onChange={e => {
-          const v = e.target.value;
-          setIsManualTimeUpdate(true);
-          handleChange('end_at', v ? `${v}:00` : null);
-          setDisplayEndTime(v ? to12Hour(v) : '');
-          setTimeout(() => setIsManualTimeUpdate(false), 100);
-        }} className="w-full px-3 py-2 bg-(--bg-primary) border-ui border-(--border-primary) rounded-lg text-(--text-primary) focus:outline-none focus:border-(--accent-primary) transition-all leading-6" />
-        </div>
-        {displayErrors.end_at && <p className="mt-1 text-base text-red-500">{displayErrors.end_at}</p>}
-      </div>;
-  };
-  return <BaseModal isOpen={true} onClose={onClose} title={modalTitle} maxWidth="max-w-2xl" showCloseButton={true}>
+  // Layout: grouped sections like an iOS sheet — Task (title, subject, workspace), Schedule,
+  // Difficulty, Notes — with a footer (Cancel · Add). Logic and fields are unchanged.
+  const sectionClass = "rounded-2xl border border-(--text-primary)/12";
+  const captionClass = "mb-2 px-1 text-[15px] font-semibold tracking-tight text-(--text-secondary)";
+  return <BaseModal isOpen={true} onClose={onClose} title={modalTitle} maxWidth="max-w-6xl" height={TASK_MODAL_HEIGHT} contentClassName="flex flex-col" animate={!instant} showCloseButton={true} footer={<>
+          <button type="button" onClick={handleCancel} className="rounded-full px-4 py-2 text-[17px] font-semibold tracking-tight text-(--text-secondary) transition-colors hover:bg-(--text-primary)/8 hover:text-(--text-primary)">
+            Cancel
+          </button>
+          <button type="submit" form="task-form" className="rounded-full px-5 py-2 text-[17px] font-semibold tracking-tight text-(--accent-primary) transition-colors hover:bg-(--accent-primary)/12">
+            {initialTask ? 'Save Changes' : 'Add Task'}
+          </button>
+        </>}>
       {renderTabSelector()}
 
-      <form onSubmit={handleSubmit} className="space-y-4" onKeyDown={e => {
+      <form id="task-form" onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col gap-4" onKeyDown={e => {
       if (e.key === 'Enter' && !e.shiftKey) {
         const activeElement = document.activeElement;
 
         // Check if focused on text inputs (title, assignment, time inputs)
         const isTextInput = (activeElement instanceof HTMLInputElement && (activeElement.type === 'text' || activeElement.type === 'time')) || activeElement?.id === 'title' || activeElement?.id === 'assignment';
+        if (activeElement?.id === 'description') return;
 
         // Check if focused in description editor (TipTap/ProseMirror)
         const isInDescription = activeElement instanceof HTMLElement && (activeElement.classList?.contains('ProseMirror') || activeElement.closest('.ProseMirror') !== null);
@@ -530,104 +584,60 @@ const TaskForm = ({
         }
       }
     }}>
-        {/* Main Content - Single Column */}
-        <div className="max-w-2xl mx-auto space-y-4">
-          {/* Title and Subject */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className={initialAssignment ? 'sm:col-span-2' : ''}>
-              <label htmlFor="title" className="block text-sm font-medium text-(--text-secondary) mb-1">
-                Title:
-              </label>
-              <textarea id="title" ref={titleRef} rows={1} value={formData.title} onChange={e => handleChange('title', e.target.value)} className={`w-full px-3 py-2 bg-(--bg-primary) border-ui ${displayErrors.title ? 'border-red-500' : 'border-(--border-primary)'} rounded-lg text-(--text-primary) placeholder-(--text-secondary) focus:outline-none focus:border-(--accent-primary) transition-all resize-none overflow-hidden leading-6`} required placeholder="Enter task title" />
-              {displayErrors.title && <p className="mt-1 text-base text-red-500">{displayErrors.title}</p>}
+        {/* Two balanced columns, no scroll:
+            left = what (title, subject, workspace, difficulty) + a short description
+            right = when (deadline / weekly schedule) */}
+        <div className="grid flex-1 grid-cols-1 items-start gap-x-6 gap-y-4 lg:grid-cols-2 lg:grid-rows-[auto_1fr]">
+        {/* Details: title on top, then one aligned row per property */}
+        <section className="min-w-0 lg:col-start-1 lg:row-start-1">
+          <p className={captionClass}>Task</p>
+          <div className={`${sectionClass} divide-y divide-(--text-primary)/10`}>
+            <div className="grid grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-3 px-4 py-2.5 text-[17px] [&_input]:text-[17px] [&_textarea]:text-[17px] [&_button]:text-[17px]">
+              <label htmlFor="title" className="text-[17px] font-semibold tracking-tight text-(--text-primary)">Title</label>
+              <div className="min-w-0">
+                <textarea id="title" ref={titleRef} rows={1} value={formData.title} onChange={e => handleChange('title', e.target.value)} className="block w-full resize-none overflow-hidden rounded-xl border-0 bg-(--text-primary)/6 px-3 py-2 ring-1 ring-transparent hover:bg-(--text-primary)/9 focus:bg-(--text-primary)/9 focus:outline-none focus:ring-(--accent-primary)/50 leading-6 tracking-tight text-(--text-primary) placeholder-(--text-secondary)/60" required placeholder="e.g. Finish the physics lab report" />
+                {displayErrors.title && <p className="mt-1 text-sm text-red-500">{displayErrors.title}</p>}
+              </div>
             </div>
 
-            {!initialAssignment && <div>
-                <label htmlFor="assignment" className="block text-sm font-medium text-(--text-secondary) mb-1">
-                  Assignment:
-                </label>
-                <AutocompleteInput id="assignment" value={formData.assignment} onChange={value => handleChange('assignment', value)} error={displayErrors.assignment} required placeholder="Enter assignment name" suggestions={uniqueAssignments} />
-              </div>}
-          </div>
-
-          {/* Workspace (new tasks only) */}
-          {!initialTask && selectableWorkspaces.length > 0 && <div>
-              <label htmlFor="workspace" className="block text-sm font-medium text-(--text-secondary) mb-1">
-                Workspace:
-              </label>
-              <WorkspaceDropdown id="workspace" workspaces={selectableWorkspaces} value={selectedWorkspace?.id} onChange={setSelectedWorkspace} />
-            </div>}
-
-          {/* Difficulty and Date */}
-          <div className="space-y-4">
-            {!formData.isRecurring ? <div className="space-y-4">
-                <div>
-                  {renderDifficultySelector()}
-                </div>
-                <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                    <label className="block text-sm font-medium text-(--text-secondary)">Deadline</label>
-                    {renderScheduleToggles()}
-                  </div>
-                  {renderDeadlinePicker()}
-                </div>
-              </div> : <div className="space-y-4">
-                {renderDifficultySelector()}
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="block text-sm font-medium text-(--text-secondary)">Schedule</span>
-                  {renderScheduleToggles()}
-                </div>
-                {/* Recurring tasks always show start/end time */}
-                <div className="flex flex-col sm:flex-row gap-4">
-                  <div className="sm:flex-1">
-                    {renderStartTimeInput()}
-                  </div>
-                  <div className="sm:flex-1">
-                    {renderEndTimeInput()}
-                  </div>
-                </div>
-                {/* Weekday selector — full width, right below the time fields */}
-                <div className="w-full">
-                  {renderRecurrenceSection()}
-                </div>
+            {!initialAssignment && <div className="grid grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-3 px-4 py-2.5 text-[17px] [&_input]:text-[17px] [&_textarea]:text-[17px] [&_button]:text-[17px]">
+                <label htmlFor="assignment" className="text-[17px] font-semibold tracking-tight text-(--text-primary)">Subject</label>
+                <AutocompleteInput id="assignment" value={formData.assignment} onChange={value => handleChange('assignment', value)} error={displayErrors.assignment} required placeholder="e.g. Math" suggestions={uniqueAssignments} />
               </div>}
 
-          </div>
+            {!initialTask && selectableWorkspaces.length > 0 && <div className="grid grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-3 px-4 py-2.5 text-[17px] [&_input]:text-[17px] [&_textarea]:text-[17px] [&_button]:text-[17px]">
+                <label htmlFor="workspace" className="text-[17px] font-semibold tracking-tight text-(--text-primary)">Workspace</label>
+                <WorkspaceDropdown id="workspace" workspaces={selectableWorkspaces} value={selectedWorkspace?.id} onChange={setSelectedWorkspace} />
+              </div>}
 
-          {/* Description — Tab moves focus out of the editor instead of indenting */}
-          <div className="min-h-[120px]" onKeyDown={e => {
-            if (e.key !== 'Tab') return;
-            const target = e.target as HTMLElement;
-            if (!target.closest('.ProseMirror')) return;
-            e.preventDefault();
-            const focusables = Array.from(document.querySelectorAll<HTMLElement>(
-              '.BaseModal [role="dialog"] input:not([type="hidden"]):not([disabled]), .BaseModal [role="dialog"] textarea:not([disabled]), .BaseModal [role="dialog"] button:not([disabled]), .BaseModal [role="dialog"] [tabindex="0"]'
-            )).filter(el => el.offsetParent !== null);
-            const idx = focusables.indexOf(target);
-            const next = focusables[idx + (e.shiftKey ? -1 : 1)] ?? focusables[e.shiftKey ? focusables.length - 1 : 0];
-            next?.focus();
-          }}>
-            <label className="block text-sm font-medium text-(--text-secondary) mb-1">
-              Description (Supports Markdown)
-            </label>
-            <Suspense fallback={<div className="min-h-32" />}>
-              <MarkdownWysiwyg initialTitle={formData.title} initialBody={formData.description} onChange={({
-              body
-            }) => handleChange('description', body)} showTitleInput={false} variant="tasks" className="min-h-full" />
-            </Suspense>
-            {displayErrors.description && <p className="mt-1 text-base text-red-500">{displayErrors.description}</p>}
+            <div className="grid grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-3 px-4 py-2.5 text-[17px] [&_input]:text-[17px] [&_textarea]:text-[17px] [&_button]:text-[17px]">
+              <span className="text-[17px] font-semibold tracking-tight text-(--text-primary)">Difficulty</span>
+              {renderDifficultySelector()}
+            </div>
           </div>
+        </section>
 
+        {/* Right column: when — deadline, or weekly times + weekdays */}
+        <section className="flex min-w-0 flex-col self-stretch lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <p className={captionClass}>When</p>
+          {/* Full height of the form; the type selector is always on top, its picker right below */}
+          <div className={`${sectionClass} flex flex-1 flex-col gap-3 p-4`}>
+            {renderScheduleToggles()}
+            {/* "No date": nothing to pick, so nothing is shown */}
+            {scheduleMode === 'weekly' ? renderWeeklySchedule() : scheduleMode === 'deadline' ? renderDeadlinePicker() : null}
+          </div>
+        </section>
+
+        {/* Description: grows with its text and, on wide screens, fills the space left under Task */}
+        <section className="flex min-w-0 flex-col self-stretch lg:col-start-1 lg:row-start-2">
+          <label htmlFor="description" className={`block ${captionClass}`}>Description</label>
+          <div className={`${sectionClass} flex flex-1 px-4 py-3`}>
+            <textarea id="description" rows={3} value={formData.description || ''} onChange={e => handleChange('description', e.target.value)} placeholder="e.g. Chapters 3–5, exercises 1 to 12. Bring the formula sheet." className="block min-h-21 w-full flex-1 resize-none [field-sizing:content] lg:[field-sizing:fixed] border-0 bg-transparent text-[17px] leading-7 tracking-tight text-(--text-primary) placeholder-(--text-secondary)/60 focus:outline-none" />
+          </div>
+          {displayErrors.description && <p className="mt-1 text-sm text-red-500">{displayErrors.description}</p>}
+        </section>
         </div>
 
-        <div className="flex justify-end gap-2 mt-6 mb-4">
-          <button type="button" onClick={handleCancel} className="px-4 py-2 rounded-lg text-(--text-secondary) hover:text-(--text-primary) hover:bg-(--bg-secondary) transition-colors text-base font-medium">
-            Cancel
-          </button>
-          <button type="submit" className="px-5 py-2 rounded-lg border-ui border-(--accent-primary) text-(--accent-primary) hover:bg-(--accent-primary)/10 transition-colors text-base font-semibold flex items-center gap-2">
-            {initialTask ? 'Save Changes' : 'Add Task'}
-          </button>
-        </div>
       </form>
     </BaseModal>;
 };

@@ -84,7 +84,7 @@ const MobileTimer = ({ isSynced, isRunning, fresh }: Omit<Props, "className">) =
   }, [show]);
 
   const extra = Number(show.pomodoro) + Number(show.countdown);
-  const tile = "timer-card min-w-0 flex flex-col rounded-xl border border-(--border-primary) bg-(--bg-primary) p-2";
+  const tile = "timer-card min-w-0 flex flex-col border border-(--text-primary)/15 rounded-2xl p-2";
   const tileLabel = "mb-1 text-center text-xs font-semibold text-(--text-secondary)";
   const pomoLabel = t("session.unifiedTimer.pomodoroLabel", { defaultValue: "Pomodoro" });
   const countdownLabel = t("session.unifiedTimer.countdownLabel", { defaultValue: "Countdown" });

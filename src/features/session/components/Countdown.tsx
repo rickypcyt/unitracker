@@ -658,6 +658,21 @@ const Countdown: React.FC<CountdownProps> = ({
       }
     } catch {}
   }, []);
+  // Duration picked in "Start session" (rotary dial): becomes the new baseline when not running
+  useEventListener('setCountdownDuration', (event: CustomEvent<{ seconds: number }>) => {
+    const total = event.detail?.seconds;
+    if (!total || total <= 0 || isCountdownRunning) return;
+    const updated = { hours: Math.floor(total / 3600), minutes: Math.floor(total % 3600 / 60), seconds: total % 60 };
+    baselineTimeRef.current = updated;
+    setInitialTime(updated);
+    writeBaseline(updated);
+    setPausedSecondsLeft(null);
+    setSecondsLeft(total);
+    try {
+      localStorage.setItem('countdownLastTime', JSON.stringify(updated));
+      localStorage.removeItem('countdownPausedLeft');
+    } catch {}
+  }, [isCountdownRunning]);
   useEventListener('adjustCountdownTime', (event: CustomEvent<{
     adjustment: number;
   }>) => {
@@ -885,14 +900,12 @@ const Countdown: React.FC<CountdownProps> = ({
               <div className="timer-ring relative w-32 h-32">
                 {resetButton}
                 <svg className="w-full h-full -rotate-90" viewBox="0 0 120 120">
-                  <circle cx="60" cy="60" r={radius} fill="none" stroke="var(--border-primary)" strokeWidth="5" opacity="0.5" />
+                  <circle cx="60" cy="60" r={radius} fill="none" stroke="var(--text-primary)" strokeOpacity="0.1" strokeWidth="5" />
                   <circle
                     cx="60" cy="60" r={radius} fill="none"
                     stroke={ringColor} strokeWidth="5" strokeLinecap="round"
-                    strokeDasharray={isPaused ? circumference * 0.25 : circumference}
-                    strokeDashoffset={isPaused ? circumference * 0.5 : circumference * (1 - progress)}
-                    className={`transition-all duration-300 ${isPaused ? 'animate-spin origin-center' : ''}`}
-                    style={{ transformOrigin: '60px 60px', animationDuration: isPaused ? '2s' : undefined }}
+                    strokeDasharray={circumference}
+                    strokeDashoffset={circumference * (1 - progress)}
                   />
                 </svg>
                 <div
@@ -901,15 +914,15 @@ const Countdown: React.FC<CountdownProps> = ({
                   title={!(isSynced || syncCountdownWithTimer) ? 'Click to edit time' : undefined}
                 >
                   <div className="flex items-center gap-0.5">
-                    <span className="text-sm font-mono font-bold tabular-nums leading-none" style={{ color: ringColor }}>
+                    <span className="text-sm font-mono font-semibold tabular-nums leading-none text-(--text-primary)">
                       {h.toString().padStart(2, '0')}
                     </span>
-                    <span className="text-xs font-mono font-bold leading-none" style={{ color: ringColor }}>:</span>
-                    <span className="text-sm font-mono font-bold tabular-nums leading-none" style={{ color: ringColor }}>
+                    <span className="text-xs font-mono font-semibold leading-none text-(--text-secondary)/60">:</span>
+                    <span className="text-sm font-mono font-semibold tabular-nums leading-none text-(--text-primary)">
                       {m.toString().padStart(2, '0')}
                     </span>
-                    <span className="text-xs font-mono font-bold leading-none" style={{ color: ringColor }}>:</span>
-                    <span className="text-sm font-mono font-bold tabular-nums leading-none" style={{ color: ringColor }}>
+                    <span className="text-xs font-mono font-semibold leading-none text-(--text-secondary)/60">:</span>
+                    <span className="text-sm font-mono font-semibold tabular-nums leading-none text-(--text-primary)">
                       {s.toString().padStart(2, '0')}
                     </span>
                   </div>
@@ -926,7 +939,7 @@ const Countdown: React.FC<CountdownProps> = ({
               </button>
             )}
             <svg className="w-full h-full -rotate-90" viewBox="0 0 120 120">
-              <circle cx="60" cy="60" r={52} fill="none" stroke="var(--border-primary)" strokeWidth="5" opacity="0.5" />
+              <circle cx="60" cy="60" r={52} fill="none" stroke="var(--text-primary)" strokeOpacity="0.1" strokeWidth="5" />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
               <div className="flex items-center gap-0.5">
@@ -992,9 +1005,9 @@ const Countdown: React.FC<CountdownProps> = ({
           </div>
           <div className="flex items-center gap-1 shrink-0">
             {isCountdownRunning ? <button onClick={() => handlePlayPause()} className="timer-ctrl-btn timer-ctrl-btn-countdown" aria-label="Pause countdown">
-                <Pause size={18} />
+                <Pause size={24} fill="currentColor" />
               </button> : <button onClick={() => handlePlayPause()} disabled={calculateSeconds(baselineTimeRef.current) === 0} className="timer-ctrl-btn timer-ctrl-btn-countdown" aria-label="Start countdown">
-                <Play size={18} />
+                <Play size={24} fill="currentColor" className="ml-0.5" />
               </button>}
           </div>
           <div className="flex gap-1 shrink-0">

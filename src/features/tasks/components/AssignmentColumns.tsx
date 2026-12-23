@@ -123,10 +123,10 @@ export const AssignmentColumns: React.FC<AssignmentColumnsProps & { children?: R
 
   // Masonry: cards keep their natural height and flow into columns (no more square cards)
   const columnsClass = {
-    1: 'grid grid-cols-1 auto-rows-fr',
-    2: 'grid grid-cols-1 md:grid-cols-2 auto-rows-fr',
-    3: 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 auto-rows-fr',
-    4: 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 auto-rows-fr',
+    1: 'grid grid-cols-1',
+    2: 'grid grid-cols-1 md:grid-cols-2',
+    3: 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3',
+    4: 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4',
   }[columnCount];
 
   // Sort one workspace's assignments the same way as the flat view (pinned first, then by task count)
@@ -147,7 +147,7 @@ export const AssignmentColumns: React.FC<AssignmentColumnsProps & { children?: R
   const renderColumn = (column: { id: string; title: string; tasks: any[]; assignmentName: string }) => (
           <div
             key={column.id}
-            className="task-column group/column w-full h-full overflow-hidden rounded-2xl border-ui border-(--border-primary) bg-(--bg-secondary)"
+            className="task-column group/column aspect-square w-full overflow-hidden rounded-3xl"
             onDoubleClick={() => onAssignmentDoubleClick?.(column.assignmentName)}
           >
             <AssignmentCard
@@ -184,8 +184,8 @@ export const AssignmentColumns: React.FC<AssignmentColumnsProps & { children?: R
           // The "No workspace" / "Other" groups have no real workspace to add to
           const canAdd = !!onAddTaskToWorkspace && section.id !== 'none' && section.icon !== undefined;
           return (
-            <section key={section.id} aria-label={section.name} className="flex flex-col gap-3">
-              <div className="flex h-9 w-full items-center gap-2 border-b border-(--border-primary)">
+            <section key={section.id} aria-label={section.name} className="flex flex-col gap-2.5">
+              <div className="flex h-9 w-full items-center gap-2">
                 <button
                   type="button"
                   onClick={() => toggleSection(section.id)}
@@ -196,8 +196,8 @@ export const AssignmentColumns: React.FC<AssignmentColumnsProps & { children?: R
                     ? <ChevronDown size={16} className="shrink-0 text-(--text-secondary)" />
                     : <ChevronRight size={16} className="shrink-0 text-(--text-secondary)" />}
                   <WorkspaceIcon size={16} className="shrink-0 text-(--accent-primary)" />
-                  <h2 className="truncate text-(length:--t-title,16px) font-bold tracking-tight text-(--text-primary)">{section.name}</h2>
-                  <span className="shrink-0 rounded-full bg-(--accent-primary)/15 px-2 py-0.5 text-xs font-semibold tabular-nums text-(--accent-primary)">{total}</span>
+                  <h2 className="truncate text-[17px] font-semibold tracking-tight text-(--text-primary)">{section.name}</h2>
+                  <span className="shrink-0 text-[15px] font-semibold tabular-nums text-(--text-secondary)">{total}</span>
                 </button>
                 {canAdd && (
                   <button
@@ -212,7 +212,7 @@ export const AssignmentColumns: React.FC<AssignmentColumnsProps & { children?: R
                 )}
               </div>
               {open && (
-                <div className={`${columnsClass} gap-3 w-full`}>
+                <div className={`${columnsClass} gap-2.5 w-full`}>
                   {columns.map(column => renderColumn(column))}
                 </div>
               )}
@@ -226,7 +226,7 @@ export const AssignmentColumns: React.FC<AssignmentColumnsProps & { children?: R
 
   return (
     <div className="flex flex-col justify-center w-full">
-      <div className={`${columnsClass} gap-3 w-full`}>
+      <div className={`${columnsClass} gap-2.5 w-full`}>
         {fixedColumns.map(column => renderColumn(column))}
       </div>
       {children && (

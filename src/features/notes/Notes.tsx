@@ -306,9 +306,10 @@ const Notes: React.FC = () => {
       </Helmet>
       <React.Fragment>
         {isDesktop ? (
-          /* Obsidian-style two-pane layout: file tree left, editor right */
-          <div className="flex h-[calc(100dvh-var(--navbar-h)-var(--demo-banner-h,0px))] w-full overflow-hidden">
-            <aside className="relative h-full shrink-0 border-r border-(--border-primary)" style={{ width: sidebarWidth }}>
+          /* Two cards like the rest of the new UI: file tree card left, editor card right; same
+             margins as the other pages (gutter + content inset, card gap at the bottom) */
+          <div className="flex h-[calc(100dvh_-_var(--navbar-h)_-_var(--demo-banner-h,0px))] w-full gap-2.5 overflow-hidden px-[calc(1px_+_var(--content-inset))] pb-2.5">
+            <aside className="relative h-full shrink-0 overflow-hidden rounded-3xl border border-(--text-primary)/15" style={{ width: sidebarWidth }}>
               <NotesSidepanel
                 notes={notesToShow}
                 loading={loading}
@@ -323,10 +324,10 @@ const Notes: React.FC = () => {
                 aria-orientation="vertical"
                 aria-label="Resize sidebar"
                 onMouseDown={startResize}
-                className="absolute -right-1 top-0 z-10 h-full w-2 cursor-col-resize"
+                className="absolute -right-0.5 top-0 z-10 h-full w-2 cursor-col-resize"
               />
             </aside>
-            <main className="h-full min-w-0 flex-1 overflow-hidden">
+            <main className="h-full min-w-0 flex-1 overflow-hidden rounded-3xl border border-(--text-primary)/15">
               {selectedNote ? (
                 <NoteView
                   key={selectedNote.id}
@@ -340,13 +341,13 @@ const Notes: React.FC = () => {
                 />
               ) : (
                 <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center">
-                  <FileText className="h-12 w-12 text-(--accent-primary) opacity-60" />
-                  <p className="text-sm text-(--text-secondary)">
+                  <FileText className="h-10 w-10 text-(--text-secondary)/60" />
+                  <p className="text-[17px] font-semibold tracking-tight text-(--text-secondary)">
                     {notesToShow.length === 0 ? t('notes.emptyDesc') : t('notes.selectNote', { defaultValue: 'Select a note from the sidebar' })}
                   </p>
                   <button
                     onClick={() => openCreate()}
-                    className="inline-flex items-center gap-2 rounded-xl border-ui border-(--accent-primary) px-4 py-2 text-sm font-semibold text-(--accent-primary)"
+                    className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-[17px] font-semibold tracking-tight text-(--accent-primary)"
                   >
                     <Plus size={16} />
                     {t('notes.newNote')}
@@ -358,7 +359,8 @@ const Notes: React.FC = () => {
         ) : (
         <div className="w-full relative">
         {/* Main Content Container */}
-        <div className="h-[calc(100dvh-var(--navbar-h)-var(--demo-banner-h,0px))] w-full overflow-hidden">
+        <div className="h-[calc(100dvh_-_var(--navbar-h)_-_var(--demo-banner-h,0px))] w-full px-[calc(1px_+_var(--content-inset))] pb-2.5">
+        <div className="h-full w-full overflow-hidden rounded-3xl border border-(--text-primary)/15">
           {selectedNote ? (
             <NoteView
               note={selectedNote}
@@ -384,6 +386,7 @@ const Notes: React.FC = () => {
               />
             </div>
           )}
+        </div>
         </div>
       </div>
         )}
