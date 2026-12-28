@@ -128,14 +128,24 @@ const FloatingFooter: React.FC<FloatingFooterProps> = ({
 
   const showSessionTimer = studyState.isRunning || studyTime > 0;
 
+  // Pages leave this much room at the bottom (island height + its offset + a gap), so the island
+  // never covers their content; removed when the island unmounts.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty('--footer-h', '4.25rem');
+    return () => root.style.removeProperty('--footer-h');
+  }, []);
+
   return (
     <>
-      <div className="fixed bottom-3 left-1/2 transform -translate-x-1/2 z-9999 max-w-[calc(100%-1rem)]">
-        <div className="flex items-center gap-2 px-3 py-2 rounded-full border-ui border-(--border-primary)/70 bg-(--bg-primary)/70 backdrop-blur-md shadow-[0_12px_30px_rgba(15,23,42,0.35)] text-(--text-secondary)">
+      {/* Floating island (rework): page-coloured pill, thin gray border, 17px semibold. Pages keep
+          --footer-h free at the bottom, so it never sits over their content. */}
+      <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-9999 max-w-[calc(100%-1rem)]">
+        <div className="flex h-12 items-center gap-1 rounded-full border border-(--text-primary)/15 bg-(--bg-primary) px-2 text-[15px] font-semibold tracking-tight text-(--text-secondary) shadow-xl shadow-black/30">
           {/* Workspace selector with task badge */}
           <button
             onClick={() => setShowWorkspaceMenu(prev => !prev)}
-            className="flex items-center gap-2 hover:text-(--text-primary) transition-colors"
+            className="flex h-9 items-center gap-2 rounded-full px-3 hover:bg-(--text-primary)/6 hover:text-(--text-primary)"
             aria-label={`Workspace selector. Current workspace: ${activeWorkspace?.name || 'None'}. Click to open workspace selector.`}
             aria-expanded={showWorkspaceMenu}
             title={activeWorkspace?.name || 'Select Workspace'}
@@ -144,17 +154,17 @@ const FloatingFooter: React.FC<FloatingFooterProps> = ({
               const IconComp = iconOptions[activeWorkspace?.icon || 'Briefcase'] || Briefcase;
               return <IconComp className="w-4 h-4" />;
             })()}
-            <span className="hidden sm:inline text-sm font-medium">
+            <span className="hidden sm:inline">
               {activeWorkspace?.name || 'Select Workspace'}
             </span>
-            <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showWorkspaceMenu ? 'rotate-180' : ''}`} />
+            <ChevronDown className={`w-3.5 h-3.5 ${showWorkspaceMenu ? 'rotate-180' : ''}`} />
           </button>
 
           {/* Members + invite: always one click away (on "All" it lets you pick or create one) */}
           {currentUserId && (
             <button
               onClick={() => setShowMembersModal(true)}
-              className="flex items-center gap-1.5 pl-1 pr-1.5 py-0.5 rounded-full hover:bg-(--bg-secondary) hover:text-(--text-primary) transition-colors"
+              className="flex items-center gap-1.5 pl-1 pr-1.5 py-0.5 rounded-full hover:bg-(--text-primary)/6 hover:text-(--text-primary)"
               aria-label={t('sharing.membersButton')}
               title={t('sharing.membersButton')}
             >
@@ -178,18 +188,18 @@ const FloatingFooter: React.FC<FloatingFooterProps> = ({
               )}
               <UserPlus className="w-4 h-4" />
               {otherMembers.length === 0 && (
-                <span className="hidden md:inline text-xs font-medium">{t('sharing.invite')}</span>
+                <span className="hidden md:inline">{t('sharing.invite')}</span>
               )}
             </button>
           )}
 
-          <span className="w-px h-4 bg-(--border-primary)" aria-hidden="true" />
+          <span className="mx-1 h-5 w-px bg-(--text-primary)/12" aria-hidden="true" />
 
           <a
             href="https://discord.gg/8sRswbPQQm"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center justify-center w-7 h-7 rounded-full hover:bg-(--bg-secondary) hover:text-(--text-primary) transition-colors"
+            className="flex items-center justify-center size-9 rounded-full hover:bg-(--text-primary)/6 hover:text-(--text-primary)"
             aria-label="Discord"
           >
             <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" aria-hidden="true">
@@ -202,26 +212,26 @@ const FloatingFooter: React.FC<FloatingFooterProps> = ({
             href="https://github.com/rickypcyt/unitracker"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center justify-center w-7 h-7 rounded-full hover:bg-(--bg-secondary) hover:text-(--text-primary) transition-colors"
+            className="flex items-center justify-center size-9 rounded-full hover:bg-(--text-primary)/6 hover:text-(--text-primary)"
             aria-label="GitHub"
           >
             <Github className="w-4 h-4" />
           </a>
 
-          <span className="w-px h-4 bg-(--border-primary)" aria-hidden="true" />
+          <span className="mx-1 h-5 w-px bg-(--text-primary)/12" aria-hidden="true" />
 
           {/* Active Session Timer */}
           {showSessionTimer && (
             <>
-              <span className="w-px h-4 bg-(--border-primary)" aria-hidden="true" />
+              <span className="mx-1 h-5 w-px bg-(--text-primary)/12" aria-hidden="true" />
               <button
                 onClick={() => navigateTo('session')}
-                className="flex items-center gap-1.5 px-2 py-0.5 rounded-full hover:bg-(--bg-secondary) hover:text-(--text-primary) transition-colors"
+                className="flex items-center gap-1.5 px-2 py-0.5 rounded-full hover:bg-(--text-primary)/6 hover:text-(--text-primary)"
                 aria-label="Active study session"
                 title="Go to study session"
               >
-                <span className={`w-2 h-2 rounded-full ${studyState.isRunning ? 'bg-emerald-500 animate-pulse' : 'bg-(--text-secondary)'}`} />
-                <span className="text-xs font-mono tabular-nums text-(--text-primary)">
+                <span className={`w-2 h-2 rounded-full ${studyState.isRunning ? 'bg-emerald-500' : 'bg-(--text-secondary)'}`} />
+                <span className="tabular-nums text-(--text-primary)">
                   {formatHMS(studyTime)}
                 </span>
               </button>
@@ -232,23 +242,23 @@ const FloatingFooter: React.FC<FloatingFooterProps> = ({
           {/* Theme Toggle */}
           <button
             onClick={toggleTheme}
-            className="flex items-center justify-center w-7 h-7 rounded-full hover:bg-(--bg-secondary) hover:text-(--text-primary) transition-colors"
+            className="flex items-center justify-center size-9 rounded-full hover:bg-(--text-primary)/6 hover:text-(--text-primary)"
             aria-label="Toggle theme"
             title="Toggle theme"
           >
             {currentTheme === 'dark' ? (
-              <svg key="sun" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 text-amber-400 animate-theme-icon"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>
+              <svg key="sun" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 text-amber-400"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>
             ) : (
-              <Moon key="moon" className="w-4 h-4 animate-theme-icon" />
+              <Moon key="moon" className="w-4 h-4" />
             )}
           </button>
 
-          <span className="w-px h-4 bg-(--border-primary)" aria-hidden="true" />
+          <span className="mx-1 h-5 w-px bg-(--text-primary)/12" aria-hidden="true" />
 
           {/* Quick Add Task */}
           <button
             onClick={handleQuickAddTask}
-            className="flex items-center gap-1 h-7 px-2.5 rounded-full text-sm font-medium whitespace-nowrap hover:bg-(--bg-secondary) hover:text-(--accent-primary) transition-colors"
+            className="flex h-9 items-center gap-1 whitespace-nowrap rounded-full px-3 text-(--accent-primary) hover:bg-(--text-primary)/6"
             aria-label="Add task"
             title="Add task"
           >
@@ -265,8 +275,8 @@ const FloatingFooter: React.FC<FloatingFooterProps> = ({
             className="fixed inset-0 z-9998"
             onClick={() => setShowWorkspaceMenu(false)}
           />
-          <div className="fixed bottom-17 left-1/2 -translate-x-1/2 z-9999 w-64 max-w-[calc(100vw-2rem)] rounded-xl border-ui border-(--border-primary) bg-(--bg-primary) shadow-xl overflow-hidden">
-            <div className="max-h-64 overflow-y-auto py-1">
+          <div className="fixed bottom-[4.5rem] left-1/2 -translate-x-1/2 z-9999 w-64 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-(--text-primary)/12 bg-(--bg-primary)/95 p-1.5 shadow-2xl shadow-black/30 backdrop-blur-xl">
+            <div className="max-h-64 overflow-y-auto">
               {[{
                 id: 'all',
                 name: 'All',
@@ -283,16 +293,16 @@ const FloatingFooter: React.FC<FloatingFooterProps> = ({
                       try { localStorage.setItem('activeWorkspaceId', ws.id.toString()); } catch {}
                       onSelectWorkspace?.(ws);
                     }}
-                    className={`w-full flex items-center gap-2.5 px-3 py-2 text-left transition-colors ${
+                    className={`w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-left ${
                       isActive
-                        ? 'bg-(--accent-primary)/10 text-(--accent-primary)'
-                        : 'text-(--text-primary) hover:bg-(--bg-secondary)'
+                        ? 'text-(--accent-primary)'
+                        : 'text-(--text-primary) hover:bg-(--text-primary)/6'
                     }`}
                   >
                     <IconComp className={`w-4 h-4 shrink-0 ${isActive ? 'text-(--accent-primary)' : 'text-(--text-secondary)'}`} />
-                    <span className="flex-1 min-w-0 truncate text-sm font-medium">{ws.name}</span>
+                    <span className="flex-1 min-w-0 truncate text-[15px] font-semibold tracking-tight">{ws.name}</span>
                     {(ws.taskCount ?? 0) > 0 && (
-                      <span className="text-xs text-(--text-secondary)">{ws.taskCount}</span>
+                      <span className="text-[13px] font-semibold text-(--text-secondary)">{ws.taskCount}</span>
                     )}
                     {isActive && <Check className="w-4 h-4 shrink-0 text-(--accent-primary)" />}
                   </button>
@@ -304,7 +314,7 @@ const FloatingFooter: React.FC<FloatingFooterProps> = ({
                 setShowWorkspaceMenu(false);
                 setShowWorkspaceModal(true);
               }}
-              className="w-full flex items-center gap-2.5 px-3 py-2.5 border-t border-(--border-primary) text-sm font-medium text-(--text-secondary) hover:text-(--text-primary) hover:bg-(--bg-secondary) transition-colors"
+              className="mt-1 w-full flex items-center gap-2.5 rounded-xl border-t border-(--text-primary)/10 px-3 py-2.5 text-[15px] font-semibold tracking-tight text-(--text-secondary) hover:text-(--text-primary) hover:bg-(--text-primary)/6"
             >
               <Settings2 className="w-4 h-4" />
               Manage workspaces

@@ -308,7 +308,7 @@ const Notes: React.FC = () => {
         {isDesktop ? (
           /* Two cards like the rest of the new UI: file tree card left, editor card right; same
              margins as the other pages (gutter + content inset, card gap at the bottom) */
-          <div className="flex h-[calc(100dvh_-_var(--navbar-h)_-_var(--demo-banner-h,0px))] w-full gap-2.5 overflow-hidden px-[calc(1px_+_var(--content-inset))] pb-2.5">
+          <div className="flex h-[calc(100dvh_-_var(--navbar-h)_-_var(--demo-banner-h,0px)_-_var(--footer-h,0px))] w-full gap-2.5 overflow-hidden px-[calc(1px_+_var(--content-inset))] pb-2.5">
             <aside className="relative h-full shrink-0 overflow-hidden rounded-3xl border border-(--text-primary)/15" style={{ width: sidebarWidth }}>
               <NotesSidepanel
                 notes={notesToShow}
@@ -359,7 +359,7 @@ const Notes: React.FC = () => {
         ) : (
         <div className="w-full relative">
         {/* Main Content Container */}
-        <div className="h-[calc(100dvh_-_var(--navbar-h)_-_var(--demo-banner-h,0px))] w-full px-[calc(1px_+_var(--content-inset))] pb-2.5">
+        <div className="h-[calc(100dvh_-_var(--navbar-h)_-_var(--demo-banner-h,0px)_-_var(--footer-h,0px))] w-full px-[calc(1px_+_var(--content-inset))] pb-2.5">
         <div className="h-full w-full overflow-hidden rounded-3xl border border-(--text-primary)/15">
           {selectedNote ? (
             <NoteView

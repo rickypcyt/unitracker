@@ -222,7 +222,7 @@ const TasksPage = memo(() => {
 
       <KanbanBoard columnCount={columnCount} />
       {/* Floating bar, bottom-left: "+ Add task", then the column count (Completed tasks sits bottom-right) */}
-      <div className="fixed bottom-20 left-3 z-50 flex flex-row items-center gap-2 sm:bottom-6 sm:left-6">
+      <div className="fixed bottom-[calc(5rem+var(--footer-h,0px))] left-3 z-50 flex flex-row items-center gap-2 sm:bottom-[calc(1.5rem+var(--footer-h,0px))] sm:left-6">
         <button
           data-tour="add-task"
           onClick={handleAddTask}

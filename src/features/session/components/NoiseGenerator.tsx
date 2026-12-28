@@ -34,32 +34,34 @@ interface SoundControlProps {
   index: number;
 }
 
-// Each sound always wears its own color: a soft tint when idle, a stronger one while playing.
+// Each tile is plain black (the page background, no tint) with the usual thin gray border
+// (the same while playing); the sound's own colour, a strong one rather than a pastel,
+// goes only on the icon, the volume bar and the percentage.
 const SOUND_THEMES = {
   brown: {
-    tile: "bg-[#9a6b47]/12 hover:bg-[#9a6b47]/18",
-    border: "border-[#9a6b47]/40",
-    tileActive: "bg-[#9a6b47]/28",
-    iconText: "text-[#8a5a36] dark:text-[#c9a07a]",
-    badgeText: "text-[#8a5a36] dark:text-[#c9a07a]",
-    thumb: "bg-[#9a6b47] dark:bg-[#b88760]",
-    track: "bg-[#9a6b47]/20",
+    tile: "bg-(--bg-primary) hover:bg-(--text-primary)/4",
+    border: "border-(--text-primary)/15",
+    tileActive: "bg-(--bg-primary)",
+    iconText: "text-[#b5651d]",
+    badgeText: "text-[#b5651d]",
+    thumb: "bg-[#b5651d]",
+    track: "bg-[#b5651d]/20",
   },
   rain: {
-    tile: "bg-blue-500/12 hover:bg-blue-500/18",
-    border: "border-blue-500/40",
-    tileActive: "bg-blue-500/28",
-    iconText: "text-blue-600 dark:text-blue-400",
-    badgeText: "text-blue-600 dark:text-blue-400",
+    tile: "bg-(--bg-primary) hover:bg-(--text-primary)/4",
+    border: "border-(--text-primary)/15",
+    tileActive: "bg-(--bg-primary)",
+    iconText: "text-blue-500",
+    badgeText: "text-blue-500",
     thumb: "bg-blue-500",
     track: "bg-blue-500/20",
   },
   ocean: {
-    tile: "bg-cyan-500/12 hover:bg-cyan-500/18",
-    border: "border-cyan-500/40",
-    tileActive: "bg-cyan-500/28",
-    iconText: "text-cyan-600 dark:text-cyan-400",
-    badgeText: "text-cyan-600 dark:text-cyan-400",
+    tile: "bg-(--bg-primary) hover:bg-(--text-primary)/4",
+    border: "border-(--text-primary)/15",
+    tileActive: "bg-(--bg-primary)",
+    iconText: "text-cyan-500",
+    badgeText: "text-cyan-500",
     thumb: "bg-cyan-500",
     track: "bg-cyan-500/20",
   },
@@ -170,8 +172,8 @@ export default function NoiseGenerator() {
 
 
   return (
-    // One card holding the three sound tiles (same card as the rest of the session page)
-    <div className="w-full flex flex-col rounded-3xl border border-(--text-primary)/15 p-2.5 dark:bg-black">
+    // The three sound tiles on their own, no outer card
+    <div className="w-full flex flex-col">
       {/* Sound controls */}
       <div
         className="noise-list flex flex-col gap-2"

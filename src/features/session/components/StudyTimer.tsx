@@ -1,4 +1,5 @@
-import { Check, Clock, Flag, Pause, PictureInPicture, Play, RotateCcw, X } from "lucide-react";
+import { Check, Clock, Flag, Focus, Pause, PictureInPicture, Play, RotateCcw, X } from "lucide-react";
+import { useNavigation } from "@/shared/context/NavigationContext";
 import TimerPanelHeader, { timerHeaderBtnAccent } from "@/features/session/components/TimerPanelHeader";
 import { MINI_PLAYER_OPEN_EVENT } from "@/features/session/studyTimerRemote";
 import { createPortal } from "react-dom";
@@ -163,6 +164,7 @@ const StudyTimer = ({
   showMiniPlayerButton = false
 }: StudyTimerProps) => {
   const { t } = useTranslation();
+  const { navigateTo } = useNavigation();
   const {
     isLoggedIn
   } = useAuth();
@@ -1319,11 +1321,11 @@ const StudyTimer = ({
             aria-label={currentSessionId ? t("session.studyTimer.resumeTimer") : t("session.studyTimer.startNewSession")}
             title={currentSessionId ? t("session.studyTimer.resumeTimer") : t("session.studyTimer.startNewSession")}
           >
-            <Play size={24} fill="currentColor" className="ml-0.5" />
+            <Play size={30} strokeWidth={1.75} className="ml-1" />
           </button>
         ) : (
           <button onClick={() => pause()} className="timer-ctrl-btn timer-ctrl-btn-primary shrink-0" aria-label={t("session.studyTimer.pauseTimer")} title={t("session.studyTimer.pauseTimer")}>
-            <Pause size={24} fill="currentColor" />
+            <Pause size={30} strokeWidth={1.75} />
           </button>
         ))}
         <div className="flex gap-1 shrink-0">
@@ -1334,6 +1336,20 @@ const StudyTimer = ({
           ))}
         </div>
       </div>}
+
+      {/* Footer of the card: a full-width "Focus mode" bar, so entering it is one obvious tap
+          while a session is on (stretches edge to edge over the panel's padding) */}
+      {!hideControls && currentSessionId && (
+        <button
+          type="button"
+          onClick={() => navigateTo("focusWidget")}
+          className="-mx-3 -mb-4 mt-1 flex shrink-0 items-center justify-center gap-2 border-t border-(--text-primary)/15 py-3 text-[17px] font-semibold tracking-tight text-(--accent-primary) hover:bg-(--accent-primary)/8"
+          title="Full screen with just your session's time"
+        >
+          <Focus size={18} />
+          Enter focus mode
+        </button>
+      )}
 
       {/* Modals */}
       <SessionsModal isOpen={modalStates.isSessionsModalOpen} onClose={() => updateModal("isSessionsModalOpen", false)} onSessionSelected={handleSessionSelected} onFinishAllSessions={handleFinishAllSessions} onStartNewSession={handleStartNewSession} />

@@ -55,7 +55,7 @@ export const CompletedTasksSection: React.FC<CompletedTasksSectionProps> = ({
   return (
     /* Floating island, bottom-right (the Add task / columns pills sit bottom-left). Collapsed it's a
        pill like them; opened, the list grows upward, grouped by month. */
-    <div className="fixed z-40 bottom-36 left-3 right-3 sm:bottom-6 sm:left-auto sm:right-6 sm:w-[26rem]">
+    <div className="fixed z-40 bottom-[calc(9rem+var(--footer-h,0px))] left-3 right-3 sm:bottom-[calc(1.5rem+var(--footer-h,0px))] sm:left-auto sm:right-6 sm:w-[26rem]">
       <div className={`w-full overflow-hidden border border-(--text-primary)/15 bg-(--bg-primary) shadow-xl shadow-black/30 ${showCompleted ? 'rounded-3xl' : 'rounded-[1.75rem]'}`}>
         {showCompleted && (
           <div className="hide-scrollbar max-h-[55vh] overflow-y-auto px-2 pt-2">

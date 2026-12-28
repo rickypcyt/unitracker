@@ -342,7 +342,7 @@ const HabitsPage = memo(() => {
       </Helmet>
       {/* Same look as the session page: 1px gutters + content inset, gray cards with a thin
           border and big radius, colored tiles per item, no fills on buttons, no animations */}
-      <div className="flex w-full flex-col px-(--content-inset) pb-24 sm:pb-8 lg:h-[calc(100dvh_-_var(--navbar-h)_-_var(--demo-banner-h,0px)_-_1px_-_1.5rem)] lg:pb-0">
+      <div className="flex w-full flex-col px-(--content-inset) pb-24 sm:pb-8 lg:h-[calc(100dvh_-_var(--navbar-h)_-_var(--demo-banner-h,0px)_-_var(--footer-h,0px)_-_1px_-_1.5rem)] lg:pb-0">
       {/* Weekly content */}
       {displayHabits.length === 0 ? (
         <EmptyState

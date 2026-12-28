@@ -1005,9 +1005,9 @@ const Countdown: React.FC<CountdownProps> = ({
           </div>
           <div className="flex items-center gap-1 shrink-0">
             {isCountdownRunning ? <button onClick={() => handlePlayPause()} className="timer-ctrl-btn timer-ctrl-btn-countdown" aria-label="Pause countdown">
-                <Pause size={24} fill="currentColor" />
+                <Pause size={30} strokeWidth={1.75} />
               </button> : <button onClick={() => handlePlayPause()} disabled={calculateSeconds(baselineTimeRef.current) === 0} className="timer-ctrl-btn timer-ctrl-btn-countdown" aria-label="Start countdown">
-                <Play size={24} fill="currentColor" className="ml-0.5" />
+                <Play size={30} strokeWidth={1.75} className="ml-1" />
               </button>}
           </div>
           <div className="flex gap-1 shrink-0">

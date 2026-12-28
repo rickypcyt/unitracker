@@ -1365,9 +1365,9 @@ const Pomodoro: React.FC<PomodoroProps> = ({ hideHeader = false, hideControls = 
             </div>
             <div className="flex items-center gap-1 shrink-0">
               {!isPomodoroRunning ? <button onClick={() => handleStart()} className="timer-ctrl-btn timer-ctrl-btn-pomo" aria-label="Start timer">
-                  <Play size={24} fill="currentColor" className="ml-0.5" />
+                  <Play size={30} strokeWidth={1.75} className="ml-1" />
                 </button> : <button onClick={() => handleStop()} className="timer-ctrl-btn timer-ctrl-btn-pomo" aria-label="Pause timer">
-                  <Pause size={24} fill="currentColor" />
+                  <Pause size={30} strokeWidth={1.75} />
                 </button>}
             </div>
             <div className="flex gap-1 shrink-0">

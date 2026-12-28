@@ -65,7 +65,7 @@ const StatsPage = memo(() => {
       </Helmet>
       {/* One screen on desktop, no page scroll: overview strip on top, then charts | leaderboard
           sharing the rest of the height. Phones and tablets stack and scroll as usual. */}
-      <div className="flex w-full flex-col gap-2.5 px-(--content-inset) pb-[calc(8rem+env(safe-area-inset-bottom))] lg:h-[calc(100dvh_-_var(--navbar-h)_-_var(--demo-banner-h,0px)_-_1px_-_1.5rem)] lg:overflow-hidden lg:pb-0">
+      <div className="flex w-full flex-col gap-2.5 px-(--content-inset) pb-[calc(8rem+env(safe-area-inset-bottom))] lg:h-[calc(100dvh_-_var(--navbar-h)_-_var(--demo-banner-h,0px)_-_var(--footer-h,0px)_-_1px_-_1.5rem)] lg:overflow-hidden lg:pb-0">
         <Statistics />
         <div className="grid gap-2.5 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
           <StatsChartsPanel />

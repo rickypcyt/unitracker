@@ -416,6 +416,24 @@ const fallbackResume = (): void => {
  * Returns the requested action, or "none" when there is no session to resume —
  * the caller should send the user to the session page in that case.
  */
+/**
+ * Add or take away time from the running / paused session (±seconds), the same as StudyTimer's
+ * -10 / -5 / +5 / +10 buttons. Works without StudyTimer mounted (writes the stored state); the
+ * synced Pomodoro / countdown follow because they're derived from the study time.
+ */
+export const adjustStudyTime = (adjustment: number): void => {
+  const s = readStudyTimerSnapshot();
+  if (s.sessionStatus === "inactive") return;
+  const now = Date.now();
+  if (s.isRunning && s.lastStart !== null) {
+    const elapsed = s.timeAtStart + (now - s.lastStart) / 1000;
+    writeStudyTimerSnapshot({ ...s, timeAtStart: Math.max(0, elapsed + adjustment), lastStart: now });
+  } else {
+    const time = Math.max(0, s.time + adjustment);
+    writeStudyTimerSnapshot({ ...s, time, timeAtStart: time });
+  }
+};
+
 export const requestToggleStudyTimer = (): "pause" | "play" | "none" => {
   const s = readStudyTimerSnapshot();
   if (s.isRunning) {

@@ -123,7 +123,7 @@ const SessionPage = memo(() => {
   //   row height, so calendar and noise are the same square size; every other block is
   //   absolute in its cell (fills it, scrolls inside). Pending tasks spans both rows.
   const timersMonthRow = (
-    <div className={`${SESSION_NOISE_ONLY ? "session-noise-only " : ""}grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-5 lg:grid-rows-[auto_minmax(0,1fr)] lg:h-[calc(100dvh_-_var(--navbar-h)_-_var(--demo-banner-h,0px)_-_1px)] lg:min-h-176 gap-4 items-stretch`}>
+    <div className={`${SESSION_NOISE_ONLY ? "session-noise-only " : ""}grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-5 lg:grid-rows-[auto_minmax(0,1fr)] lg:h-[calc(100dvh_-_var(--navbar-h)_-_var(--demo-banner-h,0px)_-_var(--footer-h,0px)_-_1px)] lg:min-h-176 gap-4 items-stretch`}>
       {/* Timers: full width on md, the middle two columns on lg; on 2xl the cards are placed directly in this grid (row 1, cols 2-4) */}
       {/* In noise-only mode the wrapper stays a real box (no 2xl:contents) so CSS can place it */}
       <div className={`session-timers-cell min-w-0 order-1 md:col-span-2 lg:col-start-2 lg:row-start-1 ${SESSION_NOISE_ONLY ? "" : "2xl:contents"}`}>

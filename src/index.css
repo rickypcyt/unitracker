@@ -1628,23 +1628,24 @@
   gap: 0.375rem;
   padding: 0 0.25rem;
   margin-bottom: 0.5rem;
-  font-size: 0.75rem;
+  /* Same type as the noise generator's sound names: 17px semibold, tight, primary text; the
+     icon keeps the timer's color */
+  font-size: 17px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--accent-primary);
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
   width: 100%;
 }
 
-.timer-panel-label-study {
+.timer-panel-label-study > svg {
   color: var(--accent-primary);
 }
 
-.timer-panel-label-pomo {
+.timer-panel-label-pomo > svg {
   color: #ef4444;
 }
 
-.timer-panel-label-countdown {
+.timer-panel-label-countdown > svg {
   color: #22c55e;
 }
 
@@ -2937,7 +2938,15 @@ input.no-spinners {
 }
 .timer-card .timer-ring span.font-mono,
 .timer-card .timer-ring .countdown-time-input {
-  font-size: calc(var(--ring) * 0.125);
+  font-size: calc(var(--ring) * 0.14);
+}
+/* Ring digits in the app's sans (like the noise generator), semibold and tight, not monospace */
+.timer-ring span.font-mono,
+.timer-ring .countdown-time-input {
+  font-family: inherit !important;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
 }
 .timer-card .timer-ring .countdown-time-input {
   width: 1.3em;
@@ -3118,28 +3127,25 @@ input.no-spinners {
   padding-top: 0; /* no gap under the navbar */
 }
 
-/* The three timers (Pomodoro, study, countdown) as three separate cards side by side, same
-   gap as the rest of the page, each the neutral card (no gray fill, thin gray border, rounded).
+/* The three timers (Pomodoro, study, countdown) in ONE card: each is a section, separated by a
+   thin line; the outer card has the thin gray border and the rounded corners, no gray fill.
    On lg exactly as tall as the calendar square. */
 .session-noise-only > .session-timers-cell [data-tour="session-timer"] > div:not(.hidden) > .grid {
-  gap: 1rem !important;
+  gap: 0 !important;
   align-items: stretch !important;
+  border: 1px solid color-mix(in srgb, var(--text-primary) 15%, transparent);
+  border-radius: 1.5rem;
+  overflow: hidden;
+  background-color: var(--bg-primary);
 }
 .session-noise-only > .session-timers-cell .grid > .timer-panel {
   aspect-ratio: auto !important;
   min-height: 0;
-  border-radius: 1.5rem;
-  border: 1px solid color-mix(in srgb, var(--text-primary) 15%, transparent);
+  border: 0;
+  border-radius: 0;
 }
-/* Study card's title is the running session's name: normal case, readable */
-.session-noise-only > .session-timers-cell .timer-panel-study .timer-panel-label {
-  color: var(--text-primary);
-  font-size: 15px;
-  letter-spacing: -0.01em;
-  text-transform: none;
-}
-.session-noise-only > .session-timers-cell .timer-panel-study .timer-panel-label > svg {
-  color: var(--accent-primary);
+.session-noise-only > .session-timers-cell .grid > .timer-panel + .timer-panel {
+  border-left: 1px solid color-mix(in srgb, var(--text-primary) 15%, transparent);
 }
 
 @media (min-width: 768px) {
@@ -3205,11 +3211,11 @@ input.no-spinners {
     --side: clamp(18rem, 26vw, 25rem);
     /* Two rows of exactly the same height that fill the screen (no empty gaps): calendar,
        scratchpad on top; noise, timer at the bottom. --sq is that row height. */
-    --sq: calc((100dvh - var(--navbar-h) - var(--demo-banner-h, 0px) - 1px - var(--content-inset) - 0.625rem) / 2);
+    --sq: calc((100dvh - var(--navbar-h) - var(--demo-banner-h, 0px) - var(--footer-h, 0px) - 1px - var(--content-inset) - 0.625rem) / 2);
     grid-template-columns: minmax(0, var(--side)) minmax(0, 1fr) minmax(0, var(--side)) !important;
     grid-template-rows: var(--sq) var(--sq) !important;
     /* Exactly the screen below the navbar: the page never scrolls, the navbar stays put */
-    height: calc(100dvh - var(--navbar-h) - var(--demo-banner-h, 0px) - 1px) !important;
+    height: calc(100dvh - var(--navbar-h) - var(--demo-banner-h, 0px) - var(--footer-h, 0px) - 1px) !important;
     min-height: 0 !important;
     overflow: hidden;
   }
@@ -3334,4 +3340,22 @@ input.no-spinners {
 }
 @media (prefers-reduced-motion: reduce) {
   .greeter-name { animation: none; }
+}
+
+/* Focus mode sounds menu: minimal volume line with a small white dot */
+.focus-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: #fff;
+  border: 0;
+}
+.focus-range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: #fff;
+  border: 0;
 }
