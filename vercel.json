@@ -1,4 +1,7 @@
 {
+  "crons": [
+    { "path": "/api/weekly-summary", "schedule": "0 17 * * 0,1,2" }
+  ],
   "rewrites": [
     {
       "source": "/((?:login|terms|privacy|app|session|tasks|analytics|stats|habits|notes|focus|focusWidget|admin)/?)",

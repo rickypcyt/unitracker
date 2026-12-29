@@ -1,10 +1,11 @@
 import { usePersistentState } from '@/shared/hooks/usePersistentState';
-import { BookOpen, Briefcase, Check, ChevronDown, Coffee, FolderOpen, Gamepad2, Heart, Home, Moon, Music, Plane, Plus, Settings2, ShoppingBag, Smartphone, Star, Target, Trophy, Umbrella, User, UserPlus, Users, Wifi, Workflow, Zap } from 'lucide-react';
+import { BookOpen, Briefcase, Check, ChevronDown, Coffee, FolderOpen, Gamepad2, Heart, Home, MessageSquare, Moon, Music, Plane, Plus, Settings2, ShoppingBag, Smartphone, Star, Target, Trophy, Umbrella, User, UserPlus, Users, Wifi, Workflow, Zap } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Github } from 'lucide-react';
 import { Workspace } from '@/types/workspace';
+import FeedbackModal from '@/features/feedback/FeedbackModal';
 import WorkspaceModal from '@/features/workspaces/modals/WorkspaceModal';
 import WorkspaceMembersModal, { MemberAvatar } from '@/features/workspaces/modals/WorkspaceMembersModal';
 import { WorkspaceInviteService, type WorkspaceMember } from '@/services/WorkspaceService';
@@ -71,6 +72,7 @@ const FloatingFooter: React.FC<FloatingFooterProps> = ({
   const { t } = useTranslation();
   const [showMembersModal, setShowMembersModal] = usePersistentState('footer:membersModal', false);
   const [members, setMembers] = useState<WorkspaceMember[]>([]);
+  const [showFeedback, setShowFeedback] = useState(false);
 
   // Sharing only applies to a real workspace (not the synthetic "All") of a signed-in user.
   const shareableWorkspace = currentUserId && activeWorkspace && activeWorkspace.id !== 'all' && !activeWorkspace.isAll
@@ -195,6 +197,17 @@ const FloatingFooter: React.FC<FloatingFooterProps> = ({
 
           <span className="mx-1 h-5 w-px bg-(--text-primary)/12" aria-hidden="true" />
 
+          {currentUserId && (
+            <button
+              onClick={() => setShowFeedback(true)}
+              className="flex items-center justify-center size-9 rounded-full hover:bg-(--text-primary)/6 hover:text-(--text-primary)"
+              aria-label={t('feedback.button')}
+              title={t('feedback.button')}
+            >
+              <MessageSquare className="w-4 h-4" />
+            </button>
+          )}
+
           <a
             href="https://discord.gg/8sRswbPQQm"
             target="_blank"
@@ -212,7 +225,7 @@ const FloatingFooter: React.FC<FloatingFooterProps> = ({
             href="https://github.com/rickypcyt/unitracker"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center justify-center size-9 rounded-full hover:bg-(--text-primary)/6 hover:text-(--text-primary)"
+            className={`${currentUserId ? 'hidden sm:flex' : 'flex'} items-center justify-center size-9 rounded-full hover:bg-(--text-primary)/6 hover:text-(--text-primary)`}
             aria-label="GitHub"
           >
             <Github className="w-4 h-4" />
@@ -358,6 +371,7 @@ const FloatingFooter: React.FC<FloatingFooterProps> = ({
           {...(onCreateWorkspace && { onWorkspaceCreated: onCreateWorkspace })}
         />
       )}
+      {currentUserId && <FeedbackModal isOpen={showFeedback} onClose={() => setShowFeedback(false)} />}
       {modals}
     </>
   );

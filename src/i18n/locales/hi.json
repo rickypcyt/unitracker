@@ -49,7 +49,7 @@
       },
       "free": {
         "title": "Open source",
-        "desc": "No ads. MIT license के तहत open source, कोई भी code देख सकता है।"
+        "desc": "No ads. AGPL license के तहत open source, कोई भी code देख सकता है।"
       },
       "light": {
         "title": "Phone पर हल्का",
@@ -66,7 +66,7 @@
       "items": [
         {
           "q": "क्या UniTracker open source है?",
-          "a": "हाँ। Code GitHub पर MIT license के तहत public है, और app में कोई ads नहीं हैं।"
+          "a": "हाँ। Code GitHub पर AGPL license के तहत public है, और app में कोई ads नहीं हैं।"
         },
         {
           "q": "क्या मैं इसे JEE या NEET की तैयारी के लिए use कर सकता हूँ?",
@@ -93,7 +93,7 @@
       "button": "शुरू करें"
     },
     "footer": {
-      "copyright": "unitracker © 2026 · MIT",
+      "copyright": "unitracker © 2026 · AGPL",
       "home": "English home",
       "issues": "Issues",
       "getStarted": "शुरू करें"
@@ -173,7 +173,7 @@
       "button": "शुरू करें"
     },
     "footer": {
-      "copyright": "unitracker © 2026 · MIT",
+      "copyright": "unitracker © 2026 · AGPL",
       "india": "India",
       "issues": "Issues",
       "getStarted": "शुरू करें",
@@ -206,7 +206,7 @@
       "items": [
         {
           "q": "क्या UniTracker open source है?",
-          "a": "हाँ। Code GitHub पर MIT license के तहत public है।"
+          "a": "हाँ। Code GitHub पर AGPL license के तहत public है।"
         },
         {
           "q": "क्या account ज़रूरी है?",
@@ -379,7 +379,21 @@
     },
     "releaseNotes": "रिलीज़ नोट्स",
     "githubNote": "विस्तृत तकनीकी दस्तावेज़ीकरण के लिए, हमारा GitHub रिपॉज़िटरी देखें।",
-    "viewOnGitHub": "GitHub पर देखें"
+    "viewOnGitHub": "GitHub पर देखें",
+    "accountPanel": {
+      "weekly": "साप्ताहिक सारांश",
+      "weeklyHelp": "आपके पढ़ाई के समय, कार्यों और आदतों का ईमेल, सिर्फ़ उन हफ़्तों में जब आप ऐप इस्तेमाल करते हैं।",
+      "on": "चालू",
+      "off": "बंद",
+      "saveError": "बदलाव सेव नहीं हो सका। फिर से कोशिश करें।",
+      "delete": "अकाउंट हटाएँ",
+      "deleteHelp": "आपका अकाउंट और सारा डेटा हमेशा के लिए हटा देता है।",
+      "confirmTitle": "अपना अकाउंट हटाएँ?",
+      "confirmBody": "आपके सत्र, कार्य, नोट्स, आदतें और दोस्त तुरंत हट जाते हैं, और आपके अपने वर्कस्पेस भी, उनके सदस्यों के लिए भी। इसे वापस नहीं लाया जा सकता। कॉपी चाहिए तो पहले Data में जाकर export करें।",
+      "confirmLabel": "पुष्टि के लिए {{word}} लिखें",
+      "deleteWord": "DELETE",
+      "deleteError": "अकाउंट नहीं हटाया जा सका। फिर से कोशिश करें।"
+    }
   },
   "session": {
     "loginToSync": "अपनी sessions sync करने के लिए लॉग इन करें",
@@ -1103,5 +1117,21 @@
     "sectionNew": "नए",
     "ignore": "अनदेखा करें",
     "undo": "पूर्ववत करें"
+  },
+  "feedback": {
+    "button": "सुझाव भेजें",
+    "send": "भेजें",
+    "sent": "धन्यवाद! आपका संदेश भेज दिया गया है।",
+    "error": "संदेश नहीं भेजा जा सका। फिर से कोशिश करें।",
+    "placeholder": "यहाँ लिखें…",
+    "message": {
+      "title": "आप हमें क्या बताना चाहते हैं?",
+      "help": "कोई bug, कोई idea, या कुछ उलझाने वाला। आप जिस पेज पर हैं, वह भी सेव होता है।"
+    },
+    "question": {
+      "title": "UniTracker में आपको क्या कमी लगती है?",
+      "help": "आपने तीन सत्र पूरे कर लिए हैं। यह सवाल हम सिर्फ़ एक बार पूछते हैं।",
+      "skip": "छोड़ें"
+    }
   }
 }

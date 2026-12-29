@@ -41,8 +41,8 @@ const seoPrerenderPlugin = {
     }
     // Existing localized landings: correct title/description/canonical in static HTML
     const extra = [
-      { slug: 'es', title: 'UniTracker - Temporizador Pomodoro y Gestor de Tareas Gratis | Open Source', description: 'Temporizador Pomodoro, gestor de tareas, calendario y analíticas de estudio gratis en una app open source. Funciona offline, sincroniza al volver. Sin anuncios ni suscripciones.' },
-      { slug: 'hi', title: 'UniTracker - Free Pomodoro Timer और Task Manager | Open Source', description: 'एक open source app में free Pomodoro timer, task manager, calendar और study analytics। Offline चलता है, reconnect पर sync होता है। No ads, no subscriptions।' },
+      { slug: 'es', title: 'UniTracker - Temporizador Pomodoro y Gestor de Tareas Gratis | Open Source', description: 'Temporizador Pomodoro, gestor de tareas, calendario y analíticas de estudio gratis en una app open source. Funciona offline, sincroniza al volver. Sin anuncios. Gratis, con Pro opcional.' },
+      { slug: 'hi', title: 'UniTracker - Free Pomodoro Timer और Task Manager | Open Source', description: 'एक open source app में free Pomodoro timer, task manager, calendar और study analytics। Offline चलता है, reconnect पर sync होता है। No ads। Free, optional Pro के साथ।' },
       { slug: 'india', title: 'UniTracker India - Free Study App for JEE, NEET and CBSE | Pomodoro Timer', description: 'Free study app for students in India preparing for JEE, NEET, CBSE boards and university exams. Pomodoro timer, tasks, calendar & analytics. No ads, works offline.' },
     ];
     for (const p of extra) {
@@ -102,6 +102,7 @@ export default defineConfig(({ command, mode }) => {
   });
   const aiTasksDevPlugin = vercelDevPlugin("/api/ai-tasks", "/api/ai-tasks.ts");
   const sendEmailDevPlugin = vercelDevPlugin("/api/send-email", "/api/send-email.ts");
+  const deleteAccountDevPlugin = vercelDevPlugin("/api/delete-account", "/api/delete-account.ts");
 
   // Disable compression for mobile builds
   const shouldDisableCompression = process.env.DISABLE_COMPRESSION === 'true' ||
@@ -114,7 +115,7 @@ export default defineConfig(({ command, mode }) => {
   
   return {
     plugins: [
-      ...(command === 'serve' ? [aiTasksDevPlugin, sendEmailDevPlugin] : []),
+      ...(command === 'serve' ? [aiTasksDevPlugin, sendEmailDevPlugin, deleteAccountDevPlugin] : []),
       react(),
       tailwindcss(),
       seoPrerenderPlugin,

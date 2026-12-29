@@ -49,7 +49,7 @@
       },
       "free": {
         "title": "Open source",
-        "desc": "No ads. Open source under the MIT license, so anyone can check the code."
+        "desc": "No ads. Open source under the AGPL license, so anyone can check the code."
       },
       "light": {
         "title": "Light on your phone",
@@ -66,7 +66,7 @@
       "items": [
         {
           "q": "Is UniTracker open source?",
-          "a": "Yes. The code is public on GitHub under the MIT license, and the app shows no ads."
+          "a": "Yes. The code is public on GitHub under the AGPL license, and the app shows no ads."
         },
         {
           "q": "Can I use it for JEE or NEET preparation?",
@@ -93,7 +93,7 @@
       "button": "Get started"
     },
     "footer": {
-      "copyright": "unitracker © 2026 · MIT",
+      "copyright": "unitracker © 2026 · AGPL",
       "home": "English home",
       "issues": "Issues",
       "getStarted": "Get started"
@@ -173,7 +173,7 @@
       "button": "Get started"
     },
     "footer": {
-      "copyright": "unitracker © 2026 · MIT",
+      "copyright": "unitracker © 2026 · AGPL",
       "india": "India",
       "issues": "Issues",
       "getStarted": "Get started",
@@ -206,7 +206,7 @@
       "items": [
         {
           "q": "Is UniTracker open source?",
-          "a": "Yes. The code is public on GitHub under the MIT license."
+          "a": "Yes. The code is public on GitHub under the AGPL license."
         },
         {
           "q": "Do I need an account?",
@@ -379,7 +379,21 @@
     },
     "releaseNotes": "Release Notes",
     "githubNote": "For detailed technical documentation, visit our GitHub repository.",
-    "viewOnGitHub": "View on GitHub"
+    "viewOnGitHub": "View on GitHub",
+    "accountPanel": {
+      "weekly": "Weekly summary",
+      "weeklyHelp": "An email with your study time, tasks and habits, only in weeks when you use the app.",
+      "on": "On",
+      "off": "Off",
+      "saveError": "Could not save the change. Try again.",
+      "delete": "Delete account",
+      "deleteHelp": "Deletes your account and all your data for good.",
+      "confirmTitle": "Delete your account?",
+      "confirmBody": "Your sessions, tasks, notes, habits and friends are deleted right away, and so are the workspaces you own, also for their members. This cannot be undone. If you want a copy, export it first in Data.",
+      "confirmLabel": "Type {{word}} to confirm",
+      "deleteWord": "DELETE",
+      "deleteError": "Could not delete the account. Try again."
+    }
   },
   "session": {
     "loginToSync": "Log in to sync your sessions",
@@ -1123,5 +1137,21 @@
     "sectionNew": "New",
     "ignore": "Ignore",
     "undo": "Undo"
+  },
+  "feedback": {
+    "button": "Send feedback",
+    "send": "Send",
+    "sent": "Thanks! Your message has been sent.",
+    "error": "Could not send it. Try again.",
+    "placeholder": "Write here…",
+    "message": {
+      "title": "What would you like to tell us?",
+      "help": "A bug, an idea, something confusing. We also save the page you are on."
+    },
+    "question": {
+      "title": "What is UniTracker missing for you?",
+      "help": "You have finished three sessions. We only ask this once.",
+      "skip": "Skip"
+    }
   }
 }

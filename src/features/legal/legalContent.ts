@@ -62,7 +62,7 @@ export const LEGAL_CONTENT: Record<LegalDoc, Record<LegalLang, LegalContent>> = 
         {
           heading: '6. Open source',
           paragraphs: [
-            'The UniTracker source code is published on GitHub under its own license, which governs your use of the code. These Terms govern your use of the hosted Service at unitracker.me.',
+            'The UniTracker source code is published on GitHub under the GNU AGPL v3 license, which governs your use of the code. These Terms govern your use of the hosted Service at unitracker.me.',
           ],
         },
         {
@@ -74,7 +74,7 @@ export const LEGAL_CONTENT: Record<LegalDoc, Record<LegalLang, LegalContent>> = 
         {
           heading: '8. Termination',
           paragraphs: [
-            'You can stop using the Service and ask us to delete your account at any time (see the Privacy Policy). We may suspend or close accounts that violate these Terms or put the Service at risk.',
+            'You can stop using the Service and delete your account at any time in Settings → Account. We may suspend or close accounts that violate these Terms or put the Service at risk.',
           ],
         },
         {
@@ -137,7 +137,7 @@ export const LEGAL_CONTENT: Record<LegalDoc, Record<LegalLang, LegalContent>> = 
         {
           heading: '6. Código abierto',
           paragraphs: [
-            'El código fuente de UniTracker está publicado en GitHub bajo su propia licencia, que rige tu uso del código. Estos Términos rigen tu uso del Servicio alojado en unitracker.me.',
+            'El código fuente de UniTracker está publicado en GitHub bajo la licencia GNU AGPL v3, que rige tu uso del código. Estos Términos rigen tu uso del Servicio alojado en unitracker.me.',
           ],
         },
         {
@@ -149,7 +149,7 @@ export const LEGAL_CONTENT: Record<LegalDoc, Record<LegalLang, LegalContent>> = 
         {
           heading: '8. Terminación',
           paragraphs: [
-            'Puedes dejar de usar el Servicio y pedirnos que eliminemos tu cuenta en cualquier momento (ver la Política de Privacidad). Podemos suspender o cerrar cuentas que incumplan estos Términos o pongan en riesgo el Servicio.',
+            'Puedes dejar de usar el Servicio y eliminar tu cuenta en cualquier momento en Ajustes → Cuenta (Account). Podemos suspender o cerrar cuentas que incumplan estos Términos o pongan en riesgo el Servicio.',
           ],
         },
         {
@@ -188,7 +188,8 @@ export const LEGAL_CONTENT: Record<LegalDoc, Record<LegalLang, LegalContent>> = 
             'Content you create: tasks, workspaces, notes, habits, study sessions, calendar entries and settings.',
             'Social features: friend relationships and a public leaderboard entry (username, avatar and aggregated study time).',
             'Usage and device data: pages viewed, feature usage, approximate location derived from IP, browser and device type, and error reports.',
-            'Referral data: the source (for example a link or UTM parameter) that brought you to UniTracker.',
+            'Referral data: the source (for example a link or UTM parameter) that brought you to UniTracker and, if another user shared the link, who it was.',
+            'Feedback: the messages you send us from the app and the page you sent them from.',
           ],
         },
         {
@@ -196,6 +197,7 @@ export const LEGAL_CONTENT: Record<LegalDoc, Record<LegalLang, LegalContent>> = 
           bullets: [
             'To provide the Service: sign-in, syncing your data across devices, friends and leaderboard.',
             'To send service emails (such as a welcome email) and, occasionally, product announcements.',
+            'To send you a weekly summary of your own activity. You can turn it off in Settings → Account or with the link in each email.',
             'To understand usage and improve the app, and to keep it secure and prevent abuse.',
           ],
         },
@@ -233,13 +235,13 @@ export const LEGAL_CONTENT: Record<LegalDoc, Record<LegalLang, LegalContent>> = 
         {
           heading: '7. Retention',
           paragraphs: [
-            'We keep your data while your account is active. When you ask us to delete your account we remove your profile and content, except where we must keep some data to meet legal obligations or resolve disputes. Backups may take a short time to be overwritten.',
+            'We keep your data while your account is active. When you delete your account we remove your profile and content right away, including the workspaces you own, except where we must keep some data to meet legal obligations or resolve disputes. Backups may take a short time to be overwritten.',
           ],
         },
         {
           heading: '8. Your rights',
           paragraphs: [
-            `Depending on where you live, you can ask to access, correct, export or delete your data, object to or restrict certain processing, and withdraw consent. You can export your data from the app settings. For anything else, or to delete your account, email ${LEGAL_CONTACT_EMAIL}. You may also complain to your local data protection authority.`,
+            `Depending on where you live, you can ask to access, correct, export or delete your data, object to or restrict certain processing, and withdraw consent. You can export your data and delete your account from the app settings. For anything else, including data held by our analytics providers, email ${LEGAL_CONTACT_EMAIL}. You may also complain to your local data protection authority.`,
           ],
         },
         {
@@ -283,7 +285,8 @@ export const LEGAL_CONTENT: Record<LegalDoc, Record<LegalLang, LegalContent>> = 
             'Contenido que creas: tareas, espacios de trabajo, notas, hábitos, sesiones de estudio, eventos del calendario y ajustes.',
             'Funciones sociales: relaciones de amistad y una entrada pública en el ranking (nombre de usuario, avatar y tiempo de estudio agregado).',
             'Datos de uso y dispositivo: páginas vistas, uso de funciones, ubicación aproximada derivada de la IP, tipo de navegador y dispositivo, e informes de errores.',
-            'Datos de referencia: la fuente (por ejemplo un enlace o parámetro UTM) por la que llegaste a UniTracker.',
+            'Datos de referencia: la fuente (por ejemplo un enlace o parámetro UTM) por la que llegaste a UniTracker y, si otro usuario compartió el enlace, quién fue.',
+            'Comentarios: los mensajes que nos envías desde la app y la página desde la que los envías.',
           ],
         },
         {
@@ -291,6 +294,7 @@ export const LEGAL_CONTENT: Record<LegalDoc, Record<LegalLang, LegalContent>> = 
           bullets: [
             'Para prestar el Servicio: inicio de sesión, sincronización de tus datos entre dispositivos, amigos y ranking.',
             'Para enviar correos del servicio (como el de bienvenida) y, ocasionalmente, novedades del producto.',
+            'Para enviarte un resumen semanal de tu propia actividad. Puedes desactivarlo en Ajustes → Cuenta (Account) o con el enlace de cada correo.',
             'Para entender el uso y mejorar la app, y para mantenerla segura y evitar abusos.',
           ],
         },
@@ -328,13 +332,13 @@ export const LEGAL_CONTENT: Record<LegalDoc, Record<LegalLang, LegalContent>> = 
         {
           heading: '7. Conservación',
           paragraphs: [
-            'Conservamos tus datos mientras tu cuenta esté activa. Cuando nos pidas eliminarla borraremos tu perfil y tu contenido, salvo los datos que debamos conservar para cumplir obligaciones legales o resolver disputas. Las copias de seguridad pueden tardar un tiempo en sobrescribirse.',
+            'Conservamos tus datos mientras tu cuenta esté activa. Cuando la eliminas borramos tu perfil y tu contenido al momento, incluidos los espacios de trabajo que te pertenecen, salvo los datos que debamos conservar para cumplir obligaciones legales o resolver disputas. Las copias de seguridad pueden tardar un tiempo en sobrescribirse.',
           ],
         },
         {
           heading: '8. Tus derechos',
           paragraphs: [
-            `Según dónde vivas, puedes pedir acceder a tus datos, corregirlos, exportarlos o eliminarlos, oponerte o limitar ciertos tratamientos y retirar tu consentimiento. Puedes exportar tus datos desde los ajustes de la app. Para cualquier otra cosa, o para eliminar tu cuenta, escribe a ${LEGAL_CONTACT_EMAIL}. También puedes reclamar ante tu autoridad local de protección de datos.`,
+            `Según dónde vivas, puedes pedir acceder a tus datos, corregirlos, exportarlos o eliminarlos, oponerte o limitar ciertos tratamientos y retirar tu consentimiento. Puedes exportar tus datos y eliminar tu cuenta desde los ajustes de la app. Para cualquier otra cosa, incluidos los datos que guardan nuestros proveedores de analítica, escribe a ${LEGAL_CONTACT_EMAIL}. También puedes reclamar ante tu autoridad local de protección de datos.`,
           ],
         },
         {

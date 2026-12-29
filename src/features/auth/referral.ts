@@ -1,3 +1,5 @@
+import type { ShareSource } from '@/lib/usage';
+
 const STORAGE_KEY = 'unitracker_referral';
 
 const TRACKED_PARAMS = [
@@ -49,6 +51,17 @@ export function captureReferralParams(): ReferralInfo | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * Adds the sharer's code to a link, so record_referral() (Supabase) can tell who brought a sign-up.
+ * The code is the start of the user id: it can't be turned back into an email or a name.
+ */
+export function withReferral(url: string, source: ShareSource, userId: string | null | undefined): string {
+  const link = new URL(url);
+  if (userId) link.searchParams.set('ref', `u-${userId.replace(/-/g, '').slice(0, 12)}`);
+  link.searchParams.set('utm_source', source);
+  return link.toString();
 }
 
 export function getStoredReferral(): ReferralInfo | null {

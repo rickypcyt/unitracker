@@ -268,14 +268,13 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       });
     }
 
-    // Persists only if the `referrer` column exists:
-    //   alter table public.profiles add column if not exists referrer text;
-    const referrer = referral?.ref ?? referral?.utm_source;
-    if (referrer) {
-      await supabase
-        .from('profiles')
-        .update({ referrer })
-        .eq('id', user.id);
+    if (referral) {
+      const { error } = await supabase.rpc('record_referral', {
+        p_ref: referral.ref ?? null,
+        p_source: referral.utm_source ?? null,
+        p_campaign: referral.utm_campaign ?? null,
+      });
+      if (error) console.error('Could not record the referral:', error.message);
     }
   }
 

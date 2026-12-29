@@ -1,4 +1,4 @@
-import { ClipboardCopy, Download, Loader2, Share2 } from 'lucide-react';
+import { ClipboardCopy, Download, Link2, Loader2, Share2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toPng } from 'html-to-image';
 import { toast } from 'sonner';
@@ -11,6 +11,9 @@ import SessionShareCard, {
 } from '@/features/session/components/SessionShareCard';
 import WhatsAppIcon from '@/shared/components/ui/WhatsAppIcon';
 import BaseModal from '@/shared/components/modals/BaseModal';
+import { useAuth } from '@/features/auth/hooks/useAuth';
+import { withReferral } from '@/features/auth/referral';
+import { trackShare } from '@/lib/usage';
 import { useLaps, useTasksOnly } from '@/store/appStore';
 import { getStreakStats } from '@/shared/utils/streak';
 import { lapActivityDates } from '@/shared/utils/lapDays';
@@ -27,6 +30,7 @@ interface ShareSessionModalProps {
 
 /** Share a finished session as an image (session stats + current study streak). */
 const ShareSessionModal = ({ isOpen, onClose, sessionTitle, durationSeconds, pomodoros, tasksDone }: ShareSessionModalProps) => {
+  const { user } = useAuth();
   const { laps } = useLaps();
   const tasks = useTasksOnly();
   const cardRef = useRef<HTMLDivElement>(null);
@@ -103,6 +107,7 @@ const ShareSessionModal = ({ isOpen, onClose, sessionTitle, durationSeconds, pom
       await navigator.clipboard.write([
         new ClipboardItem({ 'image/png': png.file }),
       ]);
+      trackShare('session_image', 'copy_image');
       toast.success('Image copied — paste it in Discord, WhatsApp, anywhere (Ctrl+V)');
     } catch {
       downloadImage();
@@ -118,6 +123,7 @@ const ShareSessionModal = ({ isOpen, onClose, sessionTitle, durationSeconds, pom
         title: 'My UniTracker study session',
         text: shareText,
       });
+      trackShare('session_image', 'native');
     } catch {
       // user dismissed the share sheet
     }
@@ -129,12 +135,25 @@ const ShareSessionModal = ({ isOpen, onClose, sessionTitle, durationSeconds, pom
     a.href = png.url;
     a.download = 'unitracker-session.png';
     a.click();
+    trackShare('session_image', 'download');
+  };
+
+  const shareUrl = withReferral('https://www.unitracker.me/', 'session_image', user?.id);
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      trackShare('session_image', 'copy_link');
+      toast.success('Link copied');
+    } catch {
+      toast.error('Could not copy the link.');
+    }
   };
 
   const shareText =
     `Just finished a ${formatShareDuration(durationSeconds)} study session on UniTracker` +
     (stats.streak > 1 ? ` (${stats.streak}-day streak 🔥)` : '') +
-    ' — track yours at https://unitracker.me';
+    ` — track yours at ${shareUrl}`;
 
   const buttonClass =
     'flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors';
@@ -167,7 +186,7 @@ const ShareSessionModal = ({ isOpen, onClose, sessionTitle, durationSeconds, pom
         )}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-4">
+      <div className={`grid grid-cols-1 gap-2 mt-4 ${canShareFiles ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}>
         <button
           type="button"
           onClick={copyImage}
@@ -197,12 +216,21 @@ const ShareSessionModal = ({ isOpen, onClose, sessionTitle, durationSeconds, pom
           <Download size={16} />
           Download
         </button>
+        <button
+          type="button"
+          onClick={copyLink}
+          className={`${buttonClass} border border-[var(--border-primary)] text-[var(--text-primary)] hover:bg-[var(--bg-secondary)]`}
+        >
+          <Link2 size={16} />
+          Copy link
+        </button>
       </div>
 
       <a
         href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
         target="_blank"
         rel="noopener"
+        onClick={() => trackShare('session_image', 'whatsapp')}
         className={`${buttonClass} mt-2 w-full bg-[#25D366] text-white hover:opacity-90`}
       >
         <WhatsAppIcon size={16} />

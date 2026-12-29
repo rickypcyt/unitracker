@@ -7,6 +7,8 @@ export interface EmailConfig {
   logoUrl?: string;
   footerText: string;
   socialLinks?: { label: string; url: string }[];
+  /** Adds an "Unsubscribe" link to the footer (emails that aren't a reply to something the user did). */
+  unsubscribeUrl?: string;
 }
 
 export const defaultEmailConfig: EmailConfig = {
@@ -110,6 +112,14 @@ export const EmailLayout: React.FC<EmailLayoutProps> = ({ children, preview, con
               </Text>
             )}
             <Text style={{ margin: '24px 0 0', fontSize: 11, color: t.faint }}>{config.footerText}</Text>
+            {config.unsubscribeUrl && (
+              <Text style={{ margin: '12px 0 0', fontSize: 11, color: t.faint }}>
+                You get this once a week because you have a UniTracker account.{' '}
+                <Link href={config.unsubscribeUrl} style={{ color: t.fg2, textDecoration: 'underline' }}>
+                  Unsubscribe
+                </Link>
+              </Text>
+            )}
           </Section>
         </Container>
               </td>

@@ -243,7 +243,7 @@ export const SEO_PAGES: SeoPage[] = [
     faq: [
       {
         q: 'Is UniTracker free for CBSE students?',
-        a: 'Yes. It is free and open source, with no ads and no subscription.',
+        a: 'Yes. It is free and open source, with no ads. Pro is optional.',
       },
       {
         q: 'Does it work without internet?',

@@ -168,6 +168,19 @@ async function refundQuota(token: string, receipt: string | null, quota: Quota):
   }
 }
 
+/** Counts for the admin dashboard. Never fails the request. */
+async function trackUsage(token: string, event: 'ai_request' | 'ai_limit', source: string | null) {
+  try {
+    const r = await supabaseFetch('/rest/v1/rpc/track_usage', token, {
+      method: 'POST',
+      body: JSON.stringify({ p_event: event, p_source: source }),
+    });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  } catch (err) {
+    console.error('Usage tracking failed:', err);
+  }
+}
+
 async function fetchExistingTasks(token: string, userId: string, today: string): Promise<ExistingTaskLite[]> {
   // Pending tasks, plus completed ones that are still in the future
   const params = new URLSearchParams({
@@ -293,6 +306,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(500).json({ error: 'Could not check your AI quota' });
   }
   if (!quota.allowed) {
+    posthog?.capture({
+      distinctId: userId,
+      event: 'ai_limit_reached',
+      properties: { reason: quota.reason, plan: quota.plan },
+    });
+    await Promise.all([
+      trackUsage(token, 'ai_limit', quota.reason),
+      posthog?.flush().catch(() => {}),
+    ]);
     const messages: Record<string, string> = {
       rate_limited: 'Too many requests, wait a minute and try again.',
       daily_limit: 'You reached your daily AI limit. Try again tomorrow.',
@@ -398,6 +420,7 @@ ${text}
     }
 
     const actions = postProcess(parsed.actions, existing, refToTask, lang);
+    await trackUsage(token, 'ai_request', quota.plan ?? null);
     logToPostHog('INFO', 'ai tasks generated', {
       outcome: 'success',
       model,

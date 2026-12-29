@@ -8,9 +8,10 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { Activity, Clock, Mail, TrendingUp, Users } from 'lucide-react';
+import { Activity, Clock, Mail, MessageSquare, TrendingUp, Users } from 'lucide-react';
 
 import EmailConfigPanel from './EmailConfigPanel';
+import GrowthPanel from './GrowthPanel';
 import { supabase } from '@/lib/supabaseClient';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 
@@ -29,7 +30,7 @@ const AdminDashboard = () => {
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<'stats' | 'email'>('stats');
+  const [activeTab, setActiveTab] = useState<'stats' | 'growth' | 'email'>('stats');
 
   const [isAdmin, setIsAdmin] = useState(false);
 
@@ -231,6 +232,17 @@ const AdminDashboard = () => {
           Stats
         </button>
         <button
+          onClick={() => setActiveTab('growth')}
+          className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+            activeTab === 'growth'
+              ? 'border-ui border-(--accent-primary) text-(--accent-primary) bg-(--accent-primary)/10'
+              : 'border-ui border-(--border-primary) text-(--text-primary) hover:bg-(--bg-secondary)/30'
+          }`}
+        >
+          <MessageSquare size={16} />
+          Growth & feedback
+        </button>
+        <button
           onClick={() => setActiveTab('email')}
           className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
             activeTab === 'email'
@@ -245,6 +257,8 @@ const AdminDashboard = () => {
 
       {activeTab === 'email' ? (
         <EmailConfigPanel />
+      ) : activeTab === 'growth' ? (
+        <GrowthPanel />
       ) : (
         <>
           {/* Stat cards */}

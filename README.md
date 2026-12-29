@@ -228,7 +228,7 @@ Contributions are welcome! This is an open-source project — feel free to open 
 
 ## License
 
-This project is open source. See the repository for details.
+UniTracker is licensed under the [GNU Affero General Public License v3.0](LICENSE). You can use, change and share it, but if you distribute a modified version or run one as a service, you must publish its source code under the same license.
 
 ---
 

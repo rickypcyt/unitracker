@@ -49,7 +49,7 @@
       },
       "free": {
         "title": "Open source",
-        "desc": "Sin anuncios. Open source con licencia MIT, cualquiera puede revisar el código."
+        "desc": "Sin anuncios. Open source con licencia AGPL, cualquiera puede revisar el código."
       },
       "light": {
         "title": "Ligera en tu teléfono",
@@ -66,7 +66,7 @@
       "items": [
         {
           "q": "¿UniTracker es open source?",
-          "a": "Sí. El código es público en GitHub con licencia MIT, y la app no muestra anuncios."
+          "a": "Sí. El código es público en GitHub con licencia AGPL, y la app no muestra anuncios."
         },
         {
           "q": "¿Puedo usarla para preparar JEE o NEET?",
@@ -93,7 +93,7 @@
       "button": "Empezar"
     },
     "footer": {
-      "copyright": "unitracker © 2026 · MIT",
+      "copyright": "unitracker © 2026 · AGPL",
       "home": "Página en inglés",
       "issues": "Issues",
       "getStarted": "Empezar"
@@ -173,7 +173,7 @@
       "button": "Empezar"
     },
     "footer": {
-      "copyright": "unitracker © 2026 · MIT",
+      "copyright": "unitracker © 2026 · AGPL",
       "india": "India",
       "issues": "Issues",
       "getStarted": "Empezar",
@@ -206,7 +206,7 @@
       "items": [
         {
           "q": "¿UniTracker es open source?",
-          "a": "Sí. El código es público en GitHub bajo licencia MIT."
+          "a": "Sí. El código es público en GitHub bajo licencia AGPL."
         },
         {
           "q": "¿Necesito una cuenta?",
@@ -379,7 +379,21 @@
     },
     "releaseNotes": "Notas de la versión",
     "githubNote": "Para documentación técnica detallada, visita nuestro repositorio de GitHub.",
-    "viewOnGitHub": "Ver en GitHub"
+    "viewOnGitHub": "Ver en GitHub",
+    "accountPanel": {
+      "weekly": "Resumen semanal",
+      "weeklyHelp": "Un correo con tu tiempo de estudio, tareas y hábitos, solo las semanas que usas la app.",
+      "on": "Sí",
+      "off": "No",
+      "saveError": "No se pudo guardar el cambio. Inténtalo de nuevo.",
+      "delete": "Eliminar cuenta",
+      "deleteHelp": "Borra tu cuenta y todos tus datos para siempre.",
+      "confirmTitle": "¿Eliminar tu cuenta?",
+      "confirmBody": "Tus sesiones, tareas, notas, hábitos y amigos se borran al momento, igual que los espacios de trabajo que te pertenecen, también para sus miembros. No se puede deshacer. Si quieres una copia, expórtala antes en Datos (Data).",
+      "confirmLabel": "Escribe {{word}} para confirmar",
+      "deleteWord": "ELIMINAR",
+      "deleteError": "No se pudo eliminar la cuenta. Inténtalo de nuevo."
+    }
   },
   "session": {
     "loginToSync": "Inicia sesión para sincronizar tus sesiones",
@@ -1123,5 +1137,21 @@
     "sectionNew": "Nuevas",
     "ignore": "Ignorar",
     "undo": "Deshacer"
+  },
+  "feedback": {
+    "button": "Enviar comentarios",
+    "send": "Enviar",
+    "sent": "¡Gracias! Tu mensaje se ha enviado.",
+    "error": "No se pudo enviar. Inténtalo de nuevo.",
+    "placeholder": "Escribe aquí…",
+    "message": {
+      "title": "¿Qué nos quieres contar?",
+      "help": "Un fallo, una idea, algo confuso. También guardamos la página en la que estás."
+    },
+    "question": {
+      "title": "¿Qué echas en falta en UniTracker?",
+      "help": "Has terminado tres sesiones. Solo te lo preguntamos una vez.",
+      "skip": "Omitir"
+    }
   }
 }

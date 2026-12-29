@@ -15,6 +15,7 @@ import {
   Palette,
   Sparkles,
   Sun,
+  UserCog,
 } from "lucide-react";
 import React, { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -31,6 +32,7 @@ import { useWorkspace, useWorkspaceActions } from "@/store/appStore";
 import { useNavigation } from "@/shared/context/NavigationContext";
 import { SettingsNavContext } from "@/features/settings/settingsNav";
 import type { Workspace } from "@/types/workspace";
+import AccountPanel from "@/features/settings/components/AccountPanel";
 import DataExportImportPanel from "@/features/settings/components/DataExportImportPanel";
 import ManageAssignmentsModal from "@/features/tasks/modals/ManageAssignmentsModal";
 import ManageCompletedTasksModal from "@/features/tasks/modals/ManageCompletedTasksModal";
@@ -54,7 +56,7 @@ interface SettingsProps {
 }
 
 type Tab =
-  | "appearance" | "profile"
+  | "appearance" | "profile" | "account"
   | "workspaces" | "sharing" | "assignments" | "sessions" | "completedTasks"
   | "data" | "whatsNew" | "about";
 
@@ -63,6 +65,7 @@ const TAB_GROUPS: { label: string; tabs: { id: Tab; icon: React.ComponentType<an
   { label: "General", tabs: [
     { id: "appearance", icon: Palette, label: "Appearance" },
     { id: "profile", icon: UserRound, label: "Profile & friends" },
+    { id: "account", icon: UserCog, label: "Account" },
   ] },
   { label: "Manage", tabs: [
     { id: "workspaces", icon: FolderKanban, label: "Workspaces" },
@@ -314,6 +317,8 @@ const SettingsContent: React.FC = () => {
                 )}
               </div>
             )}
+
+            {activeTab === "account" && <AccountPanel />}
 
             {activeTab === "data" && (
               <div className="space-y-6">

@@ -19,6 +19,8 @@ import FloatingTimerPlayer from "@/features/session/components/FloatingTimerPlay
 import DemoBanner from "@/features/demo/DemoBanner";
 import Navbar from "@/shared/components/layout/Sidebar";
 import { useSubjectColorSync } from "@/features/tasks/subjectColors";
+import ThirdSessionQuestion from "@/features/feedback/ThirdSessionQuestion";
+import { trackActiveDay } from "@/lib/usage";
 
 // -------------------------
 // PageContent component
@@ -39,6 +41,18 @@ const PageContent: FC = () => {
   // Subject colors follow the user across devices
   useSubjectColorSync(IS_EMBED_DEMO ? null : user?.id);
   useWorkspaceLoader();
+
+  // Days the user opened the app (7-day return). Again on refocus: the PWA can stay open for days
+  const userId = user?.id;
+  useEffect(() => {
+    if (IS_EMBED_DEMO || !userId) return;
+    const record = () => {
+      if (document.visibilityState === "visible") void trackActiveDay(userId);
+    };
+    record();
+    document.addEventListener("visibilitychange", record);
+    return () => document.removeEventListener("visibilitychange", record);
+  }, [userId]);
   
   // Workspace handlers
   const handleSelectWorkspace = (ws: Workspace) => {
@@ -135,6 +149,7 @@ const PageContent: FC = () => {
       <Settings
         isOpen={isSettingsOpen}
         onClose={closeSettings} />
+      {!IS_EMBED_DEMO && userId && <ThirdSessionQuestion />}
     </div>
   );
 };

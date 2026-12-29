@@ -11,6 +11,8 @@ import {
   type WorkspaceMember,
 } from '@/services/WorkspaceService';
 import type { Workspace } from '@/types/workspace';
+import { withReferral } from '@/features/auth/referral';
+import { trackShare } from '@/lib/usage';
 
 interface FriendLike {
   id: string;
@@ -126,7 +128,7 @@ const SharePanel = ({
 
   const getInviteUrl = async () => {
     const token = await WorkspaceInviteService.getOrCreateInviteToken(workspace.id, currentUserId);
-    return WorkspaceInviteService.buildInviteUrl(token);
+    return withReferral(WorkspaceInviteService.buildInviteUrl(token), 'workspace_invite', currentUserId);
   };
 
   const handleCopyLink = async () => {
@@ -134,6 +136,7 @@ const SharePanel = ({
     try {
       const url = await getInviteUrl();
       await navigator.clipboard.writeText(url);
+      trackShare('workspace_invite', 'copy_link');
       setCopied(true);
       toast.success(t('sharing.copied'));
       setTimeout(() => setCopied(false), 2500);
@@ -150,6 +153,7 @@ const SharePanel = ({
     try {
       const url = await getInviteUrl();
       await navigator.share({ title: 'UniTracker', text: t('sharing.shareText', { name: workspace.name }), url });
+      trackShare('workspace_invite', 'native');
     } catch (err) {
       // AbortError = the user closed the share sheet; not an error.
       if ((err as DOMException)?.name !== 'AbortError') {
