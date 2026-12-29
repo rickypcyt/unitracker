@@ -268,7 +268,7 @@ const StartSessionModal = ({
           {t("common.cancel", { defaultValue: "Cancel" })}
         </button>
         <button type="button" onClick={handleStart} disabled={isSubmitting} className="flex items-center gap-2 rounded-full px-5 py-2 text-[17px] font-semibold tracking-tight text-(--accent-primary) disabled:opacity-40" aria-label={isSubmitting ? t("session.startSession.startingAria") : t("session.startSession.startSessionAria")}>
-          <Play size={16} fill="currentColor" />
+          <Play size={16} />
           {isSubmitting ? t("session.startSession.starting") : t("session.startSession.startSession")}
         </button>
       </>}>

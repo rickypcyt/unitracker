@@ -285,7 +285,7 @@ const PomodoroSettingsModal: React.FC<PomodoroSettingsModalProps> = ({ isOpen, o
                       onClick={testAlarm}
                       aria-label="Test sound"
                       title="Test sound"
-                      className="shrink-0 w-8 h-8 rounded-full bg-(--accent-primary)/10 text-(--accent-primary) flex items-center justify-center hover:bg-(--accent-primary)/20 transition-colors"
+                      className="shrink-0 w-8 h-8 rounded-full text-(--accent-primary) flex items-center justify-center hover:opacity-80"
                     >
                       <Play size={14} className="ml-0.5" />
                     </button>

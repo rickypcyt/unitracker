@@ -1319,8 +1319,8 @@ const Pomodoro: React.FC<PomodoroProps> = ({ hideHeader = false, hideControls = 
           const circumference = 2 * Math.PI * radius;
           return (
             <div className="timer-ring relative w-32 h-32">
-              {/* Reset sits to the left of the ring (same spot as the study timer's side buttons) */}
-              {!hideControls && (
+              {/* Reset sits to the left of the ring (same spot as the study timer's side buttons); hidden when synced */}
+              {!hideControls && !syncPomodoroWithTimer && (
                 <button onClick={() => handleReset()} className="timer-ctrl-btn absolute right-full top-0 bottom-0 my-auto mr-3" aria-label="Reset timer" title="Reset">
                   <RotateCcw size={18} />
                 </button>
@@ -1355,7 +1355,7 @@ const Pomodoro: React.FC<PomodoroProps> = ({ hideHeader = false, hideControls = 
       </div>
 
       {/* Timer Controls with side adjustment buttons — h-16 + mb-3 match StudyTimer so all three clocks align
-          (stays as an empty spacer when synced; reset lives next to the ring) */}
+          (stays as an empty spacer when synced) */}
       {!hideControls && <div className="flex flex-nowrap justify-center items-center gap-x-2 mt-auto shrink-0 h-16 pt-2 pb-2 mb-3">
         {!syncPomodoroWithTimer && <>
             <div className="flex gap-1 shrink-0">

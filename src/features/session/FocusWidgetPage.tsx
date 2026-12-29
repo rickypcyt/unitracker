@@ -200,7 +200,7 @@ const FocusWidgetPage = () => {
               <button
                 type="button"
                 onClick={() => requestToggleStudyTimer()}
-                className="pointer-events-auto flex size-14 items-center justify-center rounded-full text-white/90 hover:bg-white/10 hover:text-white"
+                className="pointer-events-auto flex size-14 items-center justify-center rounded-full text-white/90 hover:text-white"
                 aria-label={running ? "Pause" : "Resume"}
                 title={`${running ? "Pause" : "Resume"} (Space)`}
               >
@@ -291,7 +291,7 @@ const FocusWidgetPage = () => {
                           if (!isInitialized) await initializeAudio();
                           void startSound(idx);
                         }}
-                        className="flex size-8 shrink-0 items-center justify-center rounded-full hover:bg-white/10"
+                        className="flex size-8 shrink-0 items-center justify-center rounded-full hover:opacity-80"
                       >
                         {sound.isPlaying ? <Pause size={16} strokeWidth={1.75} /> : <Play size={16} strokeWidth={1.75} className="ml-0.5" />}
                       </button>

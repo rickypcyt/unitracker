@@ -139,10 +139,10 @@ function SoundControl({
         aria-pressed={isPlaying}
         aria-label={isPlaying ? `Stop ${label}` : `Play ${label}`}
         className={`flex size-10 shrink-0 items-center justify-center rounded-full ${
-          `${theme.iconText} hover:bg-(--text-primary)/10`
+          `${theme.iconText} hover:opacity-80`
         }`}
       >
-        {isPlaying ? <Pause fill="currentColor" className="size-[55%]" /> : <Play fill="currentColor" className="ml-[6%] size-[55%]" />}
+        {isPlaying ? <Pause strokeWidth={1.75} className="size-[55%]" /> : <Play strokeWidth={1.75} className="ml-[6%] size-[55%]" />}
       </button>
       </div>
     </div>

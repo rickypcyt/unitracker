@@ -3044,7 +3044,7 @@ input.no-spinners {
    mounted but is hidden, and the noise card leaves the grid placement for normal flow. */
 .session-noise-only {
   /* Mobile (<768): one column — timers, calendar, pending tasks, noise, scratchpad.
-     md (768–1023): timers full width on top; then calendar | tasks, noise | tasks; scratchpad below.
+     md (768–1023): noise | calendar on top; then timers, scratchpad and pending tasks, full width.
      lg (≥1024): full screen height, three columns — left: calendar on top, noise at the bottom;
      middle: scratchpad on top, timer at the bottom; right: pending tasks all the way down. */
   display: grid !important;
@@ -3155,18 +3155,18 @@ input.no-spinners {
   .session-noise-only {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
   }
-  /* md: one column of full-width rows — session timer, scratchpad, pending tasks — then the
-     calendar and the noise generator side by side */
-  .session-noise-only > .session-timers-cell { grid-area: 1 / 1 / 2 / 3 !important; }
+  /* md: noise generator and calendar side by side on top, then full-width rows: session timer,
+     scratchpad, pending tasks (the two that grow with their content go last) */
+  .session-noise-only > .session-timers-cell { grid-area: 2 / 1 / 3 / 3 !important; }
   .session-noise-only > .session-scratch-cell {
-    grid-area: 2 / 1 / 3 / 3 !important;
+    grid-area: 3 / 1 / 4 / 3 !important;
   }
   .session-noise-only > .session-tasks-cell {
-    grid-area: 3 / 1 / 4 / 3 !important;
+    grid-area: 4 / 1 / 5 / 3 !important;
     padding-top: 0; /* no gap under the navbar */
   }
-  .session-noise-only > .session-cal-cell { grid-area: 4 / 1 !important; }
-  .session-noise-only > .session-noise-cell { grid-area: 4 / 2 !important; }
+  .session-noise-only > .session-cal-cell { grid-area: 1 / 2 !important; }
+  .session-noise-only > .session-noise-cell { grid-area: 1 / 1 !important; }
 }
 
 /* md only: the noise generator is exactly as tall as the calendar square; the timer is a

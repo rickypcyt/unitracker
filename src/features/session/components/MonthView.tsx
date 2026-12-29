@@ -81,8 +81,8 @@ const MonthView = ({ fillHeight = false }: { fillHeight?: boolean }) => {
   const dotColor = (task: Task, day: Date) =>
     task.completed ? '#30d158' : isBefore(startOfDay(day), todayStart) ? '#ff453a' : 'var(--accent-primary)';
 
-  // Same look as the noise tiles: round buttons on a soft tint, sizes scale with the card (cqw)
-  const navBtn = 'flex size-[clamp(1.75rem,8cqw,2.25rem)] items-center justify-center rounded-full text-(--text-secondary) transition-colors hover:bg-(--text-primary)/10 hover:text-(--text-primary)';
+  // Same look as the noise tiles: flat round buttons with no fill, sizes scale with the card (cqw)
+  const navBtn = 'flex size-[clamp(1.75rem,8cqw,2.25rem)] items-center justify-center rounded-full text-(--text-secondary) transition-colors hover:text-(--text-primary)';
 
   return (
     <section ref={sectionRef} onMouseEnter={cancelClose} onMouseLeave={() => { closeTimer.current = setTimeout(() => setSelectedDay(null), 200); }} aria-labelledby="month-view-title" className={`relative w-full aspect-square xl:aspect-auto xl:h-full ${fillHeight ? '' : 'xl:max-h-[400px]'} flex flex-col rounded-[clamp(1rem,6cqw,1.75rem)] border border-(--text-primary)/15 p-[clamp(0.875rem,5cqw,1.5rem)]`}>
@@ -129,9 +129,9 @@ const MonthView = ({ fillHeight = false }: { fillHeight?: boolean }) => {
                 dateTime={format(day, 'yyyy-MM-dd')}
                 className={`flex size-[clamp(1.5rem,8cqw,2.25rem)] items-center justify-center rounded-full text-[clamp(0.75rem,3.6cqw,1rem)] leading-none tabular-nums transition-colors ${
                   today
-                    ? 'bg-(--accent-primary) font-semibold text-white'
+                    ? 'font-semibold text-(--accent-primary) ring-2 ring-inset ring-(--accent-primary)'
                     : selected
-                      ? 'bg-(--text-primary)/12 font-semibold text-(--text-primary)'
+                      ? 'font-semibold text-(--text-primary) ring-1 ring-inset ring-(--text-primary)/40'
                       : inMonth
                         ? weekend ? 'font-medium text-(--text-secondary)' : 'font-medium text-(--text-primary)'
                         : 'font-medium text-(--text-secondary) opacity-35'

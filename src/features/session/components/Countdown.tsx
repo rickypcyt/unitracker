@@ -848,15 +848,10 @@ const Countdown: React.FC<CountdownProps> = ({
     }
   };
   // Reset sits to the left of the ring (same spot as the study timer's side buttons).
-  // When synced it also resets the study timer and pomodoro.
-  const resetButton = hideControls ? null : (
+  // Hidden when synced: the countdown then follows the study timer.
+  const resetButton = hideControls || isSynced || syncCountdownWithTimer ? null : (
     <button
-      onClick={() => {
-        handleReset();
-        if (isSynced || syncCountdownWithTimer) {
-          window.dispatchEvent(new CustomEvent('resetTimerSync', { detail: { baseTimestamp: Date.now() } }));
-        }
-      }}
+      onClick={() => handleReset()}
       className="timer-ctrl-btn absolute right-full top-0 bottom-0 my-auto mr-3"
       aria-label="Reset countdown"
       title="Reset"
