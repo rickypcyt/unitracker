@@ -138,7 +138,7 @@ const AutocompleteInput: React.FC<AutocompleteInputProps> = ({
         onBlur={() => setTimeout(() => setShowSuggestions(false), 100)}
         onKeyDown={handleKeyDown}
         placeholder={placeholder}
-        className={`block w-full border-0 py-2 pl-3 pr-9 rounded-xl bg-(--text-primary)/6 hover:bg-(--text-primary)/9 ring-1 ring-transparent focus:outline-none focus:ring-(--accent-primary)/50 focus:bg-(--text-primary)/9 transition-colors ${
+        className={`block w-full border-0 py-2 pl-3 pr-9 rounded-xl bg-(--text-primary)/6 ring-1 ring-transparent focus:outline-none focus:ring-(--accent-primary)/50 focus:bg-(--text-primary)/9 transition-colors ${
           error ? 'ring-red-500/60!' : ''
         } font-medium tracking-tight text-(--text-primary) placeholder-(--text-secondary)/60 resize-none overflow-hidden leading-6 ${inputClassName}`}
         autoComplete="off"

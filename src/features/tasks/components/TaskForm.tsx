@@ -40,7 +40,7 @@ type TaskFormProps = {
   instant?: boolean;
 };
 /** Same fixed height for the Manual and AI forms, so switching tabs doesn't resize the modal */
-export const TASK_MODAL_HEIGHT = 'sm:h-[min(46rem,90dvh)]';
+export const TASK_MODAL_HEIGHT = 'lg:h-[min(46rem,90dvh)]';
 const DIFFICULTY_OPTIONS = [{
   value: 'easy',
   label: 'Easy',
@@ -511,7 +511,7 @@ const TaskForm = ({
       (field === 'start_at' ? setDisplayStartTime : setDisplayEndTime)(v ? to12Hour(v) : '');
       setTimeout(() => setIsManualTimeUpdate(false), 100);
     };
-    const timeClass = 'rounded-lg border-0 bg-(--text-primary)/8 px-2.5 py-1 text-right text-[17px] font-semibold tabular-nums tracking-tight text-(--text-primary) ring-1 ring-transparent transition-colors hover:bg-(--text-primary)/12 focus:outline-none focus:ring-(--accent-primary)/50';
+    const timeClass = 'rounded-lg border-0 bg-(--text-primary)/8 px-2.5 py-1 text-right text-[17px] font-semibold tabular-nums tracking-tight text-(--text-primary) ring-1 ring-transparent transition-colors focus:outline-none focus:ring-(--accent-primary)/50';
 
     return <div className="space-y-4">
         {/* Frequency */}
@@ -554,7 +554,7 @@ const TaskForm = ({
   // Difficulty, Notes — with a footer (Cancel · Add). Logic and fields are unchanged.
   const sectionClass = "rounded-2xl border border-(--text-primary)/12";
   const captionClass = "mb-2 px-1 text-[15px] font-semibold tracking-tight text-(--text-secondary)";
-  return <BaseModal isOpen={true} onClose={onClose} title={modalTitle} maxWidth="max-w-6xl" height={TASK_MODAL_HEIGHT} contentClassName="flex flex-col" animate={!instant} showCloseButton={true} footer={<>
+  return <BaseModal isOpen={true} onClose={onClose} title={modalTitle} maxWidth="max-w-lg lg:max-w-6xl" className="task-modal" height={TASK_MODAL_HEIGHT} contentClassName="flex flex-col" animate={!instant} showCloseButton={true} footer={<>
           <button type="button" onClick={handleCancel} className="rounded-full px-4 py-2 text-[17px] font-semibold tracking-tight text-(--text-secondary) transition-colors hover:bg-(--text-primary)/8 hover:text-(--text-primary)">
             Cancel
           </button>
@@ -591,25 +591,25 @@ const TaskForm = ({
         <section className="min-w-0 lg:col-start-1 lg:row-start-1">
           <p className={captionClass}>Task</p>
           <div className={`${sectionClass} divide-y divide-(--text-primary)/10`}>
-            <div className="grid grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-3 px-4 py-2.5 text-[17px] [&_input]:text-[17px] [&_textarea]:text-[17px] [&_button]:text-[17px]">
+            <div className="task-row grid grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-3 px-4 py-2.5 text-[17px] [&_input]:text-[17px] [&_textarea]:text-[17px] [&_button]:text-[17px]">
               <label htmlFor="title" className="text-[17px] font-semibold tracking-tight text-(--text-primary)">Title</label>
               <div className="min-w-0">
-                <textarea id="title" ref={titleRef} rows={1} value={formData.title} onChange={e => handleChange('title', e.target.value)} className="block w-full resize-none overflow-hidden rounded-xl border-0 bg-(--text-primary)/6 px-3 py-2 ring-1 ring-transparent hover:bg-(--text-primary)/9 focus:bg-(--text-primary)/9 focus:outline-none focus:ring-(--accent-primary)/50 leading-6 tracking-tight text-(--text-primary) placeholder-(--text-secondary)/60" required placeholder="e.g. Finish the physics lab report" />
+                <textarea id="title" ref={titleRef} rows={1} value={formData.title} onChange={e => handleChange('title', e.target.value)} className="block w-full resize-none overflow-hidden rounded-xl border-0 bg-(--text-primary)/6 px-3 py-2 ring-1 ring-transparent focus:bg-(--text-primary)/9 focus:outline-none focus:ring-(--accent-primary)/50 leading-6 tracking-tight text-(--text-primary) placeholder-(--text-secondary)/60" required placeholder="e.g. Finish the physics lab report" />
                 {displayErrors.title && <p className="mt-1 text-sm text-red-500">{displayErrors.title}</p>}
               </div>
             </div>
 
-            {!initialAssignment && <div className="grid grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-3 px-4 py-2.5 text-[17px] [&_input]:text-[17px] [&_textarea]:text-[17px] [&_button]:text-[17px]">
+            {!initialAssignment && <div className="task-row grid grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-3 px-4 py-2.5 text-[17px] [&_input]:text-[17px] [&_textarea]:text-[17px] [&_button]:text-[17px]">
                 <label htmlFor="assignment" className="text-[17px] font-semibold tracking-tight text-(--text-primary)">Subject</label>
                 <AutocompleteInput id="assignment" value={formData.assignment} onChange={value => handleChange('assignment', value)} error={displayErrors.assignment} required placeholder="e.g. Math" suggestions={uniqueAssignments} />
               </div>}
 
-            {!initialTask && selectableWorkspaces.length > 0 && <div className="grid grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-3 px-4 py-2.5 text-[17px] [&_input]:text-[17px] [&_textarea]:text-[17px] [&_button]:text-[17px]">
+            {!initialTask && selectableWorkspaces.length > 0 && <div className="task-row grid grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-3 px-4 py-2.5 text-[17px] [&_input]:text-[17px] [&_textarea]:text-[17px] [&_button]:text-[17px]">
                 <label htmlFor="workspace" className="text-[17px] font-semibold tracking-tight text-(--text-primary)">Workspace</label>
                 <WorkspaceDropdown id="workspace" workspaces={selectableWorkspaces} value={selectedWorkspace?.id} onChange={setSelectedWorkspace} />
               </div>}
 
-            <div className="grid grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-3 px-4 py-2.5 text-[17px] [&_input]:text-[17px] [&_textarea]:text-[17px] [&_button]:text-[17px]">
+            <div className="task-row grid grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-3 px-4 py-2.5 text-[17px] [&_input]:text-[17px] [&_textarea]:text-[17px] [&_button]:text-[17px]">
               <span className="text-[17px] font-semibold tracking-tight text-(--text-primary)">Difficulty</span>
               {renderDifficultySelector()}
             </div>

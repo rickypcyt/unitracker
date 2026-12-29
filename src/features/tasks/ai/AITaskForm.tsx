@@ -115,7 +115,7 @@ const AITaskForm = ({
       if (!aiLoading) onClose();
     }}
     title="AI Task Generator"
-    maxWidth="max-w-6xl"
+    maxWidth="max-w-lg lg:max-w-6xl" className="task-modal"
     height={TASK_MODAL_HEIGHT}
     contentClassName="flex flex-col"
     animate={!instant}
@@ -148,7 +148,7 @@ const AITaskForm = ({
 
       <form id="ai-task-form" className="flex min-h-0 flex-1 flex-col" onSubmit={handleAISubmit}>
         <label htmlFor="aiPrompt" className={`block ${captionClass}`}>Paste or describe your tasks</label>
-        <div className={`${sectionClass} flex min-h-40 flex-1 px-4 py-3`}>
+        <div className={`${sectionClass} flex min-h-40 sm:min-h-80 lg:min-h-40 flex-1 px-4 py-3`}>
           <textarea id="aiPrompt" ref={aiTextareaRef} value={aiPrompt} maxLength={MAX_TEXT_CHARS} onChange={e => {
           setAiPrompt(e.target.value);
           localStorage.setItem('aiPromptDraft', e.target.value);

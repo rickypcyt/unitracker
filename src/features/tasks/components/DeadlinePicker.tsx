@@ -156,7 +156,7 @@ const DeadlinePicker = ({ deadline, time, noDeadline, error, autoOpen = false, e
             e.stopPropagation();
             setQuery('');
           }
-        }} placeholder='Type a date: "fri 5pm", "15 dec", "in 3 days"' aria-label="Type a deadline" className="block w-full rounded-xl border-0 bg-(--text-primary)/6 py-2.5 pl-11 pr-11 text-[17px] font-medium tracking-tight text-(--text-primary) placeholder-(--text-secondary)/60 ring-1 ring-transparent transition-colors hover:bg-(--text-primary)/9 focus:bg-(--text-primary)/9 focus:outline-none focus:ring-(--accent-primary)/50" />
+        }} placeholder='Type a date: "fri 5pm", "15 dec", "in 3 days"' aria-label="Type a deadline" className="block w-full rounded-xl border-0 bg-(--text-primary)/6 py-2.5 pl-11 pr-11 text-[17px] font-medium tracking-tight text-(--text-primary) placeholder-(--text-secondary)/60 ring-1 ring-transparent transition-colors focus:bg-(--text-primary)/9 focus:outline-none focus:ring-(--accent-primary)/50" />
           {parsed && <button type="button" onMouseDown={e => e.preventDefault()} onClick={applyQuery} aria-label="Use this date" className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-(--accent-primary) hover:bg-(--accent-primary)/12">
               <CornerDownLeft size={16} />
             </button>}
@@ -238,7 +238,7 @@ const DeadlinePicker = ({ deadline, time, noDeadline, error, autoOpen = false, e
                 </button>)}
             </div>
             <label htmlFor="deadline-time" className="sr-only">Custom time</label>
-            <TimeInput id="deadline-time" value={hhmm} onChange={pickTime} className={`rounded-xl border-0 bg-(--text-primary)/6 px-3 py-1.5 text-[17px] font-semibold tabular-nums tracking-tight ring-1 ring-transparent transition-colors hover:bg-(--text-primary)/9 focus:outline-none focus:ring-(--accent-primary)/50 ${hhmm && !timePresets.some(p => p.value === hhmm) ? 'text-(--accent-primary)' : 'text-(--text-primary)'}`} />
+            <TimeInput id="deadline-time" value={hhmm} onChange={pickTime} className={`rounded-xl border-0 bg-(--text-primary)/6 px-3 py-1.5 text-[17px] font-semibold tabular-nums tracking-tight ring-1 ring-transparent transition-colors focus:outline-none focus:ring-(--accent-primary)/50 ${hhmm && !timePresets.some(p => p.value === hhmm) ? 'text-(--accent-primary)' : 'text-(--text-primary)'}`} />
           </div>
         </div>}
       {error && <p className="text-sm text-red-500">{error}</p>}

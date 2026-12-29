@@ -70,7 +70,7 @@ const WorkspaceDropdown = ({ id, workspaces, value, onChange }: WorkspaceDropdow
   };
 
   return <div ref={rootRef} className="relative" onKeyDown={onKeyDown}>
-      <button id={id} type="button" onClick={() => (open ? setOpen(false) : openMenu())} aria-haspopup="listbox" aria-expanded={open} className={`w-full flex items-center gap-2.5 px-3 py-2 text-left leading-6 font-medium tracking-tight rounded-xl bg-(--text-primary)/6 hover:bg-(--text-primary)/9 ring-1 ring-transparent focus:outline-none focus:ring-(--accent-primary)/50 focus:bg-(--text-primary)/9 transition-colors ${open ? 'ring-(--accent-primary)/50 bg-(--text-primary)/9' : ''}`}>
+      <button id={id} type="button" onClick={() => (open ? setOpen(false) : openMenu())} aria-haspopup="listbox" aria-expanded={open} className={`w-full flex items-center gap-2.5 px-3 py-2 text-left leading-6 font-medium tracking-tight rounded-xl bg-(--text-primary)/6 ring-1 ring-transparent focus:outline-none focus:ring-(--accent-primary)/50 focus:bg-(--text-primary)/9 transition-colors ${open ? 'ring-(--accent-primary)/50 bg-(--text-primary)/9' : ''}`}>
         <WorkspaceIcon icon={selected?.icon} className="text-(--accent-primary) shrink-0" />
         <span className="flex-1 truncate text-(--text-primary)">{selected?.name ?? 'Select workspace'}</span>
         <ChevronDown size={16} className={`text-(--text-secondary) shrink-0 ${open ? 'rotate-180' : ''}`} />
