@@ -155,11 +155,10 @@ const ScratchPad = memo(({ fillHeight = false }: { fillHeight?: boolean }) => {
         }
         setStatus("saving");
         const { data, error } = await supabase
-          .from("profiles")
-          .update({ scratchpad: value })
-          .eq("id", userId)
-          .select("id");
-        // RLS / missing row makes update succeed with 0 rows: that is a failure, not a save
+          .from("scratchpads")
+          .upsert({ user_id: userId, content: value }, { onConflict: "user_id" })
+          .select("user_id");
+        // No row back means nothing was stored: that is a failure, not a save
         if (error || !data || data.length === 0) {
           setStatus("error");
           const delay = Math.min(RETRY_BASE_MS * 2 ** retryCountRef.current, RETRY_MAX_MS);
@@ -186,16 +185,16 @@ const ScratchPad = memo(({ fillHeight = false }: { fillHeight?: boolean }) => {
       const token = data.session?.access_token;
       if (!token) return;
       const env = import.meta.env as Record<string, string>;
-      void fetch(`${env['VITE_SUPABASE_URL']}/rest/v1/profiles?id=eq.${userId}`, {
-        method: "PATCH",
+      void fetch(`${env['VITE_SUPABASE_URL']}/rest/v1/scratchpads?on_conflict=user_id`, {
+        method: "POST",
         keepalive: true,
         headers: {
           apikey: env['VITE_SUPABASE_ANON_KEY'] ?? "",
           Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
-          Prefer: "return=minimal",
+          Prefer: "resolution=merge-duplicates,return=minimal",
         },
-        body: JSON.stringify({ scratchpad: value }),
+        body: JSON.stringify({ user_id: userId, content: value }),
       });
     } catch {
       // local copy + pending flag still protect the data
@@ -212,17 +211,17 @@ const ScratchPad = memo(({ fillHeight = false }: { fillHeight?: boolean }) => {
   // Reconcile with the cloud: pending local edits win, otherwise the cloud copy wins
   const pullRemote = async (userId: string) => {
     const { data, error } = await supabase
-      .from("profiles")
-      .select("scratchpad")
-      .eq("id", userId)
-      .single();
+      .from("scratchpads")
+      .select("content")
+      .eq("user_id", userId)
+      .maybeSingle(); // no row until the first save
     if (userIdRef.current !== userId) return;
     if (error) {
       setStatus("error");
       retryTimerRef.current = setTimeout(() => void pullRemote(userId), RETRY_BASE_MS);
       return;
     }
-    const remote = (data?.scratchpad as string | null) ?? "";
+    const remote = (data?.content as string | undefined) ?? "";
     lastSyncedRef.current = remote;
     // A local copy left by another account must never be pushed into this one
     const owner = getOwner();
