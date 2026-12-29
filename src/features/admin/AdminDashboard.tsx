@@ -77,6 +77,9 @@ const AdminDashboard = () => {
       setLoading(false);
     };
     fetchProfiles();
+    return () => {
+      active = false;
+    };
   }, [isAuthLoading, userId]);
 
   const stats = useMemo(() => {
