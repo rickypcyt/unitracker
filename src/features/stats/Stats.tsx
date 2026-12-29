@@ -9,13 +9,11 @@ import type { Lap } from '@/types/lap';
 
 interface StatData {
   todayMinutes: number;
-  yesterdayMinutes: number;
   weekMinutes: number;
   monthMinutes: number;
   yearMinutes: number;
   lastYearMinutes: number;
   sessionsToday: number;
-  sessionsYesterday: number;
   sessionsWeek: number;
   sessionsMonth: number;
   sessionsYear: number;
@@ -32,8 +30,6 @@ function useLapStats(laps: Lap[]) {
   const todayLocal = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const tomorrowLocal = new Date(todayLocal);
   tomorrowLocal.setDate(todayLocal.getDate() + 1);
-  const yesterdayLocal = new Date(todayLocal);
-  yesterdayLocal.setDate(todayLocal.getDate() - 1);
 
   // Calcular inicio de la semana (lunes)
   const weekStart = new Date(todayLocal);
@@ -45,13 +41,11 @@ function useLapStats(laps: Lap[]) {
 
   const stats = {
     todayMinutes: 0,
-    yesterdayMinutes: 0,
     weekMinutes: 0,
     monthMinutes: 0,
     yearMinutes: 0,
     lastYearMinutes: 0,
     sessionsToday: 0,
-    sessionsYesterday: 0,
     sessionsWeek: 0,
     sessionsMonth: 0,
     sessionsYear: 0,
@@ -60,11 +54,10 @@ function useLapStats(laps: Lap[]) {
 
   // Study time goes to the day(s) it was studied on (a session past midnight is split); the
   // session itself counts once, on the day it started.
-  type Period = 'today' | 'yesterday' | 'week' | 'month' | 'year' | 'lastYear';
+  type Period = 'today' | 'week' | 'month' | 'year' | 'lastYear';
   const periodsOf = (d: Date): Period[] => {
     const out: Period[] = [];
     if (d >= todayLocal && d < tomorrowLocal) out.push('today');
-    if (d >= yesterdayLocal && d < todayLocal) out.push('yesterday');
     if (d >= weekStart) out.push('week');
     if (d.getFullYear() === currentYear && d.getMonth() === currentMonth) out.push('month');
     if (d.getFullYear() === currentYear) out.push('year');
@@ -72,11 +65,11 @@ function useLapStats(laps: Lap[]) {
     return out;
   };
   const minutesKey = {
-    today: 'todayMinutes', yesterday: 'yesterdayMinutes', week: 'weekMinutes',
+    today: 'todayMinutes', week: 'weekMinutes',
     month: 'monthMinutes', year: 'yearMinutes', lastYear: 'lastYearMinutes',
   } as const;
   const sessionsKey = {
-    today: 'sessionsToday', yesterday: 'sessionsYesterday', week: 'sessionsWeek',
+    today: 'sessionsToday', week: 'sessionsWeek',
     month: 'sessionsMonth', year: 'sessionsYear', lastYear: 'sessionsLastYear',
   } as const;
 
@@ -94,7 +87,6 @@ function useLapStats(laps: Lap[]) {
 
 const periods = [
   { label: 'Today', timeKey: 'todayMinutes', sessionKey: 'sessionsToday' },
-  { label: 'Yesterday', timeKey: 'yesterdayMinutes', sessionKey: 'sessionsYesterday' },
   { label: 'This Week', timeKey: 'weekMinutes', sessionKey: 'sessionsWeek' },
   { label: 'This Month', timeKey: 'monthMinutes', sessionKey: 'sessionsMonth' },
   { label: 'This Year', timeKey: 'yearMinutes', sessionKey: 'sessionsYear' },
@@ -103,7 +95,6 @@ const periods = [
 
 const PERIOD_COLORS: Record<string, string> = {
   'Today': '#0A84FF',
-  'Yesterday': '#a855f7',
   'This Week': '#22c55e',
   'This Month': '#f59e0b',
   'This Year': '#ef4444',
@@ -114,8 +105,8 @@ const StatisticsGrid = ({ statsData, leading }: { statsData: StatData; leading?:
   return (
     <section aria-label="Overview" className="shrink-0 overflow-hidden rounded-3xl border border-(--text-primary)/15">
       {/* Cells with hairlines (right + bottom on each; the grid is pulled 1px out so the outer ones
-          fall under the card border). Lifetime cells first, then the periods: 9 in one row on xl. */}
-      <div className="-mr-px -mb-px grid grid-cols-2 *:border-r *:border-b *:border-(--text-primary)/10 sm:grid-cols-3 xl:grid-cols-9">
+          fall under the card border). Lifetime cells first, then the periods: 2 columns on phones, 4 from md, all 8 in one row on xl. */}
+      <div className="-mr-px -mb-px grid grid-cols-2 *:border-r *:border-b *:border-(--text-primary)/10 md:grid-cols-4 xl:grid-cols-8">
         {leading}
         {periods.map(({ label, timeKey, sessionKey }) => {
           const color = PERIOD_COLORS[label] ?? 'var(--accent-primary)';
