@@ -1,4 +1,4 @@
-import { Clock, Focus, Play, Timer } from "lucide-react";
+import { Clock, Play, Timer } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -9,7 +9,6 @@ import { supabase } from "@/lib/supabaseClient";
 import { useTranslation } from "react-i18next";
 import { useAppStore, useLaps, usePomodoroModes, useTasksOnly, useWorkspace } from "@/store/appStore";
 import RotaryDial from "@/features/session/components/RotaryDial";
-import { useNavigation } from "@/shared/context/NavigationContext";
 import { StudyService } from "@/services/StudyService";
 import { ALL_WORKSPACE_ID } from "@/features/tasks/hooks/useTaskBoard";
 
@@ -75,10 +74,6 @@ const StartSessionModal = ({
   const saveEnabled = (key: "pomo" | "countdown", on: boolean) => {
     try { localStorage.setItem(ENABLED_KEY, JSON.stringify({ ...readEnabled(), [key]: on })); } catch { /* storage unavailable */ }
   };
-  // After a session starts: offer focus mode (unless the user said not to ask again)
-  const FOCUS_PROMPT_OFF_KEY = "focusPrompt:off";
-  const [focusPrompt, setFocusPrompt] = useState(false);
-  const { navigateTo } = useNavigation();
   const DURATIONS_KEY = "startSession:durations";
   const readDurations = (): { pomo?: number; brk?: number; countdown?: number } => {
     try { return JSON.parse(localStorage.getItem(DURATIONS_KEY) || "{}"); } catch { return {}; }
@@ -226,9 +221,6 @@ const StartSessionModal = ({
         syncCountdown
       });
       onClose();
-      let askFocus = true;
-      try { askFocus = localStorage.getItem(FOCUS_PROMPT_OFF_KEY) !== "1"; } catch { /* storage unavailable */ }
-      if (askFocus) setFocusPrompt(true);
     } catch (error) {
       console.error("Error starting session:", error instanceof Error ? error.message : error);
       toast.error(t("session.startSession.startError", { defaultValue: "Couldn't start the session. Please try again." }));
@@ -271,42 +263,7 @@ const StartSessionModal = ({
   const labelClass = "text-[17px] font-semibold tracking-tight text-(--text-primary)";
   const workspaceOptions = [{ id: "", name: t("session.startSession.noWorkspace") }, ...workspaces.map(ws => ({ id: ws.id, name: ws.name, icon: (ws as { icon?: string | null }).icon ?? null }))];
 
-  const focusPromptModal = <BaseModal isOpen={focusPrompt} onClose={() => setFocusPrompt(false)} maxWidth="max-w-md" footer={<>
-        <button
-          type="button"
-          onClick={() => {
-            try { localStorage.setItem(FOCUS_PROMPT_OFF_KEY, "1"); } catch { /* storage unavailable */ }
-            setFocusPrompt(false);
-          }}
-          className="mr-auto rounded-full px-3 py-2 text-[15px] font-semibold tracking-tight text-(--text-secondary) hover:text-(--text-primary)"
-        >
-          Don't ask again
-        </button>
-        <button type="button" onClick={() => setFocusPrompt(false)} className="rounded-full px-4 py-2 text-[17px] font-semibold tracking-tight text-(--text-secondary) hover:text-(--text-primary)">
-          Not now
-        </button>
-        <button
-          type="button"
-          autoFocus
-          onClick={() => { setFocusPrompt(false); navigateTo("focusWidget"); }}
-          className="flex items-center gap-2 rounded-full px-5 py-2 text-[17px] font-semibold tracking-tight text-(--accent-primary) ring-2 ring-inset ring-(--accent-primary)"
-        >
-          <Focus size={17} />
-          Enter focus mode
-        </button>
-      </>}>
-      <div className="flex flex-col items-center gap-3 py-4 text-center">
-        <span className="flex size-14 items-center justify-center rounded-full text-(--accent-primary) ring-2 ring-inset ring-(--accent-primary)">
-          <Focus size={26} />
-        </span>
-        <p className="text-[22px] font-semibold tracking-tight text-(--text-primary)">Enter focus mode?</p>
-        <p className="max-w-xs text-[17px] leading-snug tracking-tight text-(--text-secondary)">
-          A full screen with just your session's time: no tasks, no notes, no distractions. Press Esc to leave.
-        </p>
-      </div>
-    </BaseModal>;
-
-  return <>{focusPromptModal}<BaseModal isOpen={isOpen} onClose={onClose} title={t("session.startSession.title")} maxWidth="max-w-6xl" footer={<>
+  return <BaseModal isOpen={isOpen} onClose={onClose} title={t("session.startSession.title")} maxWidth="max-w-6xl" footer={<>
         <button type="button" onClick={onClose} disabled={isSubmitting} className="rounded-full px-4 py-2 text-[17px] font-semibold tracking-tight text-(--text-secondary) hover:text-(--text-primary) disabled:opacity-40">
           {t("common.cancel", { defaultValue: "Cancel" })}
         </button>
@@ -501,6 +458,6 @@ const StartSessionModal = ({
           })}
         </div>
       </div>
-    </BaseModal></>;
+    </BaseModal>;
 };
 export default StartSessionModal;

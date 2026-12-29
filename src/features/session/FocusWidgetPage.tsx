@@ -1,4 +1,4 @@
-import { AudioLines, Check, ChevronUp, Cloud, CloudRain, ListTodo, Pause, Play, VolumeX, Waves, X } from "lucide-react";
+import { AudioLines, Check, ChevronUp, Cloud, CloudRain, ListTodo, Pause, Play, Waves, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { useAppStore, useTasks, useWorkspace } from "@/store/appStore";
@@ -66,7 +66,7 @@ const FlipClock = ({ value, running }: { value: string; running: boolean }) => (
 const FocusWidgetPage = () => {
   const { navigateTo } = useNavigation();
   const { syncSettings } = useAppStore();
-  const { toggleAllSounds, sounds, startSound, stopSound, setVolume, isInitialized, initializeAudio } = useNoise();
+  const { sounds, startSound, stopSound, setVolume, isInitialized, initializeAudio } = useNoise();
   const [snap, setSnap] = useState(readStudyTimerSnapshot);
   const [now, setNow] = useState(() => new Date());
   const [tasksOpen, setTasksOpen] = useState(false);
@@ -245,7 +245,7 @@ const FocusWidgetPage = () => {
       {/* Bottom: sounds menu on the left, pending tasks menu on the right */}
       <div className="relative z-10 grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-4 px-5 pb-5 sm:px-8 sm:pb-7">
         {/* Noise generator in a dropdown that opens upwards: one minimal row per sound (volume
-            line, %, play / stop), Stop all at the end while any plays */}
+            line, %, play / stop) */}
         <div ref={soundsRef} className="relative justify-self-start">
           <button
             type="button"
@@ -299,17 +299,6 @@ const FocusWidgetPage = () => {
                   </div>
                 );
               })}
-              {soundsOn && (
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => { void toggleAllSounds(); }}
-                  className="mt-1 flex w-full items-center gap-3 rounded-xl border-t border-white/10 px-3 py-2.5 text-left text-[15px] font-semibold tracking-tight text-white/70 hover:bg-white/10 hover:text-white"
-                >
-                  <VolumeX size={18} className="shrink-0" />
-                  Stop all
-                </button>
-              )}
             </div>
           )}
         </div>

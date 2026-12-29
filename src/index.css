@@ -3160,12 +3160,9 @@ input.no-spinners {
   .session-noise-only > .session-timers-cell { grid-area: 1 / 1 / 2 / 3 !important; }
   .session-noise-only > .session-scratch-cell {
     grid-area: 2 / 1 / 3 / 3 !important;
-    height: 22rem;
   }
   .session-noise-only > .session-tasks-cell {
     grid-area: 3 / 1 / 4 / 3 !important;
-    /* Needs a real height: with contain: size, auto collapses the card to an empty strip */
-    height: 22rem;
     padding-top: 0; /* no gap under the navbar */
   }
   .session-noise-only > .session-cal-cell { grid-area: 4 / 1 !important; }
@@ -3178,6 +3175,25 @@ input.no-spinners {
   .session-noise-only > .session-timers-cell { container-type: inline-size; }
   .session-noise-only > .session-timers-cell [data-tour="session-timer"] > div:not(.hidden) > .grid {
     height: calc(100cqw / 3) !important;
+  }
+  /* Scratchpad and pending tasks grow with their content: only the page scrolls, never the cards */
+  .session-noise-only > .session-scratch-cell,
+  .session-noise-only > .session-tasks-cell {
+    contain: none;
+    height: auto;
+  }
+  .session-noise-only > .session-scratch-cell > div > div {
+    min-height: 14rem;
+  }
+  .session-noise-only > .session-scratch-cell > div > div > .overflow-y-auto,
+  .session-noise-only > .session-tasks-cell > div > section > .overflow-y-auto {
+    flex: 1 0 auto;
+    overflow: visible;
+  }
+  /* Expanded "Completed" list of the scratchpad */
+  .session-noise-only > .session-scratch-cell > div > div > div > ul {
+    max-height: none;
+    overflow: visible;
   }
   .session-noise-only > .session-cal-cell { align-self: stretch; }
   .session-noise-only > .session-noise-cell {
