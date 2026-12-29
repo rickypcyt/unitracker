@@ -10,7 +10,7 @@ import {
   emailText,
   emailTheme,
   type EmailConfig,
-} from './EmailLayout';
+} from './EmailLayout.js';
 
 interface WelcomeEmailProps {
   userName: string;

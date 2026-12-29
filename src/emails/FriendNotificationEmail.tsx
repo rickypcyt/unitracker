@@ -1,7 +1,7 @@
 import { Section, Text } from '@react-email/components';
 import React from 'react';
 
-import { EmailButton, EmailHero, EmailLayout, emailText, emailTheme, type EmailConfig } from './EmailLayout';
+import { EmailButton, EmailHero, EmailLayout, emailText, emailTheme, type EmailConfig } from './EmailLayout.js';
 
 interface FriendNotificationEmailProps {
   userName: string;

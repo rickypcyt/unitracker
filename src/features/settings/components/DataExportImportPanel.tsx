@@ -1,7 +1,6 @@
 import {
   Clock,
   Database,
-  Download,
   FileText,
   FileSpreadsheet,
   HardDriveDownload,

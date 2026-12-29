@@ -133,7 +133,7 @@ const FloatingFooter: React.FC<FloatingFooterProps> = ({
   useEffect(() => {
     const root = document.documentElement;
     root.style.setProperty('--footer-h', '4.25rem');
-    return () => root.style.removeProperty('--footer-h');
+    return () => { root.style.removeProperty('--footer-h'); };
   }, []);
 
   return (

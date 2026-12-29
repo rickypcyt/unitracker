@@ -53,10 +53,23 @@ if (SENTRY_DSN && !IS_EMBED_DEMO) {
     integrations: [
       Sentry.browserTracingIntegration(),
       Sentry.replayIntegration({
-        maskAllText: false,
-        blockAllMedia: false,
+        maskAllText: true,
+        maskAllInputs: true,
+        blockAllMedia: true,
+        // aria-labels and alt texts include task titles too
+        maskAttributes: ["title", "placeholder", "aria-label", "alt"],
+        beforeAddRecordingEvent: (event) => {
+          const { data } = event;
+          if (data.tag === "breadcrumb" && data.payload.category?.startsWith("ui.")) {
+            data.payload.message = "";
+          }
+          return event;
+        },
       }),
     ],
+    // Click breadcrumbs describe the element with its title/aria-label (task titles, notes…)
+    beforeBreadcrumb: (breadcrumb) =>
+      breadcrumb.category?.startsWith("ui.") ? { ...breadcrumb, message: "" } : breadcrumb,
     tracesSampleRate: 0.1,
     replaysSessionSampleRate: 0.1,
     replaysOnErrorSampleRate: 1.0,

@@ -98,7 +98,7 @@ export const NavigationProvider = ({ children }: { children: React.ReactNode }) 
     const from = current === -1 ? TAB_ORDER.indexOf('session') : current;
     const step = event.key === 'ArrowLeft' ? -1 : 1;
     event.preventDefault();
-    navigateTo(TAB_ORDER[(from + step + TAB_ORDER.length) % TAB_ORDER.length]);
+    navigateTo(TAB_ORDER[(from + step + TAB_ORDER.length) % TAB_ORDER.length] ?? 'session');
     window.dispatchEvent(new Event('nav-arrow-used'));
   }, [activePage, navigateTo]);
 

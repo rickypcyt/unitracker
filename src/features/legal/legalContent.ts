@@ -14,7 +14,7 @@ export interface LegalContent {
   sections: LegalSection[];
 }
 
-export const LEGAL_UPDATED = '2026-11-23';
+export const LEGAL_UPDATED = '2026-12-29';
 const LEGAL_CONTACT_EMAIL = 'rickypcyt@gmail.com';
 const MIN_AGE = 13;
 
@@ -207,6 +207,7 @@ export const LEGAL_CONTENT: Record<LegalDoc, Record<LegalLang, LegalContent>> = 
             'Google and GitHub — sign-in (only if you choose them).',
             'Vercel — hosting, plus Vercel Analytics and Speed Insights.',
             'PostHog — product analytics.',
+            'Sentry — error and performance monitoring, including recordings of some sessions (clicks, navigation and page structure). Text, form fields and images are masked or blocked in your browser before the recording is sent.',
             'Resend — email delivery.',
             'Google (Gemini API) — only when you use AI features; the text you submit and the titles, subjects and dates of your pending tasks are sent to generate a response.',
           ],
@@ -301,6 +302,7 @@ export const LEGAL_CONTENT: Record<LegalDoc, Record<LegalLang, LegalContent>> = 
             'Google y GitHub — inicio de sesión (solo si los eliges).',
             'Vercel — alojamiento, además de Vercel Analytics y Speed Insights.',
             'PostHog — analítica de producto.',
+            'Sentry — supervisión de errores y rendimiento, incluidas grabaciones de algunas sesiones (clics, navegación y estructura de la página). El texto, los campos de formulario y las imágenes se ocultan o bloquean en tu navegador antes de enviar la grabación.',
             'Resend — envío de correos.',
             'Google (API de Gemini) — solo cuando usas funciones de IA; el texto que envías y los títulos, asignaturas y fechas de tus tareas pendientes se mandan para generar una respuesta.',
           ],

@@ -4,10 +4,12 @@ import Navbar from './Sidebar';
 
 const mocks = vi.hoisted(() => ({ navigateTo: vi.fn(), openSettings: vi.fn() }));
 vi.mock('@/shared/context/NavigationContext', () => ({ useNavigation: () => ({ activePage: 'session', ...mocks }) }));
-vi.mock('@/features/profile/components/ProfileButton', () => ({ default: () => <button aria-label="Profile & friends" /> }));
 
 describe('Top navbar', () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.setItem('navArrowHintSeen', '1');
+  });
 
   it('renders one horizontal navigation without sidebar or hamburger', () => {
     const { container } = render(<Navbar />);
@@ -29,12 +31,16 @@ describe('Top navbar', () => {
     expect(mocks.openSettings).toHaveBeenCalledOnce();
   });
 
-  it('places the profile button just left of settings, outside the main navigation', () => {
+  it('keeps settings outside the main navigation', () => {
     render(<Navbar />);
-    const profile = screen.getByRole('button', { name: 'Profile & friends' });
-    const settings = screen.getByRole('button', { name: 'Settings' });
-    expect(profile.compareDocumentPosition(settings) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(profile.parentElement).toBe(settings.parentElement);
-    expect(screen.getByRole('navigation', { name: 'Main navigation' })).not.toContainElement(profile);
+    expect(screen.getByRole('navigation', { name: 'Main navigation' })).not.toContainElement(screen.getByRole('button', { name: 'Settings' }));
+  });
+
+  it('shows the arrow-keys hint until it is dismissed', () => {
+    localStorage.removeItem('navArrowHintSeen');
+    render(<Navbar />);
+    fireEvent.click(screen.getByRole('button', { name: 'Got it' }));
+    expect(screen.queryByRole('button', { name: 'Got it' })).not.toBeInTheDocument();
+    expect(localStorage.getItem('navArrowHintSeen')).toBe('1');
   });
 });

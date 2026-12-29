@@ -194,10 +194,12 @@ const wordOptions = (word: string): string[] => {
   const add = (w: string) => { if (!out.includes(w)) out.push(w); };
   // Being typed: complete it (needs 2 letters, "t" alone could be anything)
   if (word.length >= 2) VOCAB.forEach(w => { if (w.startsWith(word)) add(w); });
-  // Typos: 1 wrong letter in short words, 2 in long ones
+  // Typos: 1 wrong letter in short words, 2 in long ones. The first letter has to match, so
+  // unrelated words aren't read as dates ("banana" is not "manana")
   if (word.length >= 4) {
     const max = word.length >= 7 ? 2 : 1;
     VOCAB
+      .filter(w => w[0] === word[0])
       .map(w => ({ w, d: editDistance(word, w) }))
       .filter(x => x.d <= max)
       .sort((x, y) => x.d - y.d)

@@ -21,13 +21,13 @@ describe('BaseModal', () => {
     expect(document.querySelector('[data-vaul-drawer]')).toBeNull();
   });
 
-  it('renders a bottom sheet on phones and closes from the header button', () => {
+  it('renders a bottom sheet on phones and closes from the footer button', () => {
     setPhone(true);
     const onClose = vi.fn();
-    render(<BaseModal isOpen onClose={onClose} title="Edit">Body</BaseModal>);
+    render(<BaseModal isOpen onClose={onClose} title="Edit" closeFooter>Body</BaseModal>);
     expect(document.querySelector('[data-vaul-drawer]')).not.toBeNull();
     expect(screen.getByText('Body')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Close modal' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(onClose).toHaveBeenCalledOnce();
   });
 

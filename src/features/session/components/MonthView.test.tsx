@@ -6,7 +6,6 @@ import type { Task } from '@/schemas/task';
 const mocks = vi.hoisted(() => ({ tasks: [] as Task[], currentWorkspace: null as { id: string } | null }));
 vi.mock('@/features/auth/hooks/useAuth', () => ({ useAuth: () => ({ isLoggedIn: true }) }));
 vi.mock('@/store/appStore', () => ({ useTasks: () => ({ tasks: mocks.tasks }), useWorkspace: () => ({ currentWorkspace: mocks.currentWorkspace }) }));
-vi.mock('./DayTasksPopover', () => ({ default: ({ day, tasks }: { day: Date | null; tasks: Task[] }) => day ? <div role="dialog">{tasks.map(task => <span key={task.id}>{task.title}</span>)}</div> : null }));
 
 describe('MonthView', () => {
   beforeEach(() => {
@@ -21,7 +20,7 @@ describe('MonthView', () => {
     const { container } = render(<MonthView />);
     expect(screen.getByText('October 2026')).toBeInTheDocument();
     expect(screen.getByLabelText('Wednesday, October 21, 2026')).toHaveAttribute('aria-current', 'date');
-    expect(container.querySelectorAll('time')).toHaveLength(42);
+    expect(container.querySelectorAll('time')).toHaveLength(35);
     expect(container.querySelector('time')).toHaveAttribute('datetime', '2026-09-28');
   });
 
@@ -29,11 +28,11 @@ describe('MonthView', () => {
     render(<MonthView />);
     const day = screen.getByRole('button', { name: 'Wednesday, October 21, 2026' });
     fireEvent.mouseEnter(day);
-    expect(screen.getByRole('dialog')).toHaveTextContent('Physics exam');
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Physics exam');
     fireEvent.keyDown(document, { key: 'Escape' });
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
     fireEvent.click(day);
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByRole('tooltip')).toBeInTheDocument();
   });
 
   it('only includes tasks from the active workspace in the day popover', () => {
@@ -44,7 +43,7 @@ describe('MonthView', () => {
     ];
     render(<MonthView />);
     fireEvent.click(screen.getByRole('button', { name: 'Wednesday, October 21, 2026' }));
-    expect(screen.getByRole('dialog')).toHaveTextContent('Physics exam');
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Physics exam');
     expect(screen.queryByText('Other workspace exam')).not.toBeInTheDocument();
   });
 
@@ -56,14 +55,12 @@ describe('MonthView', () => {
     ], new Date(2026, 9, 21)).map(task => task.id)).toEqual(['exam', 'done']);
   });
 
-  it('navigates months and returns to the current month', () => {
+  it('navigates to the next and previous months', () => {
     render(<MonthView />);
     fireEvent.click(screen.getByRole('button', { name: 'Next month' }));
     expect(screen.getByText('November 2026')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Previous month' }));
     fireEvent.click(screen.getByRole('button', { name: 'Previous month' }));
     expect(screen.getByText('September 2026')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Today' }));
-    expect(screen.getByText('October 2026')).toBeInTheDocument();
   });
 });

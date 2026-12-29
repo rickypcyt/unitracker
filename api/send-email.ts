@@ -1,12 +1,12 @@
 import { render } from '@react-email/render';
 import React from 'react';
 
-import AnniversaryEmail from '../src/emails/AnniversaryEmail';
-import FriendNotificationEmail from '../src/emails/FriendNotificationEmail';
-import TaskReminderEmail from '../src/emails/TaskReminderEmail';
-import WeeklyStatsEmail from '../src/emails/WeeklyStatsEmail';
-import WelcomeEmail from '../src/emails/WelcomeEmail';
-import { defaultEmailConfig, type EmailConfig } from '../src/emails/EmailLayout';
+import AnniversaryEmail from '../src/emails/AnniversaryEmail.js';
+import FriendNotificationEmail from '../src/emails/FriendNotificationEmail.js';
+import TaskReminderEmail from '../src/emails/TaskReminderEmail.js';
+import WeeklyStatsEmail from '../src/emails/WeeklyStatsEmail.js';
+import WelcomeEmail from '../src/emails/WelcomeEmail.js';
+import { defaultEmailConfig, type EmailConfig } from '../src/emails/EmailLayout.js';
 
 interface VercelRequest {
   method?: string;

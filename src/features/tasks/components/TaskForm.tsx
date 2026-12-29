@@ -1,5 +1,4 @@
 import { CalendarDays, CalendarOff, Repeat, Sparkles, Wand2 } from 'lucide-react';
-import type { ReactNode } from 'react';
 import { parseDateForDB, to12Hour, to24Hour } from '@/shared/utils/timeUtils';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';

@@ -125,9 +125,21 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 
     // Always clear local data, even if the server sign-out failed
     clearAllCaches();
+    await clearSupabaseApiCache();
 
     // Redirect to demo/landing with full reload
     window.location.href = '/';
+  };
+
+  // The service worker keeps Supabase responses in Cache Storage ('supabase-api' in vite.config.js):
+  // drop them so the next person on this device can't read the previous user's data
+  const clearSupabaseApiCache = async () => {
+    if (!('caches' in window)) return;
+    try {
+      await caches.delete('supabase-api');
+    } catch (error) {
+      console.error('Error clearing the Supabase API cache:', error);
+    }
   };
 
   // Function to clear all caches and local storage

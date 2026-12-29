@@ -161,13 +161,14 @@ export const TaskItem: React.FC<TaskItemProps> = ({
     };
 
     
-    const hasDeadline = !!task.deadline && task.deadline !== '';
+    const deadline = task.deadline ?? '';
+    const hasDeadline = deadline !== '';
     const isWeekly = task.recurrence_type === 'weekly' && !!task.recurrence_weekdays?.length;
     const showSubject = !!(showAssignment && task.assignment);
     const hasMeta = showSubject || isWeekly || hasDeadline || (!task.completed && !!task.activetask);
 
     const deadlineColor = hasDeadline
-        ? (isTaskForToday(task.deadline) ? 'text-green-500' : getDeadlineColor(task.deadline))
+        ? (isTaskForToday(deadline) ? 'text-green-500' : getDeadlineColor(deadline))
         : 'text-(--text-secondary)';
     const dot = <span aria-hidden className="text-(--text-secondary)/50">·</span>;
 
@@ -222,8 +223,8 @@ export const TaskItem: React.FC<TaskItemProps> = ({
                             </span>
                         ) : hasDeadline ? (
                             <span className={`whitespace-nowrap ${deadlineColor}`}>
-                                {formatDateShort(task.deadline)}
-                                <span className="font-medium opacity-75"> · {getTimeRemainingString(task.deadline)}</span>
+                                {formatDateShort(deadline)}
+                                <span className="font-medium opacity-75"> · {getTimeRemainingString(deadline)}</span>
                             </span>
                         ) : null}
                         {(isWeekly || hasDeadline) && task.start_at && (

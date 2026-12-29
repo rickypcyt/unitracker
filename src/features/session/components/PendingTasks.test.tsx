@@ -114,7 +114,11 @@ describe('PendingTasks', () => {
     await waitFor(() => expect(mocks.remove).toHaveBeenCalledWith('Physics exam'));
   });
 
-  it('renders an empty state', () => {
+  it('renders an empty state for new users and for users with everything done', () => {
+    const { unmount } = render(<PendingTasks />);
+    expect(screen.getByText(/No tasks yet/)).toBeInTheDocument();
+    unmount();
+    mocks.state.tasks = [task('Done task', { completed: true })];
     render(<PendingTasks />);
     expect(screen.getByText(/No pending tasks/)).toBeInTheDocument();
   });
