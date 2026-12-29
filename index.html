@@ -252,23 +252,14 @@
     </script>
 
     <!-- Security Headers -->
-    <!-- Eliminada la metaetiqueta Content-Security-Policy para evitar bloqueos de CSP -->
+    <!-- Content-Security-Policy is set in vercel.json. It allows the script below by hash:
+         after editing the script, update the sha256 there. -->
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <script>
       try {
+        // Runs before <body> exists: the first background comes from html / html.dark below
         const isDark = localStorage.getItem("themePreference") !== "light";
-        
-        if (isDark) {
-          document.documentElement.classList.add("dark");
-          // Set dark background immediately to prevent white flash
-          document.body.style.backgroundColor = "#000000";
-          document.body.style.color = "#ffffff";
-        } else {
-          document.documentElement.classList.remove("dark");
-          // Set light background for light theme
-          document.body.style.backgroundColor = "#ffffff";
-          document.body.style.color = "#000000";
-        }
+        document.documentElement.classList.toggle("dark", isDark);
       } catch (e) {}
     </script>
     <!-- Preload critical resources -->
@@ -283,9 +274,17 @@
     ></script> -->
     <!-- End Cloudflare Web Analytics -->
     <style>
-      /* Remove forced background colors to allow proper rendering */
-      html, body, #root {
+      /* First paint, before the stylesheet loads. Follows the theme class, also when it changes */
+      html {
+        background-color: #ffffff !important;
+      }
+      html.dark {
+        background-color: #000000 !important;
+      }
+      body, #root {
         background-color: transparent !important;
+      }
+      html, body, #root {
         color: inherit !important;
         min-height: 100vh !important;
         margin: 0 !important;

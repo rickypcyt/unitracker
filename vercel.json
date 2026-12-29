@@ -1,7 +1,11 @@
 {
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/((?:login|terms|privacy|app|session|tasks|analytics|stats|habits|notes|focus|focusWidget|admin)/?)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/join/(.*)",
       "destination": "/index.html"
     }
   ],
@@ -12,7 +16,8 @@
         { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "X-XSS-Protection", "value": "1; mode=block" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Content-Security-Policy-Report-Only", "value": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; script-src 'self' 'sha256-yVlRYL5np/nuhLDKyjiYfeC61Lt8mswGZWOct/s8dEk=' https://us.i.posthog.com https://us-assets.i.posthog.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self'; worker-src 'self' blob:; connect-src 'self' https://uwwtnrwjvxlzekmdhmuo.supabase.co wss://uwwtnrwjvxlzekmdhmuo.supabase.co https://us.i.posthog.com https://us-assets.i.posthog.com https://*.sentry.io" }
       ]
     },
     {

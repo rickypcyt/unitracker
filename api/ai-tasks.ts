@@ -138,10 +138,34 @@ type Quota = {
   month_remaining?: number;
 };
 
-async function consumeQuota(token: string): Promise<Quota> {
+// The receipt can undo this one request. It must never reach the client: with it, a user could
+// get back a request that did succeed.
+async function consumeQuota(token: string): Promise<{ quota: Quota; receipt: string | null }> {
   const r = await supabaseFetch('/rest/v1/rpc/consume_ai_request', token, { method: 'POST', body: '{}' });
   if (!r.ok) throw new Error(`Quota check failed: ${r.status}`);
-  return (await r.json()) as Quota;
+  const { receipt = null, ...quota } = (await r.json()) as Quota & { receipt?: string | null };
+  return { quota, receipt };
+}
+
+/** Gives the request back when we or the provider failed. Returns the quota to show the user. */
+async function refundQuota(token: string, receipt: string | null, quota: Quota): Promise<Quota> {
+  if (!receipt) return quota;
+  try {
+    const r = await supabaseFetch('/rest/v1/rpc/refund_ai_request', token, {
+      method: 'POST',
+      body: JSON.stringify({ receipt }),
+    });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    if ((await r.json()) !== true) return quota;
+    return {
+      ...quota,
+      ...(quota.day_remaining !== undefined && { day_remaining: quota.day_remaining + 1 }),
+      ...(quota.month_remaining !== undefined && { month_remaining: quota.month_remaining + 1 }),
+    };
+  } catch (err) {
+    console.error('Quota refund failed:', err);
+    return quota;
+  }
 }
 
 async function fetchExistingTasks(token: string, userId: string, today: string): Promise<ExistingTaskLite[]> {
@@ -261,8 +285,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const lang = typeof body.lang === 'string' ? body.lang.slice(0, 10) : 'en';
 
   let quota: Quota;
+  let receipt: string | null;
   try {
-    quota = await consumeQuota(token);
+    ({ quota, receipt } = await consumeQuota(token));
   } catch (err) {
     console.error('Quota error:', err);
     return res.status(500).json({ error: 'Could not check your AI quota' });
@@ -282,6 +307,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     existing = await fetchExistingTasks(token, userId, today);
   } catch (err) {
     console.error('Task fetch error:', err);
+    await refundQuota(token, receipt, quota);
     return res.status(500).json({ error: 'Could not load your tasks' });
   }
 
@@ -307,6 +333,7 @@ ${text}
   // Primary model first, then fallbacks when it is overloaded or out of quota
   const candidates = [...new Set([quota.plan === 'pro' ? MODEL_PRO : MODEL_FREE, ...FALLBACK_MODELS])];
   let model = candidates[0]!;
+  let modelResponded = false;
   const traceId = randomUUID();
   const startedAt = Date.now();
 
@@ -334,6 +361,7 @@ ${text}
       }
     }
     if (!response) throw new Error('No model responded');
+    modelResponded = true;
 
     const finishReason = response.candidates?.[0]?.finishReason;
     posthog?.capture({
@@ -384,6 +412,8 @@ ${text}
       http_status: err instanceof ApiError ? err.status : 0,
       duration_ms: Date.now() - startedAt,
     });
+    // The provider failed, so the request doesn't count against the user's limits
+    if (!modelResponded) quota = await refundQuota(token, receipt, quota);
     // 429 = provider quota (e.g. Gemini free tier exhausted), 5xx = provider down
     if (err instanceof ApiError && (err.status === 429 || err.status >= 500)) {
       console.error(`Gemini temporarily unavailable (${err.status}):`, err.message);

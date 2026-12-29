@@ -114,6 +114,23 @@ async function getAuthUser(authHeader: string | undefined): Promise<AuthUser | n
   }
 }
 
+/** Role check in the database (public.admins), with the caller's own token. Fails closed. */
+async function isAdminUser(authHeader: string | undefined): Promise<boolean> {
+  const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
+  const anonKey = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY;
+  if (!authHeader || !url || !anonKey) return false;
+  try {
+    const r = await fetch(`${url}/rest/v1/rpc/is_admin`, {
+      method: 'POST',
+      headers: { Authorization: authHeader, apikey: anonKey, 'Content-Type': 'application/json' },
+      body: '{}',
+    });
+    return r.ok && (await r.json()) === true;
+  } catch {
+    return false;
+  }
+}
+
 // Non-admin users may only trigger emails about themselves, to themselves.
 // friend-notification targets another person, so it is admin-only.
 const USER_ALLOWED_TYPES: EmailType[] = ['welcome', 'task-reminder', 'weekly-stats'];
@@ -138,13 +155,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const user = await getAuthUser(req.headers?.['authorization'] ?? req.headers?.['Authorization']);
+  const authHeader = req.headers?.['authorization'] ?? req.headers?.['Authorization'];
+  const user = await getAuthUser(authHeader);
   if (!user) {
     return res.status(401).json({ error: 'Authentication required' });
   }
 
-  const adminEmail = (process.env.ADMIN_EMAIL || process.env.VITE_ADMIN_EMAIL || '').toLowerCase();
-  const isAdmin = !!adminEmail && user.email.toLowerCase() === adminEmail;
+  const isAdmin = await isAdminUser(authHeader);
 
   try {
     const { type, to, config: requestedConfig, data } = req.body as SendEmailRequest;

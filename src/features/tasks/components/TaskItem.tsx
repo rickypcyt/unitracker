@@ -186,7 +186,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({
                 onClick={handleToggleClick}
                 onMouseDown={(e) => e.stopPropagation()}
                 onTouchStart={(e) => e.stopPropagation()}
-                className={`flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full border-none bg-transparent ring-2 ring-inset ring-current focus:outline-none ${
+                className={`flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full border-none bg-transparent ring-2 ring-inset ring-current ${
                     task.completed ? 'text-(--accent-primary)' : getDifficultyColor(task.difficulty || 'medium')
                 }`}
                 aria-label={task.completed ? "Mark as incomplete" : "Mark as complete"}

@@ -1178,6 +1178,11 @@
 /* Focus Styles */
 @layer base {
   :focus-visible {
+    outline: 1px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
+  /* Dialogs take focus when they open; the ring belongs on the controls inside */
+  [role="dialog"]:focus-visible {
     outline: none;
   }
 }
@@ -2451,11 +2456,9 @@
     box-shadow: none;
   }
 
-  button:focus-visible,
-  a:focus-visible,
-  :where(input, textarea, select):focus-visible {
+  /* Text fields show focus with their accent border instead of the ring */
+  :where(input:not([type="checkbox"]):not([type="radio"]), textarea, select):focus-visible {
     outline: none;
-    
   }
 }
 

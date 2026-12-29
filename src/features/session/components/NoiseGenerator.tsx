@@ -138,7 +138,7 @@ function SoundControl({
         onClick={isPlaying ? stop : start}
         aria-pressed={isPlaying}
         aria-label={isPlaying ? `Stop ${label}` : `Play ${label}`}
-        className={`flex size-10 shrink-0 items-center justify-center rounded-full focus:outline-none ${
+        className={`flex size-10 shrink-0 items-center justify-center rounded-full ${
           `${theme.iconText} hover:bg-(--text-primary)/10`
         }`}
       >

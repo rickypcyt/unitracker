@@ -24,24 +24,34 @@ interface Profile {
 }
 
 const AdminDashboard = () => {
-  const { user } = useAuth();
+  const { user, isAuthLoading } = useAuth();
+  const userId = user?.id;
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'stats' | 'email'>('stats');
 
-  const adminEmail = import.meta.env.VITE_ADMIN_EMAIL;
-  const isAdmin = !!user?.email && user.email === adminEmail;
+  const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
-    if (!isAdmin) {
+    if (isAuthLoading) return;
+    if (!userId) {
+      setIsAdmin(false);
       setLoading(false);
       return;
     }
+    let active = true;
     const fetchProfiles = async () => {
       setLoading(true);
       setError(null);
-      // Server-side admin check lives in the admin_list_profiles() SQL function
+      // Only decides what to show: admin_list_profiles() and /api/send-email check the role themselves
+      const { data: admin } = await supabase.rpc('is_admin');
+      if (!active) return;
+      setIsAdmin(admin === true);
+      if (admin !== true) {
+        setLoading(false);
+        return;
+      }
       // PostgREST caps each response (1000 rows by default), so page through the results.
       const PAGE_SIZE = 1000;
       const all: Profile[] = [];
@@ -58,6 +68,7 @@ const AdminDashboard = () => {
         all.push(...rows);
         if (rows.length < PAGE_SIZE) break;
       }
+      if (!active) return;
       if (fetchError) {
         setError(fetchError);
       } else {
@@ -66,7 +77,7 @@ const AdminDashboard = () => {
       setLoading(false);
     };
     fetchProfiles();
-  }, [isAdmin]);
+  }, [isAuthLoading, userId]);
 
   const stats = useMemo(() => {
     const now = new Date();
@@ -112,6 +123,14 @@ const AdminDashboard = () => {
     return Object.values(days);
   }, [profiles]);
 
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-(--accent-primary)" />
+      </div>
+    );
+  }
+
   if (!isAdmin) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
@@ -119,14 +138,6 @@ const AdminDashboard = () => {
           <p className="text-2xl font-bold text-(--text-primary) mb-2">403</p>
           <p className="text-(--text-secondary)">You don't have access to this page.</p>
         </div>
-      </div>
-    );
-  }
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-[60vh]">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-(--accent-primary)" />
       </div>
     );
   }
