@@ -39,27 +39,24 @@ interface SoundControlProps {
 // goes only on the icon, the volume bar and the percentage.
 const SOUND_THEMES = {
   brown: {
-    tile: "bg-(--bg-primary) hover:bg-(--text-primary)/4",
+    tile: "bg-(--bg-primary)",
     border: "border-(--text-primary)/15",
-    tileActive: "bg-(--bg-primary)",
     iconText: "text-[#b5651d]",
     badgeText: "text-[#b5651d]",
     thumb: "bg-[#b5651d]",
     track: "bg-[#b5651d]/20",
   },
   rain: {
-    tile: "bg-(--bg-primary) hover:bg-(--text-primary)/4",
+    tile: "bg-(--bg-primary)",
     border: "border-(--text-primary)/15",
-    tileActive: "bg-(--bg-primary)",
     iconText: "text-blue-500",
     badgeText: "text-blue-500",
     thumb: "bg-blue-500",
     track: "bg-blue-500/20",
   },
   ocean: {
-    tile: "bg-(--bg-primary) hover:bg-(--text-primary)/4",
+    tile: "bg-(--bg-primary)",
     border: "border-(--text-primary)/15",
-    tileActive: "bg-(--bg-primary)",
     iconText: "text-cyan-500",
     badgeText: "text-cyan-500",
     thumb: "bg-cyan-500",
@@ -91,9 +88,7 @@ function SoundControl({
   // button, all centered on the same line.
   return (
     <div
-      className={`noise-item flex flex-col gap-0.5 rounded-2xl border py-2 pl-3.5 pr-1.5 ${theme.border} ${
-        isPlaying ? theme.tileActive : theme.tile
-      }`}
+      className={`noise-item flex flex-col gap-0.5 rounded-2xl border py-2 pl-3.5 pr-1.5 ${theme.border} ${theme.tile}`}
     >
       <div className="flex min-w-0 items-center gap-2.5 pr-2">
         <span className="min-w-0 truncate text-[17px] font-semibold tracking-tight text-(--text-primary)">
@@ -138,9 +133,7 @@ function SoundControl({
         onClick={isPlaying ? stop : start}
         aria-pressed={isPlaying}
         aria-label={isPlaying ? `Stop ${label}` : `Play ${label}`}
-        className={`flex size-10 shrink-0 items-center justify-center rounded-full ${
-          `${theme.iconText} hover:opacity-80`
-        }`}
+        className={`flex size-10 shrink-0 items-center justify-center rounded-full ${theme.iconText}`}
       >
         {isPlaying ? <Pause strokeWidth={1.75} className="size-[55%]" /> : <Play strokeWidth={1.75} className="ml-[6%] size-[55%]" />}
       </button>

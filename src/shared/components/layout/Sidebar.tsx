@@ -60,12 +60,11 @@ const Navbar = () => {
   const { t } = useTranslation();
 
   return (
-    // The navbar is a card like the rest of the new UI: gray tint, thin border, big radius. Same
-    // margins as the page's cards: sides = page gutter + content inset, top/bottom = card gap
-    // (the page wrapper adds 1px on top, so the bottom is 1px less). The opaque header behind it
-    // keeps page content from showing through.
-    <header className="sticky top-(--demo-banner-h,0px) h-(--navbar-h) shrink-0 z-10000 bg-(--bg-primary) px-[calc(1px_+_var(--content-inset))] pt-(--navbar-gap) pb-[calc(var(--navbar-gap)_-_1px)]" data-tour="navbar">
-      <div className="h-full grid grid-cols-[minmax(max-content,1fr)_minmax(0,auto)_minmax(max-content,1fr)] items-center gap-2 lg:gap-6 rounded-3xl border border-(--text-primary)/15">
+    // Plain full-width bar stuck to the top edge, with a thin line below (not a floating card).
+    // The gap to the page is a margin, so content scrolls right up to the line (the page wrapper
+    // adds 1px on top, so the margin is 1px less).
+    <header className="sticky top-(--demo-banner-h,0px) h-[calc(var(--navbar-h)_-_var(--navbar-gap))] mb-[calc(var(--navbar-gap)_-_1px)] shrink-0 z-10000 border-b border-(--text-primary)/15 bg-(--bg-primary) px-px" data-tour="navbar">
+      <div className="h-full grid grid-cols-[minmax(max-content,1fr)_minmax(0,auto)_minmax(max-content,1fr)] items-center gap-2 lg:gap-6">
       <button onClick={() => navigateTo('session')} className="justify-self-start pl-(--content-inset) text-(length:--nav-brand) font-bold tracking-tight shrink-0 select-none min-h-11 flex items-center" aria-label={t('nav.home')}>
         <span className="text-(--text-primary)">U<span className="hidden lg:inline">ni</span></span>
         <span className="text-(--accent-primary)">T<span className="hidden lg:inline">racker</span></span>

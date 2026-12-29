@@ -174,8 +174,8 @@ export const TaskItem: React.FC<TaskItemProps> = ({
 
     return (
         <div
-            // Its own box on the column card: soft gray fill + thin border, a touch lighter on hover (no motion)
-            className={`group relative flex cursor-pointer items-center gap-3 rounded-2xl border border-(--text-primary)/12 bg-(--text-primary)/6 px-3.5 py-3 hover:bg-(--text-primary)/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--accent-primary)/60 ${task.completed ? 'opacity-55' : ''}`}
+            // Its own box on the column card: page background (black in dark mode) + thin border, brighter on hover (no motion)
+            className={`group relative flex cursor-pointer items-center gap-3 rounded-2xl border border-(--text-primary)/12 bg-(--bg-primary) px-3.5 py-3 hover:border-(--text-primary)/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--accent-primary)/60 ${task.completed ? 'opacity-55' : ''}`}
             onDoubleClick={handleDoubleClick}
             onContextMenu={(e) => onContextMenu(e, task)}
             tabIndex={0}

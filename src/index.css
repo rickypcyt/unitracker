@@ -306,10 +306,10 @@
 /* DayFlow Calendar Custom CSS Variables */
 :root {
   /* Height of the top navbar — single source of truth for layout offsets */
-  /* Gap around the navbar card = the gap between the page's cards (session grid: 0.625rem).
-     --navbar-h is the whole header: card + that gap above and below. */
+  /* Gap below the navbar = the gap between the page's cards (session grid: 0.625rem).
+     --navbar-h is the bar + that gap. */
   --navbar-gap: 0.625rem;
-  --navbar-h: calc(3.5rem + 2 * var(--navbar-gap));
+  --navbar-h: calc(3.5rem + var(--navbar-gap));
   /* Horizontal gutter shared by the navbar and every page */
   --page-gutter: 1px;
   /* Inner inset shared by the navbar logo and page content so their left edges line up */
@@ -2751,7 +2751,7 @@ input.no-spinners {
 @media (min-width: 1024px) {
   :root {
     /* Slim bar: 56 → 64px */
-    --navbar-h: calc(clamp(3.5rem, 3.1rem + 0.5vw, 4rem) + 2 * var(--navbar-gap));
+    --navbar-h: calc(clamp(3.5rem, 3.1rem + 0.5vw, 4rem) + var(--navbar-gap));
   }
 }
 
@@ -3169,8 +3169,8 @@ input.no-spinners {
   .session-noise-only > .session-noise-cell { grid-area: 1 / 1 !important; }
 }
 
-/* md only: the noise generator is exactly as tall as the calendar square; the timer is a
-   shorter band (a third of the row width) */
+/* md only: noise generator, calendar and timers are all the same height, a third of the full
+   row width (so each timer is a square) */
 @media (min-width: 768px) and (max-width: 1023px) {
   .session-noise-only > .session-timers-cell { container-type: inline-size; }
   .session-noise-only > .session-timers-cell [data-tour="session-timer"] > div:not(.hidden) > .grid {
@@ -3195,7 +3195,37 @@ input.no-spinners {
     max-height: none;
     overflow: visible;
   }
-  .session-noise-only > .session-cal-cell { align-self: stretch; }
+  /* The cell is one of two columns, so the full row is 200cqw + the column gap */
+  .session-noise-only > .session-cal-cell {
+    align-self: stretch;
+    container-type: inline-size;
+  }
+  .session-noise-only > .session-cal-cell > div {
+    height: calc((200cqw + 0.625rem) / 3) !important;
+    aspect-ratio: auto;
+  }
+  /* Compact calendar so six weeks fit in that height */
+  .session-noise-only > .session-cal-cell section { padding: 0.625rem 0.875rem; }
+  .session-noise-only > .session-cal-cell section > div:first-child { margin-bottom: 0.25rem; }
+  .session-noise-only > .session-cal-cell section > div:first-child button {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+  .session-noise-only > .session-cal-cell section > div:nth-child(2) {
+    padding-bottom: 0;
+    line-height: 1;
+  }
+  .session-noise-only > .session-cal-cell section > div:nth-child(3) { padding-top: 0.125rem; }
+  .session-noise-only > .session-cal-cell section > div:nth-child(3) > button { gap: 1px; }
+  .session-noise-only > .session-cal-cell section time {
+    width: 1.25rem;
+    height: 1.25rem;
+    font-size: 0.75rem;
+  }
+  .session-noise-only > .session-cal-cell section > div:nth-child(4) {
+    margin-top: 0.25rem;
+    line-height: 1;
+  }
   .session-noise-only > .session-noise-cell {
     align-self: stretch;
     container-type: size;
@@ -3222,7 +3252,9 @@ input.no-spinners {
   .session-noise-only .noise-fit .noise-item {
     flex: 1 1 auto;
     justify-content: center;
+    padding-block: 0;
   }
+  .session-noise-only .noise-fit .noise-item button { height: 2rem; }
 }
 
 @media (min-width: 1024px) {

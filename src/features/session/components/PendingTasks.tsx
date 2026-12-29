@@ -157,7 +157,7 @@ const PendingTasks = ({ fillHeight = false }: { fillHeight?: boolean }) => {
     const subjectColor = task.assignment ? subjectColors[task.assignment] : undefined;
     // Boxed row like the Tasks page items: ring checkbox · title over due date · subject on the right
     return (
-      <li key={task.id} onContextMenu={e => openContextMenu(e, task)} className="group relative shrink-0 flex items-center gap-3 rounded-2xl border border-(--text-primary)/12 bg-(--text-primary)/6 px-3.5 py-3 hover:bg-(--text-primary)/10">
+      <li key={task.id} onContextMenu={e => openContextMenu(e, task)} className="group relative shrink-0 flex items-center gap-3 rounded-2xl border border-(--text-primary)/12 bg-(--bg-primary) px-3.5 py-3 hover:border-(--text-primary)/30">
         <button
           onClick={() => void toggleTask(task)}
           disabled={busy !== null}

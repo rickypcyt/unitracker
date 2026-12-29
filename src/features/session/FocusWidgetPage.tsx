@@ -291,7 +291,7 @@ const FocusWidgetPage = () => {
                           if (!isInitialized) await initializeAudio();
                           void startSound(idx);
                         }}
-                        className="flex size-8 shrink-0 items-center justify-center rounded-full hover:opacity-80"
+                        className="flex size-8 shrink-0 items-center justify-center rounded-full"
                       >
                         {sound.isPlaying ? <Pause size={16} strokeWidth={1.75} /> : <Play size={16} strokeWidth={1.75} className="ml-0.5" />}
                       </button>

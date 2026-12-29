@@ -108,7 +108,7 @@ const DayTasksPopover = ({ day, tasks, anchor }: Props) => {
       <div className="flex flex-col gap-1">
         {tasks.length === 0 && <p className="rounded-2xl bg-(--text-primary)/6 px-3 py-2.5 text-[13px] text-(--text-secondary)">No tasks</p>}
         {tasks.map(task => (
-          <div key={task.id} className="flex items-center gap-2.5 rounded-2xl bg-(--text-primary)/6 px-2.5 py-2">
+          <div key={task.id} className="flex items-center gap-2.5 rounded-2xl bg-(--bg-primary) px-2.5 py-2">
             {/* Status only (not a button): ring = pending, filled check = done */}
             <span
               aria-label={task.completed ? 'Done' : 'Pending'}
