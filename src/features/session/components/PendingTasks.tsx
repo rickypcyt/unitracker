@@ -155,18 +155,39 @@ const PendingTasks = ({ fillHeight = false }: { fillHeight?: boolean }) => {
           ? 'text-amber-400'
           : 'text-(--text-secondary)';
     const subjectColor = task.assignment ? subjectColors[task.assignment] : undefined;
-    // Boxed row like the Tasks page items: ring checkbox · title over due date · subject on the right
+    // Boxed row: ring checkbox, then three lines: subject (with the actions on its right) · title · due date
     return (
-      <li key={task.id} onContextMenu={e => openContextMenu(e, task)} className="group relative shrink-0 flex items-center gap-3 rounded-2xl border border-(--text-primary)/12 bg-(--bg-primary) px-3.5 py-3 hover:border-(--text-primary)/30">
+      <li key={task.id} onContextMenu={e => openContextMenu(e, task)} className="shrink-0 flex items-center gap-3 rounded-2xl border border-(--text-primary)/12 bg-(--bg-primary) px-3.5 py-3">
         <button
           onClick={() => void toggleTask(task)}
           disabled={busy !== null}
           aria-label={t('session.pendingTasks.completeAria', { title: task.title })}
           className={`flex size-6 shrink-0 items-center justify-center rounded-full ring-2 ring-inset disabled:opacity-50 ${
-            overdue ? 'ring-red-400/80 hover:ring-red-400' : 'ring-(--text-secondary)/50 hover:ring-(--accent-primary)'
+            overdue ? 'ring-red-400/80' : 'ring-(--text-secondary)/50'
           }`}
         />
         <div className="min-w-0 flex-1">
+          <div className="flex min-w-0 items-center gap-2">
+            <p className="flex min-w-0 flex-1 items-baseline gap-1.5 font-semibold tracking-tight">
+              {task.assignment && (
+                <span
+                  className="truncate text-[14px] text-(--accent-primary)"
+                  style={subjectColor ? { color: subjectColor } : undefined}
+                  title={task.assignment}
+                >
+                  {task.assignment}
+                </span>
+              )}
+              {showContext && showWorkspace && task.workspace_id && workspaceNames.get(task.workspace_id) && (
+                <span className="truncate text-[12px] text-(--text-secondary)">{workspaceNames.get(task.workspace_id)}</span>
+              )}
+            </p>
+            <div className="-mr-1.5 flex shrink-0 items-center">
+              <button onClick={() => editTask(task)} disabled={busy !== null} aria-label={t('session.pendingTasks.editAria', { title: task.title })} className="flex h-7 w-7 items-center justify-center rounded-full text-(--text-secondary) disabled:opacity-50"><Pencil size={14} /></button>
+              <button onClick={() => ignoreTask(task)} disabled={busy !== null} aria-label={t('session.pendingTasks.ignoreAria', { title: task.title })} className="flex h-7 w-7 items-center justify-center rounded-full text-(--text-secondary) disabled:opacity-50"><EyeOff size={14} /></button>
+              <button onClick={() => requestDelete(task)} disabled={busy !== null} aria-label={t('session.pendingTasks.deleteAria', { title: task.title })} className="flex h-7 w-7 items-center justify-center rounded-full text-red-400 disabled:opacity-50"><Trash2 size={14} /></button>
+            </div>
+          </div>
           <button onClick={() => editTask(task)} className="block w-full truncate text-left text-[17px] font-semibold leading-snug tracking-tight text-(--text-primary)" title={task.title}>
             {task.title}
           </button>
@@ -180,26 +201,6 @@ const PendingTasks = ({ fillHeight = false }: { fillHeight?: boolean }) => {
               </>
             )}
           </p>
-        </div>
-        {task.assignment && (
-          <div className="flex max-w-[40%] shrink-0 flex-col items-end text-right">
-            <span
-              className="max-w-full truncate text-[14px] font-semibold tracking-tight text-(--accent-primary)"
-              style={subjectColor ? { color: subjectColor } : undefined}
-              title={task.assignment}
-            >
-              {task.assignment}
-            </span>
-            {showContext && showWorkspace && task.workspace_id && workspaceNames.get(task.workspace_id) && (
-              <span className="max-w-full truncate text-[12px] font-semibold tracking-tight text-(--text-secondary)">{workspaceNames.get(task.workspace_id)}</span>
-            )}
-          </div>
-        )}
-        {/* Actions: always visible on touch, revealed on hover/focus with a mouse */}
-        <div className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-0.5 rounded-full bg-[color-mix(in_srgb,var(--text-primary)_16%,var(--bg-primary))] p-0.5 shadow-md [@media(hover:hover)]:pointer-events-none [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:pointer-events-auto [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:pointer-events-auto [@media(hover:hover)]:group-focus-within:opacity-100">
-          <button onClick={() => editTask(task)} disabled={busy !== null} aria-label={t('session.pendingTasks.editAria', { title: task.title })} className="flex h-7 w-7 items-center justify-center rounded-full text-(--text-secondary) hover:bg-(--text-primary)/10 hover:text-(--text-primary) disabled:opacity-50"><Pencil size={14} /></button>
-          <button onClick={() => ignoreTask(task)} disabled={busy !== null} aria-label={t('session.pendingTasks.ignoreAria', { title: task.title })} className="flex h-7 w-7 items-center justify-center rounded-full text-(--text-secondary) hover:bg-(--text-primary)/10 hover:text-(--text-primary) disabled:opacity-50"><EyeOff size={14} /></button>
-          <button onClick={() => requestDelete(task)} disabled={busy !== null} aria-label={t('session.pendingTasks.deleteAria', { title: task.title })} className="flex h-7 w-7 items-center justify-center rounded-full text-red-400 hover:bg-red-400/15 disabled:opacity-50"><Trash2 size={14} /></button>
         </div>
       </li>
     );
