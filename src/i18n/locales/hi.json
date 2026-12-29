@@ -1085,6 +1085,8 @@
     "fieldDescription": "विवरण",
     "fieldSubject": "विषय",
     "fieldDate": "तारीख",
+    "fieldStart": "शुरू",
+    "fieldEnd": "समाप्त",
     "fieldDifficulty": "कठिनाई",
     "easy": "आसान",
     "medium": "मध्यम",

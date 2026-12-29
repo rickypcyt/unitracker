@@ -13,6 +13,9 @@ export type AITaskAction = {
     subject: string;
     deadline: string | null;
     difficulty: 'easy' | 'medium' | 'hard';
+    /** HH:MM (24h). Optional: suggestions saved before times existed don't have them. */
+    startTime?: string | null;
+    endTime?: string | null;
   };
   reason: string;
 };
@@ -28,12 +31,14 @@ export type ExistingTaskLite = {
   title: string;
   assignment: string | null;
   deadline: string | null; // YYYY-MM-DD (or ISO; only the date part is used)
+  startTime?: string | null; // HH:MM
 };
 
 export type ProposedTaskLite = {
   title: string;
   subject: string;
   deadline: string | null;
+  startTime?: string | null;
 };
 
 const STOPWORDS = new Set([
@@ -71,6 +76,10 @@ function sameSubject(a: string | null | undefined, b: string | null | undefined)
   return na === nb || na.includes(nb) || nb.includes(na);
 }
 
+/** Task times are stored as wall-clock time labelled UTC ("2026-12-04 10:00:00+00") and read back as is. */
+export const toTaskTimestamp = (date: string | null, time: string | null | undefined): string | null =>
+  date && time ? `${date.slice(0, 10)} ${time}:00+00` : null;
+
 const datePart = (d: string | null | undefined) => (d ? d.slice(0, 10) : null);
 
 /** Returns the existing task that the proposed one most likely duplicates, if any. */
@@ -83,6 +92,8 @@ export function findDuplicate(
 
   for (const task of existing) {
     if (datePart(task.deadline) !== pDate) continue;
+    // Same day but at another time: a different session, not a duplicate
+    if (proposed.startTime && task.startTime && proposed.startTime !== task.startTime) continue;
     if (!sameSubject(proposed.subject, task.assignment)) continue;
     const score = titleOverlap(proposed.title, task.title);
     const threshold = pDate ? 0.6 : 0.8; // be stricter when there is no date to anchor on

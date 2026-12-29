@@ -1105,6 +1105,8 @@
     "fieldDescription": "Descripción",
     "fieldSubject": "Asignatura",
     "fieldDate": "Fecha",
+    "fieldStart": "Empieza",
+    "fieldEnd": "Termina",
     "fieldDifficulty": "Dificultad",
     "easy": "Fácil",
     "medium": "Media",

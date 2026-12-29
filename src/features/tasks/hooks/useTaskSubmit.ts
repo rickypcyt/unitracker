@@ -149,11 +149,12 @@ export function useTaskSubmit() {
           const hours = timeParts[0] || '0';
           const minutes = timeParts[1] || '0';
 
-          // Create date with local timezone, then convert to UTC
-          const localDate = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate(), parseInt(hours), parseInt(minutes));
+          // Wall-clock time labelled UTC, like recurring tasks: it's read back without conversion,
+          // so converting here shifted the hour on every save
+          const wallClock = new Date(Date.UTC(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate(), parseInt(hours), parseInt(minutes)));
 
           // Format as ISO string and replace T with space, remove Z and add +00
-          start_at = localDate.toISOString().replace('T', ' ').replace('Z', '+00');
+          start_at = wallClock.toISOString().replace('T', ' ').replace('Z', '+00');
         }
       }
       if (formData.end_at && formData.end_at.trim()) {
@@ -162,8 +163,8 @@ export function useTaskSubmit() {
           const timeParts = time24.split(':');
           const hours = timeParts[0] || '0';
           const minutes = timeParts[1] || '0';
-          const localDate = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate(), parseInt(hours), parseInt(minutes));
-          end_at = localDate.toISOString().replace('T', ' ').replace('Z', '+00');
+          const wallClock = new Date(Date.UTC(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate(), parseInt(hours), parseInt(minutes)));
+          end_at = wallClock.toISOString().replace('T', ' ').replace('Z', '+00');
         }
       }
     }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { findDuplicate, normalizeText, titleOverlap, type ExistingTaskLite } from './aiTaskMatching';
+import { findDuplicate, toTaskTimestamp, normalizeText, titleOverlap, type ExistingTaskLite } from './aiTaskMatching';
 
 const existing: ExistingTaskLite[] = [
   { id: '1', title: 'Parcial TW HTML y CSS', assignment: 'TW', deadline: '2026-12-10' },
@@ -44,5 +44,22 @@ describe('findDuplicate', () => {
       [{ ...existing[1]!, deadline: '2026-12-04T00:00:00+00:00' }],
     );
     expect(dup?.id).toBe('2');
+  });
+});
+
+describe('task times', () => {
+  const existing = [{ id: '1', title: 'Clase TW', assignment: 'TW', deadline: '2026-12-04', startTime: '10:00' }];
+  const proposed = { title: 'Clase TW', subject: 'TW', deadline: '2026-12-04' };
+
+  it('treats the same title and day at another time as a different task', () => {
+    expect(findDuplicate({ ...proposed, startTime: '16:00' }, existing)).toBeNull();
+    expect(findDuplicate({ ...proposed, startTime: '10:00' }, existing)?.id).toBe('1');
+    expect(findDuplicate(proposed, existing)?.id).toBe('1');
+  });
+
+  it('stores the wall-clock time, and nothing without a date or a time', () => {
+    expect(toTaskTimestamp('2026-12-04', '10:00')).toBe('2026-12-04 10:00:00+00');
+    expect(toTaskTimestamp(null, '10:00')).toBeNull();
+    expect(toTaskTimestamp('2026-12-04', null)).toBeNull();
   });
 });

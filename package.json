@@ -15,7 +15,7 @@
     "build:analyze": "ANALYZE=true vite build",
     "build-only": "vite build",
     "vite": "vite",
-    "type-check": "tsc --noEmit",
+    "type-check": "tsc --noEmit && tsc --noEmit -p tsconfig.api.json",
     "type-check:watch": "tsc --noEmit --watch",
     "lint": "eslint .",
     "lint:strict": "eslint . --max-warnings 0",

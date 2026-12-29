@@ -5,6 +5,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import BaseModal from '@/shared/components/modals/BaseModal';
+import TimeInput from '@/shared/components/ui/TimeInput';
+import { to12Hour } from '@/shared/utils/timeUtils';
 import DatePicker from 'react-datepicker';
 import { registerLocale } from 'react-datepicker';
 import { useDatePickerLocale, withMondayStart } from '@/shared/hooks/useDatePickerLocale';
@@ -163,6 +165,29 @@ const AIPreviewModal = ({ isOpen, actions = [], onApply, onCancel }: Props) => {
           <Calendar size={14} className="absolute right-2 top-1/2 -translate-y-1/2 text-(--text-secondary) pointer-events-none" />
         </div>
       </label>
+      {draft.deadline && (
+        <div className="sm:col-span-2 grid grid-cols-2 gap-2">
+          <label className="space-y-1" htmlFor="ai-start-time">
+            <span className={labelClass}>{t('aiPreview.fieldStart')}</span>
+            <TimeInput
+              id="ai-start-time"
+              value={draft.startTime ?? ''}
+              onChange={(v) => setDraft({ ...draft, startTime: v || null, endTime: v && draft.endTime && draft.endTime > v ? draft.endTime : null })}
+              className={inputClass}
+            />
+          </label>
+          <label className="space-y-1" htmlFor="ai-end-time">
+            <span className={labelClass}>{t('aiPreview.fieldEnd')}</span>
+            <TimeInput
+              id="ai-end-time"
+              value={draft.endTime ?? ''}
+              onChange={(v) => setDraft({ ...draft, endTime: v && draft.startTime && v > draft.startTime ? v : null })}
+              className={inputClass}
+              disabled={!draft.startTime}
+            />
+          </label>
+        </div>
+      )}
       <div className="sm:col-span-2 space-y-1">
         <span className={labelClass}>{t('aiPreview.fieldDifficulty')}</span>
         <div className="flex gap-2">
@@ -257,6 +282,9 @@ const AIPreviewModal = ({ isOpen, actions = [], onApply, onCancel }: Props) => {
                   </>
                 )}
                 <span className={dateChanged ? 'text-amber-500 font-medium' : ''}>{date.label}</span>
+                {task.deadline && task.startTime && (
+                  <span>· {to12Hour(task.startTime)}{task.endTime ? ` – ${to12Hour(task.endTime)}` : ''}</span>
+                )}
                 {date.relative && <span className={`opacity-70 ${date.overdue ? 'text-red-500' : ''}`}>· {date.relative}</span>}
               </span>
             </div>

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import AIPreviewModal from '@/features/tasks/ai/AIPreviewModal';
 import { addTask, patchTaskAction } from '@/store/TaskActions';
 import { useAIPendingStore } from '@/features/tasks/ai/aiPendingStore';
-import type { AITaskAction } from '@/features/tasks/ai/aiTaskMatching';
+import { toTaskTimestamp, type AITaskAction } from '@/features/tasks/ai/aiTaskMatching';
 
 /** Applies the suggestions and returns the ones that failed. */
 async function applyAITaskActions(actions: AITaskAction[]): Promise<AITaskAction[]> {
@@ -16,9 +16,14 @@ async function applyAITaskActions(actions: AITaskAction[]): Promise<AITaskAction
       deadline: a.task.deadline,
       difficulty: a.task.difficulty,
     };
-    if (a.action === 'update' && a.existingId) return patchTaskAction(a.existingId, fields);
+    const start_at = toTaskTimestamp(a.task.deadline, a.task.startTime);
+    const end_at = start_at ? toTaskTimestamp(a.task.deadline, a.task.endTime) : null;
+    if (a.action === 'update' && a.existingId) {
+      // No time in the text: keep the one the task already has
+      return patchTaskAction(a.existingId, start_at ? { ...fields, start_at, end_at } : fields);
+    }
     if (a.action === 'create') {
-      return addTask({ ...fields, isRecurring: false, recurrence_weekdays: null, start_at: null, end_at: null });
+      return addTask({ ...fields, isRecurring: false, recurrence_weekdays: null, start_at, end_at });
     }
     return Promise.resolve();
   }));

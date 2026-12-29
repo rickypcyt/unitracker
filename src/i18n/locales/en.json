@@ -1105,6 +1105,8 @@
     "fieldDescription": "Description",
     "fieldSubject": "Subject",
     "fieldDate": "Date",
+    "fieldStart": "Starts",
+    "fieldEnd": "Ends",
     "fieldDifficulty": "Difficulty",
     "easy": "Easy",
     "medium": "Medium",

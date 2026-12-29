@@ -62,6 +62,8 @@ const AIActionSchema = z.object({
   description: z.string(),
   subject: z.string(),
   deadline: z.string().nullable(),
+  start_time: z.string().nullable(),
+  end_time: z.string().nullable(),
   difficulty: z.enum(['easy', 'medium', 'hard']),
   reason: z.string(),
 });
@@ -72,8 +74,8 @@ const { $schema: _omit, ...RESPONSE_JSON_SCHEMA } = z.toJSONSchema(AIResultSchem
 
 const SYSTEM_PROMPT = `You are the task assistant inside UniTracker, a study planner for university students. The user pastes free-form text, often a list of exams, deadlines and assignments, in any language. Compare it with the tasks the user already has and return one action per item mentioned in the text:
 - "create": the item is not among the existing tasks.
-- "update": an existing task is clearly the same item, but the text gives a different date, subject or useful extra detail. Set existing_ref and return the full corrected task.
-- "skip": the item already exists with the same date. Set existing_ref.
+- "update": an existing task is clearly the same item, but the text gives a different date, time, subject or useful extra detail. Set existing_ref and return the full corrected task.
+- "skip": the item already exists with the same date, and the text adds no new time. Set existing_ref.
 
 How to decide:
 - The same item means the same course and the same kind of thing (e.g. the TW partial exam on HTML and CSS). Wording can differ: "Parcial TW" and "Examen parcial de TW" are the same.
@@ -83,6 +85,7 @@ How to decide:
 
 How to fill the fields:
 - deadline: resolve relative to today and output YYYY-MM-DD, or null when there is no date. A bare day number ("el 4", "the 17th") is the next time that day of the month comes: this month if it has not passed yet, otherwise next month. A weekday name is the next such weekday.
+- start_time / end_time: 24-hour HH:MM when the text gives a time for the item ("a las 10" is 10:00, "5pm" is 17:00, "de 10 a 12" is 10:00 and 12:00), otherwise null. end_time only when the text gives an end or a duration. Never guess a time, and do not repeat it in the title or description.
 - title: short and specific (60 characters max), in the user's language, e.g. "Parcial ATW – temas 3 y 4".
 - subject: the course name or abbreviation as the user writes it (e.g. "TW", "ATW"). When an existing task belongs to the same course, reuse its exact subject spelling.
 - description: brief useful detail from the text (topics, what to hand in), or an empty string.
@@ -144,7 +147,7 @@ async function consumeQuota(token: string): Promise<Quota> {
 async function fetchExistingTasks(token: string, userId: string, today: string): Promise<ExistingTaskLite[]> {
   // Pending tasks, plus completed ones that are still in the future
   const params = new URLSearchParams({
-    select: 'id,title,assignment,deadline,completed',
+    select: 'id,title,assignment,deadline,completed,start_at',
     user_id: `eq.${userId}`,
     or: `(completed.eq.false,deadline.gte.${today})`,
     order: 'deadline.asc.nullslast',
@@ -152,12 +155,14 @@ async function fetchExistingTasks(token: string, userId: string, today: string):
   });
   const r = await supabaseFetch(`/rest/v1/tasks?${params}`, token);
   if (!r.ok) throw new Error(`Could not load tasks: ${r.status}`);
-  const rows = (await r.json()) as Array<{ id: string | number; title: string; assignment: string | null; deadline: string | null; completed: boolean }>;
+  const rows = (await r.json()) as Array<{ id: string | number; title: string; assignment: string | null; deadline: string | null; completed: boolean; start_at: string | null }>;
   return rows.map(t => ({
     id: String(t.id),
     title: t.title,
     assignment: t.assignment,
     deadline: t.deadline ? t.deadline.slice(0, 10) : null,
+    // Wall-clock time labelled UTC (see toTaskTimestamp)
+    startTime: t.start_at?.match(/[T ](\d{2}:\d{2})/)?.[1] ?? null,
   }));
 }
 
@@ -175,6 +180,7 @@ function resolveToday(clientToday: unknown): string {
 }
 
 const isISODate = (d: string | null) => d !== null && /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d));
+const validTime = (t: string | null) => (t !== null && /^([01]\d|2[0-3]):[0-5]\d$/.test(t) ? t : null);
 
 // ------------------------------------------------------------ post-check ----
 
@@ -183,12 +189,19 @@ function postProcess(actions: AIAction[], existing: ExistingTaskLite[], refToTas
   return actions
     .filter(a => a.title.trim().length > 0)
     .map(a => {
+      const deadline = isISODate(a.deadline) ? a.deadline : null;
+      // A time only makes sense on a date, and an end only after a start
+      const startTime = deadline ? validTime(a.start_time) : null;
+      const end = validTime(a.end_time);
+      const endTime = startTime && end && end > startTime ? end : null;
       const task = {
         title: a.title.trim().slice(0, 100),
         description: a.description.trim().slice(0, 500),
         subject: a.subject.trim().slice(0, 100),
-        deadline: isISODate(a.deadline) ? a.deadline : null,
+        deadline,
         difficulty: a.difficulty,
+        startTime,
+        endTime,
       };
       let action = a.action;
       let target = a.existing_ref ? refToTask.get(a.existing_ref) ?? null : null;
@@ -198,7 +211,7 @@ function postProcess(actions: AIAction[], existing: ExistingTaskLite[], refToTas
       if (action !== 'create' && !target) action = 'create';
 
       // An "update" that changes nothing is a skip
-      if (action === 'update' && target && target.deadline === task.deadline && target.title === task.title && (target.assignment ?? '') === task.subject) {
+      if (action === 'update' && target && target.deadline === task.deadline && target.title === task.title && (target.assignment ?? '') === task.subject && (!startTime || startTime === target.startTime) && !endTime) {
         action = 'skip';
       }
 
@@ -277,7 +290,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const existingForModel = existing.map((t, i) => {
     const ref = `t${i + 1}`;
     refToTask.set(ref, t);
-    return { ref, title: t.title, subject: t.assignment, deadline: t.deadline };
+    return { ref, title: t.title, subject: t.assignment, deadline: t.deadline, start_time: t.startTime ?? null };
   });
 
   const weekday = new Date(`${today}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' });

@@ -12,12 +12,12 @@ const loggerProvider = posthogToken && posthogHost
         'deployment.environment': process.env.VERCEL_ENV ?? process.env.NODE_ENV ?? 'development',
       }),
       processors: [
-        new BatchLogRecordProcessor(
-          new OTLPLogExporter({
+        new BatchLogRecordProcessor({
+          exporter: new OTLPLogExporter({
             url: `${posthogHost.replace(/\/$/, '')}/i/v1/logs`,
             headers: { Authorization: `Bearer ${posthogToken}` },
           }),
-        ),
+        }),
       ],
     })
   : null;
