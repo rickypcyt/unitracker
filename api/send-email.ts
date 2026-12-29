@@ -8,6 +8,20 @@ import WeeklyStatsEmail from '../src/emails/WeeklyStatsEmail.js';
 import WelcomeEmail from '../src/emails/WelcomeEmail.js';
 import { defaultEmailConfig, type EmailConfig } from '../src/emails/EmailLayout.js';
 
+// Never called. Node needs the '.js' imports above, but Vercel's file tracer only maps '.js' to '.ts',
+// not '.tsx', and would leave the templates out of the function (ERR_MODULE_NOT_FOUND). It does
+// resolve extensionless paths to '.tsx', so these references get them compiled and bundled.
+// Keep one line per file the templates need.
+const includeTemplatesInBundle = () => [
+  import('../src/emails/AnniversaryEmail'),
+  import('../src/emails/EmailLayout'),
+  import('../src/emails/FriendNotificationEmail'),
+  import('../src/emails/TaskReminderEmail'),
+  import('../src/emails/WeeklyStatsEmail'),
+  import('../src/emails/WelcomeEmail'),
+];
+void includeTemplatesInBundle;
+
 interface VercelRequest {
   method?: string;
   headers?: Record<string, string>;
