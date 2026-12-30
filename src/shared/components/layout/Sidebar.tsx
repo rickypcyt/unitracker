@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { BarChart3, BookOpen, CheckCircle2, Clock, Notebook, Settings, X } from 'lucide-react';
 import { useNavigation } from '@/shared/context/NavigationContext';
 import { useTranslation } from 'react-i18next';
+import NavSessionTimer from './NavSessionTimer';
+import NavWorkspaceMenu from './NavWorkspaceMenu';
 
 const navItems = [
   { page: 'tasks', key: 'tasks', icon: CheckCircle2 },
@@ -100,6 +102,8 @@ const Navbar = () => {
       </nav>
 
       <div className="justify-self-end flex items-center gap-1.5 sm:gap-2 pr-(--content-inset)">
+        <NavSessionTimer />
+        <NavWorkspaceMenu />
         <button
           onClick={openSettings}
           className="shrink-0 flex size-(--nav-btn) items-center justify-center text-(--text-secondary) hover:text-(--text-primary) transition-colors"

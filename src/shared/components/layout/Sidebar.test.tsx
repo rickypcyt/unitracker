@@ -4,6 +4,8 @@ import Navbar from './Sidebar';
 
 const mocks = vi.hoisted(() => ({ navigateTo: vi.fn(), openSettings: vi.fn() }));
 vi.mock('@/shared/context/NavigationContext', () => ({ useNavigation: () => ({ activePage: 'session', ...mocks }) }));
+vi.mock('./NavWorkspaceMenu', () => ({ default: () => null }));
+vi.mock('./NavSessionTimer', () => ({ default: () => null }));
 
 describe('Top navbar', () => {
   beforeEach(() => {

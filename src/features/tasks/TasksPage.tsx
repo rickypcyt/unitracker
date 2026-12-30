@@ -15,6 +15,9 @@ import WorkspaceSelector from '@/features/workspaces/components/WorkspaceSelecto
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useNavigation } from '@/shared/context/NavigationContext';
 
+// Mobile workspace selector hidden: the navbar has one on every size. Flip to true to bring it back.
+const SHOW_MOBILE_WORKSPACE_SELECTOR: boolean = false;
+
 const TasksPage = memo(() => {
   const { activePage } = useNavigation();
   const isVisible = activePage === 'tasks';
@@ -212,10 +215,12 @@ const TasksPage = memo(() => {
         <link rel="canonical" href="https://www.unitracker.me/tasks" />
       </Helmet>
       <div className="tasks-ui w-full px-(--content-inset) pb-24 relative z-0" onWheel={handleWheel}>
-      {/* Mobile Workspace Selector (footer island shows the name from sm up) */}
-      <div className="sm:hidden w-full mb-4">
-        <WorkspaceSelector />
-      </div>
+      {/* Mobile Workspace Selector */}
+      {SHOW_MOBILE_WORKSPACE_SELECTOR && (
+        <div className="sm:hidden w-full mb-4">
+          <WorkspaceSelector />
+        </div>
+      )}
       
       {/* No toolbar: the columns start right under the navbar; the column count lives by the + button */}
       <h1 className="sr-only">Tasks</h1>

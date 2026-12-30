@@ -25,8 +25,9 @@ import { trackActiveDay } from "@/lib/usage";
 // -------------------------
 // PageContent component
 // -------------------------
-// Floating footer island hidden for now to give pages the full screen; flip to true to bring it back.
-const SHOW_FLOATING_FOOTER = true;
+// Floating footer island hidden to give pages the full screen (its features live in the navbar and
+// Settings → About); the code is kept, flip to true to bring it back.
+const SHOW_FLOATING_FOOTER: boolean = false;
 
 const PageContent: FC = () => {
   const { activePage, isSettingsOpen, closeSettings } = useNavigation();
