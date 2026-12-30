@@ -3285,13 +3285,12 @@ input.no-spinners {
     height: var(--sq) !important;
     aspect-ratio: auto;
   }
-  /* Noise: a 1:1 square. The three sound tiles grow to share its height
+  /* Noise: fills its row. The three sound tiles grow to share its height
      (normal gap between them, no empty space); each tile centers its content vertically, so
      the extra height becomes padding above and below */
   .session-noise-only > .session-noise-cell > .noise-fit {
     width: 100%;
-    height: auto !important;
-    aspect-ratio: 1 / 1; /* always square, whatever the column width */
+    height: var(--sq) !important; /* same height as the scratchpad and the calendar */
     display: flex;
     flex-direction: column;
   }
