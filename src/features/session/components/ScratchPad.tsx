@@ -532,10 +532,9 @@ const ScratchPad = memo(({ fillHeight = false }: { fillHeight?: boolean }) => {
     whiteSpace: "pre-wrap",
     overflowWrap: "anywhere",
     // Extra room on the right for the per-line copy + delete icons, on BOTH layers so wrapping stays identical.
-    // Hanging indent: each line (the checkbox) starts flush left at 0, and when its text wraps the
-    // continuation starts 4ch in (the width of "[ ] "), aligned with the text instead of under the check.
-    padding: "10px 60px 10px 4ch",
-    textIndent: "-4ch each-line",
+    // Every line starts flush left. No hanging indent: it needs `text-indent: each-line`, which Chrome
+    // and Edge ignore, leaving only its 4ch of padding as an empty gap before the text.
+    padding: "10px 60px 10px 0",
   };
 
   return (
@@ -603,8 +602,7 @@ const ScratchPad = memo(({ fillHeight = false }: { fillHeight?: boolean }) => {
             const hovered = hoverLine === i && line.trim() !== "";
             const trash = line.trim() !== "" && (
               <>
-                {/* The box starts 4ch further left (the hanging indent) so it also covers the checkbox */}
-                {hovered && <span aria-hidden className="absolute -inset-y-0.5 -right-[58px] -z-10 rounded-lg bg-(--text-primary)/7" style={{ left: "calc(-4ch - 0.5rem)" }} />}
+                {hovered && <span aria-hidden className="absolute -inset-y-0.5 -right-[58px] -z-10 -left-2 rounded-lg bg-(--text-primary)/7" />}
                 <span
                   data-copy={i}
                   className={`absolute -right-[52px] top-1/2 flex h-7 w-6 -translate-y-1/2 items-center justify-center ${
@@ -632,10 +630,9 @@ const ScratchPad = memo(({ fillHeight = false }: { fillHeight?: boolean }) => {
                 {trash}
                 {/* The raw marker stays in the layout (transparent) so widths match the textarea exactly */}
                 <span className="text-transparent">{marker[0]}</span>
-                {/* The check is drawn on the line box itself, centered vertically on the whole line (also
-                    when it wraps), like the copy / delete icons. left -4ch = where the hanging indent puts
-                    the marker. data-checkbox is the click target. */}
-                <span data-checkbox={i} className="absolute top-1/2 flex h-7 -translate-y-1/2 items-center indent-0" style={{ left: "-4ch" }}>
+                {/* The check is drawn over the marker, on the first row of the line (wrapped text continues
+                    below it, so it can't be centered on the whole line). data-checkbox is the click target. */}
+                <span data-checkbox={i} className="absolute left-0 top-0 flex h-7 items-center">
                   {p.checked ? (
                     <CheckCircle2 size={19} strokeWidth={2} className="text-(--accent-primary)" />
                   ) : (
